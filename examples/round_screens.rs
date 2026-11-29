@@ -30,13 +30,23 @@ fn save(out: &Path, name: &str, a: &mut App, r: &mut RoundRenderer, f: &mut Roun
     }
     println!("{name} {:?}", r.info);
 }
+fn choose(a: &mut App, label: &str) {
+    for _ in 0..32 {
+        if a.menu_item() == label {
+            a.event(Event::Tap(Key::Blue));
+            return;
+        }
+        a.event(Event::Tap(Key::Grey));
+    }
+    panic!("Missing {label} in {}", a.view_name());
+}
 fn main() {
     let out = std::env::args()
         .nth(1)
         .unwrap_or("/tmp/blackjack-round".into());
     let out = Path::new(&out);
     fs::create_dir_all(out).unwrap();
-    let mut a = Box::new(App::new(334));
+    let mut a = Box::new(App::new_waveshare175c(334));
     let mut r = RoundRenderer::new();
     let mut f = Box::new(RoundCanvas::EMPTY);
     save(out, "cut", &mut a, &mut r, &mut f);
@@ -46,7 +56,7 @@ fn main() {
         a.event(Event::Tap(Key::Grey));
     }
     save(out, "menu-bottom", &mut a, &mut r, &mut f);
-    let mut menus = Box::new(App::new(334));
+    let mut menus = Box::new(App::new_waveshare175c(334));
     menus.round_display = true;
     menus.event(Event::Hold(Key::Grey));
     for _ in 0..5 {
@@ -55,26 +65,18 @@ fn main() {
     save(out, "menu-last-full", &mut menus, &mut r, &mut f);
     menus.event(Event::Tap(Key::Grey));
     save(out, "menu-scrolled-one", &mut menus, &mut r, &mut f);
-    let mut display = Box::new(App::new(334));
-    display.round_display = true;
+    let mut display = Box::new(App::new_waveshare175c(334));
     display.event(Event::Hold(Key::Grey));
-    for _ in 0..30 {
-        if display.menu_item() == "Settings" {
-            break;
-        }
-        display.event(Event::Tap(Key::Grey));
-    }
-    display.event(Event::Tap(Key::Blue));
-    display.event(Event::Tap(Key::Blue));
-    display.event(Event::Tap(Key::Grey));
-    display.event(Event::Tap(Key::Grey));
+    choose(&mut display, "Settings");
+    choose(&mut display, "Display");
+    choose(&mut display, "Colors");
     save(out, "display-background", &mut display, &mut r, &mut f);
     display.event(Event::Tap(Key::Grey));
     save(out, "display-card-back", &mut display, &mut r, &mut f);
     #[cfg(feature = "validation")]
     for case in 0..6 {
         for mode in [Mode::Off, Mode::Guide] {
-            let mut a = Box::new(App::EMPTY);
+            let mut a = Box::new(App::WAVESHARE175C_EMPTY);
             assert!(a.prepare_fixed_benchmark(case, mode));
             save(
                 out,
@@ -92,7 +94,7 @@ fn main() {
             engine::{Action, Phase},
         };
         for n in 3..=9 {
-            let mut a = Box::new(App::EMPTY);
+            let mut a = Box::new(App::WAVESHARE175C_EMPTY);
             assert!(a.prepare_fixed_benchmark(0, Mode::Off));
             let mut h = Hand::EMPTY;
             h.bet = a.game.hands[0].bet;
@@ -102,7 +104,7 @@ fn main() {
             a.game.hands[0] = h;
             save(out, &format!("player-{n}-cards"), &mut a, &mut r, &mut f);
         }
-        let mut surrender = Box::new(App::EMPTY);
+        let mut surrender = Box::new(App::WAVESHARE175C_EMPTY);
         assert!(surrender.prepare_fixed_benchmark(0, Mode::Guide));
         surrender.policy = stardust_blackjack::training::Policy::Basic;
         let mut hand = Hand::EMPTY;
@@ -121,8 +123,8 @@ fn main() {
             &mut r,
             &mut f,
         );
-        for back in 0..3 {
-            let mut backed = Box::new(App::EMPTY);
+        for back in 0..4 {
+            let mut backed = Box::new(App::WAVESHARE175C_EMPTY);
             assert!(backed.prepare_fixed_benchmark(0, Mode::Off));
             backed.card_back = back;
             save(
@@ -134,7 +136,7 @@ fn main() {
             );
         }
         for background in 0..4 {
-            let mut themed = Box::new(App::EMPTY);
+            let mut themed = Box::new(App::WAVESHARE175C_EMPTY);
             assert!(themed.prepare_fixed_benchmark(0, Mode::Off));
             themed.background = background;
             save(
@@ -145,7 +147,7 @@ fn main() {
                 &mut f,
             );
         }
-        let mut stable = Box::new(App::EMPTY);
+        let mut stable = Box::new(App::WAVESHARE175C_EMPTY);
         assert!(stable.prepare_fixed_benchmark(0, Mode::Off));
         save(out, "transition-player", &mut stable, &mut r, &mut f);
         assert!(stable.game.act(Action::Stand));
@@ -163,11 +165,11 @@ fn main() {
             draw += 1;
         }
         save(out, "transition-result", &mut stable, &mut r, &mut f);
-        let mut a = Box::new(App::EMPTY);
+        let mut a = Box::new(App::WAVESHARE175C_EMPTY);
         assert!(a.prepare_fixed_benchmark(0, Mode::Off));
         assert!(a.game.act(Action::Split));
         save(out, "split-hand", &mut a, &mut r, &mut f);
-        let mut a = Box::new(App::EMPTY);
+        let mut a = Box::new(App::WAVESHARE175C_EMPTY);
         assert!(a.prepare_fixed_benchmark(0, Mode::Guide));
         a.game.phase = Phase::Insurance;
         let mut dealer = Hand::EMPTY;
@@ -181,7 +183,7 @@ fn main() {
         a.game.hands[0].outcome = stardust_blackjack::cards::Outcome::Win;
         save(out, "result", &mut a, &mut r, &mut f);
     }
-    let mut a = Box::new(App::new(334));
+    let mut a = Box::new(App::new_waveshare175c(334));
     a.event(Event::Tap(Key::Blue));
     save(out, "burn", &mut a, &mut r, &mut f);
     a.tick(600);
@@ -192,18 +194,10 @@ fn main() {
     }
     save(out, "actual-hand", &mut a, &mut r, &mut f);
     a.event(Event::Hold(Key::Grey));
-    for _ in 0..30 {
-        if a.menu_item() == "Settings" {
-            break;
-        }
-        a.event(Event::Tap(Key::Grey));
-    }
-    a.event(Event::Tap(Key::Blue));
+    choose(&mut a, "Settings");
     save(out, "settings", &mut a, &mut r, &mut f);
-    a.event(Event::Tap(Key::Grey));
-    a.event(Event::Tap(Key::Blue));
+    choose(&mut a, "Sound");
     save(out, "sound", &mut a, &mut r, &mut f);
-    a.event(Event::Tap(Key::Grey));
-    a.event(Event::Tap(Key::Blue));
+    choose(&mut a, "Volume");
     save(out, "volume", &mut a, &mut r, &mut f);
 }

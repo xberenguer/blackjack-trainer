@@ -12,7 +12,7 @@ Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5S
 | **240×135** · Grey and Blue controls | **466×466** · Right and Left controls |
 | [StickS3 installation](docs/INSTALL.md#sticks3) · [StickS3 screen gallery](docs/SCREEN_GUIDE.md) | [Waveshare installation](docs/WAVESHARE.md#install-or-update) · [Waveshare screen gallery](docs/WAVESHARE.md#a-layout-for-the-circle) |
 
-The previews show the same demonstration hand with each display’s default colors. StickS3 starts with a blue table and blue Stardust card backs. Waveshare starts with a black table and red Stardust card backs. Click a preview to enlarge it. The [menu gallery](docs/MENUS.md) compares both models throughout Settings and Training.
+Regular screenshots and animations use each device’s default colors throughout this guide. StickS3 uses a blue table and blue Stardust card backs. Waveshare uses a black table and red Stardust card backs. The other choices appear in the [color galleries](#display). Click a screenshot to enlarge it. The [menu gallery](docs/MENUS.md) compares both models throughout Settings and Training.
 
 ## Find a topic
 
@@ -64,7 +64,7 @@ In Guide, **DECLINE** and **YES $amount** remain visible at full size. StickS3 k
 | Guide: Decline selected | <a href="docs/media/insurance-guide-decline.png"><img src="docs/media/insurance-guide-decline.png" alt="StickS3 — Guide with Decline highlighted" width="240" /></a> | <a href="docs/media/screens/waveshare/insurance-guide-decline.png"><img src="docs/media/screens/waveshare/insurance-guide-decline.png" alt="Waveshare — Guide with Decline highlighted" width="240" /></a> |
 | Guide: Yes selected | <a href="docs/media/insurance-guide-yes.png"><img src="docs/media/insurance-guide-yes.png" alt="StickS3 — Guide with Yes highlighted" width="240" /></a> | <a href="docs/media/screens/waveshare/insurance-guide-yes.png"><img src="docs/media/screens/waveshare/insurance-guide-yes.png" alt="Waveshare — Guide with Yes highlighted" width="240" /></a> |
 
-*Each device uses one synthetic insurance hand across the three states. The 0.11.3 StickS3 captures show A♥ against 5♣/2♣. The current Waveshare captures show A♣ against 10♣/2♥.*
+*Each device uses one synthetic insurance hand across the three states. StickS3 shows A♥ against 5♣/2♣. Waveshare shows A♣ against 10♣/2♥.*
 
 ## Two buttons, different contexts
 

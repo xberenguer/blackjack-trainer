@@ -64,6 +64,7 @@ fn main() {
         let (g, mut t) = insurance_fixture::fixture(funded, high);
         let mut frame = Canvas::default();
         let mut r = Renderer::default();
+        r.set_appearance(1, 2);
         table::draw(
             &mut frame,
             &mut r,

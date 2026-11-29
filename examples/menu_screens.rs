@@ -88,8 +88,11 @@ fn main() {
         let out = Path::new(&root).join(if round { "round" } else { "stick" });
         fs::create_dir_all(&out).unwrap();
         for (name, path) in paths {
-            let mut a = Box::new(App::new(334));
-            a.round_display = round;
+            let mut a = Box::new(if round {
+                App::new_waveshare175c(334)
+            } else {
+                App::new_sticks3(334)
+            });
             press(&mut a, Event::Hold(Key::Grey));
             for label in *path {
                 choose(&mut a, label);
@@ -118,8 +121,11 @@ fn main() {
                 }
             }
         }
-        let mut walk = Box::new(App::new(334));
-        walk.round_display = round;
+        let mut walk = Box::new(if round {
+            App::new_waveshare175c(334)
+        } else {
+            App::new_sticks3(334)
+        });
         press(&mut walk, Event::Hold(Key::Grey));
         save(&out, "walk-0-main", &mut walk, &mut renderer, &mut frame);
         for (i, label) in ["Settings", "Sound", "Categories"].iter().enumerate() {

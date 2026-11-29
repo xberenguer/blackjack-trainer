@@ -1,6 +1,6 @@
 {
-  "version": "0.11.2",
-  "status": "PASS LOCAL REVIEW candidate",
+  "version": "0.12.5",
+  "status": "PASS default appearance documentation captures",
   "views_covered": 65,
   "native_frames": 216,
   "all_local_links_exist": true,
@@ -94,13 +94,15 @@
   "gif_frames_from_quantized_actual_frames_verified": true,
   "no_device_save_or_private_recovery_input": true,
   "hero_sha256": {
-    "table.png": "d6858b4fa02c01f103baee497b0a7079d2144857c2c9e1cbfd04500ae218ec04",
-    "guide.png": "aa0504cceb944d05f3128cb5216247920ef6084895d6af9d209d92d413693dcc",
-    "deal.gif": "670fc77cb8432684c9f7d106420c6e06e9cd09cf0fae3f1feb0cbfe48a5d518a"
+    "table.png": "a120b3d01a088d89acd91bafb573c952869739d4ab237710d04a17adeb88a9e6",
+    "guide.png": "07c24b12ca66ce75c99db3c69c2a1627de15af706d87b13bdd596d138434aa52",
+    "deal.gif": "36beb3d81a7d66caad36b60174c966e7c62412a520e6f13d4ec7b558c62f8c72"
   },
-  "repeated_native_run_identical_rgb": true,
-  "repeated_native_frame_count": 216,
-  "generator_sha256": "6cd636d66bdc53451711fa489f36718d55832b3a0ae689a4f1aa1f2be8041013",
-  "helper_sha256": "9b2c3fc1a6c3b9c0e609c28ec56b76f541572aac50a293aaa168fdf87728fe33",
-  "catalogue_sha256": "ae328cf94e068a44c33c080cb2671b9fe409be69738423d56eb2b943b65cea95"
+  "generator_sha256": "58973e82b7903a5cbb37d1f2d02870b26f8ea4dfa1dd3b4749acfd4c9e0f719b",
+  "helper_sha256": "4d81985c7fcaa124ade03d0a05915242b9596e8a65c88c02f2a467701ab54179",
+  "catalogue_sha256": "ae328cf94e068a44c33c080cb2671b9fe409be69738423d56eb2b943b65cea95",
+  "appearance_defaults": {
+    "background": "Blue",
+    "card_back": "Blue"
+  }
 }

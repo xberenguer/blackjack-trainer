@@ -27,6 +27,7 @@ The accepted 0.1.3 appearance and controls remain the design contract. The game 
 
 | 0.12.1 | Grouped menus, consistent Back, clear mode help, explicit session/stat confirmations, safe learning reset and fresh-shoe count reset. |
 | 0.12.4 | Unified Colors menu with live table-background and card-back previews on both devices. |
+| 0.12.5 | Fresh color defaults for each device, with paired feature screenshots and updated color galleries. |
 | 0.12.3 | Green and Red backgrounds on StickS3 and a Charcoal card back on both devices. |
 | 0.12.2 | StickS3 Black background and card-back colors, live card-back preview on both displays and side-by-side game screenshots. |
 

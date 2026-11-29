@@ -40,7 +40,7 @@ Write the table at`0x8000` and application at`0x10000` only after backup/qualifi
 | Speaker | I2S0 MCLK18/BCLK17/WS15/DOUT14; explicit Philips WS16/active-low/MSB-delay, two16-bit slots,22050Hz; mono duplicated to stereo |
 | Entropy | SAR-ADC TRNG acquires separate boot seed and transaction nonce; source then stops; no radio startup |
 
-Active, frozen and candidate Apps plus USB/opaque storage buffers occupy disjoint8MB OPI PSRAM regions. An immutable valid `App::EMPTY` image is copied directly into each region; boot/decode work changes individual fields. No runtime whole-App constructor is placed on the main stack. DMA and aligned512-byte flash staging buffers stay in internal RAM. PSRAM is accessed before/after cache-off flash calls, never by the driver during them. Arbitrary final logical chunks are padded with`0xff` to a4-byte physical write; CRC/length exclude padding.
+Active, frozen and candidate Apps plus USB/opaque storage buffers occupy disjoint8MB OPI PSRAM regions. An immutable valid `App::STICKS3_EMPTY` image is copied directly into each region; boot/decode work changes individual fields. No runtime whole-App constructor is placed on the main stack. DMA and aligned512-byte flash staging buffers stay in internal RAM. PSRAM is accessed before/after cache-off flash calls, never by the driver during them. Arbitrary final logical chunks are padded with`0xff` to a4-byte physical write; CRC/length exclude padding.
 
 An8KB DMA stream pumps bounded chunks. Muting and interrupted win/blackjack cues clear queued DMA immediately. New grading cues wait for verified public persistence when Resume is enabled. Existing PCM may continue during persistence. Starvation is counted/recovered; submission counts alone do not establish acoustic output.
 

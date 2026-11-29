@@ -37,7 +37,7 @@ use stardust_blackjack::{
 esp_bootloader_esp_idf::esp_app_desc!();
 // Fully valid immutable object image in flash; copied directly to owned PSRAM.
 #[used]
-static APP_TEMPLATE: App = App::EMPTY;
+static APP_TEMPLATE: App = App::STICKS3_EMPTY;
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
     esp_println::println!("STARDUST RUST PANIC: {info}");

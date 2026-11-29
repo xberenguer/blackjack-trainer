@@ -4,15 +4,15 @@
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version. Choose your device in the flasher to download the matching firmware.
 
-**Current version: 0.12.4.** New-install preferences: **Hi-Lo · Fast · 20% volume**. Saved preferences take precedence; ordinary boot starts at **$1,000**, the table minimum and training **Off**.
+**Current version: 0.12.5.** New-install preferences: **Hi-Lo · Fast · 20% volume**. Saved preferences take precedence; ordinary boot starts at **$1,000**, the table minimum and training **Off**.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
-| [![StickS3 playing the demonstration hand on its 240×135 display](docs/media/compare/stick-table.png)](docs/media/compare/stick-table.png) | [![Waveshare playing the same demonstration hand on its 466×466 round display](docs/media/compare/waveshare-table.png)](docs/media/compare/waveshare-table.png) |
+| <a href="docs/media/compare/stick-table.png"><img src="docs/media/compare/stick-table.png" alt="StickS3 showing the demonstration hand with a blue table and blue Stardust card back" width="300" /></a> | <a href="docs/media/compare/waveshare-table.png"><img src="docs/media/compare/waveshare-table.png" alt="Waveshare showing the same demonstration hand with a black table and red Stardust card back" width="300" /></a> |
 | **240×135** · Grey and Blue controls | **466×466** · Right and Left controls |
 | [StickS3 installation](docs/INSTALL.md#sticks3) · [StickS3 screen gallery](docs/SCREEN_GUIDE.md) | [Waveshare installation](docs/WAVESHARE.md#install-or-update) · [Waveshare screen gallery](docs/WAVESHARE.md#a-layout-for-the-circle) |
 
-The previews show the same synthetic hand on both displays. Click to enlarge. The [menu gallery](docs/MENUS.md) compares both models throughout Settings and Training.
+The previews show the same demonstration hand with each display’s default colors. StickS3 starts with a blue table and blue Stardust card backs. Waveshare starts with a black table and red Stardust card backs. Click a preview to enlarge it. The [menu gallery](docs/MENUS.md) compares both models throughout Settings and Training.
 
 ## Find a topic
 
@@ -35,29 +35,36 @@ New-install preferences are Hi-Lo strategy, Fast speed, sound on at 20%, all thr
 
 Existing saved choices are respected: selecting Basic is not overwritten by the new-install Hi-Lo default. Older V1–V4 saves retain Basic. Normal preference loading always starts training Off; **explicitly resuming a saved session** can restore another live mode.
 
-| 1. Accept or move the player cut | 2. Skip the ready notice with Blue |
-|---|---|
-| [![1. Accept or move the player cut](docs/media/screens/cut.png)](docs/media/screens/cut.png) | [![2. Skip the ready notice with Blue](docs/media/screens/burn.png)](docs/media/screens/burn.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| 1. Accept or move the player cut | <a href="docs/media/screens/cut.png"><img src="docs/media/screens/cut.png" alt="StickS3 — 1. Accept or move the player cut" width="240" /></a> | <a href="docs/media/screens/waveshare/cut.png"><img src="docs/media/screens/waveshare/cut.png" alt="Waveshare — 1. Accept or move the player cut" width="240" /></a> |
+| 2. Skip the ready notice with Blue or Left | <a href="docs/media/screens/burn.png"><img src="docs/media/screens/burn.png" alt="StickS3 — 2. Skip the ready notice with Blue" width="240" /></a> | <a href="docs/media/screens/waveshare/burn.png"><img src="docs/media/screens/waveshare/burn.png" alt="Waveshare — 2. Skip the ready notice with Left" width="240" /></a> |
 
-[![Blue twice into a hand — the actual Fast dealing sequence](docs/media/deal.gif)](docs/media/deal.gif)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/deal.gif"><img src="docs/media/deal.gif" alt="StickS3 — Two Blue presses into a hand at Fast speed" width="240" /></a> | <a href="docs/media/screens/waveshare/deal.gif"><img src="docs/media/screens/waveshare/deal.gif" alt="Waveshare — Two Left presses into a hand at Fast speed" width="240" /></a> |
 
-*Blue twice into a hand — the actual Fast dealing sequence.*
+*Blue on StickS3 or Left on Waveshare, twice into a hand — the actual Fast dealing sequence.*
 
 ## Why insurance appears automatically
 
 The ace-up insurance prompt is an ordinary dealer-offered decision, not coaching; you need not request it first. [Palms' own guide, Insurance section](https://www.palms.com/blog/how-to-play-blackjack) describes that offer. Grey changes decline/take; Blue confirms the half-wager side bet if affordable, paying 2:1 profit on dealer blackjack. A ten-up peek has no insurance offer. Guide may additionally show a policy recommendation. The source supports this procedure, not a claim that our generic presets reproduce Palms' complete rules.
 
-[![The ace-up insurance choice appears on the table; Grey changes the choice and Blue confirms](docs/media/screens/table-insurance.png)](docs/media/screens/table-insurance.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/table-insurance.png"><img src="docs/media/screens/table-insurance.png" alt="StickS3 — The ace-up insurance choice appears on the table; Grey changes the choice and Blue confirms" width="240" /></a> | <a href="docs/media/screens/waveshare/table-insurance.png"><img src="docs/media/screens/waveshare/table-insurance.png" alt="Waveshare — The ace-up insurance choice appears on the table. Right changes the choice and Left confirms it" width="240" /></a> |
 
 *The ace-up insurance choice appears on the table; Grey changes the choice and Blue confirms.*
 
-In Guide, **INSURE?**, **DECLINE** and **YES $amount** remain visible at full size. Advice sits above them; Grey changes the highlighted choice and Blue confirms it. The recommendation does not choose for you.
+In Guide, **DECLINE** and **YES $amount** remain visible at full size. StickS3 keeps **INSURE?** visible with the advice above the choices. Waveshare places the insurance advice below the choices. Grey or Right changes the highlighted choice, and Blue or Left confirms it. The recommendation does not choose for you.
 
-| Ordinary insurance | Guide: Decline selected | Guide: Yes selected |
-|---|---|---|
-| ![Insurance without advice](docs/media/insurance-off.png) | ![Guide with Decline highlighted](docs/media/insurance-guide-decline.png) | ![Guide with Yes highlighted](docs/media/insurance-guide-yes.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Ordinary insurance | <a href="docs/media/insurance-off.png"><img src="docs/media/insurance-off.png" alt="StickS3 — Insurance without advice" width="240" /></a> | <a href="docs/media/screens/waveshare/insurance-off.png"><img src="docs/media/screens/waveshare/insurance-off.png" alt="Waveshare — Insurance without advice" width="240" /></a> |
+| Guide: Decline selected | <a href="docs/media/insurance-guide-decline.png"><img src="docs/media/insurance-guide-decline.png" alt="StickS3 — Guide with Decline highlighted" width="240" /></a> | <a href="docs/media/screens/waveshare/insurance-guide-decline.png"><img src="docs/media/screens/waveshare/insurance-guide-decline.png" alt="Waveshare — Guide with Decline highlighted" width="240" /></a> |
+| Guide: Yes selected | <a href="docs/media/insurance-guide-yes.png"><img src="docs/media/insurance-guide-yes.png" alt="StickS3 — Guide with Yes highlighted" width="240" /></a> | <a href="docs/media/screens/waveshare/insurance-guide-yes.png"><img src="docs/media/screens/waveshare/insurance-guide-yes.png" alt="Waveshare — Guide with Yes highlighted" width="240" /></a> |
 
-*0.11.3 native renderer, synthetic dealer ace of hearts and player 5♣/2♣. These show the same decision in different modes/selections.*
+*Each device uses one synthetic insurance hand across the three states. The 0.11.3 StickS3 captures show A♥ against 5♣/2♣. The current Waveshare captures show A♣ against 10♣/2♥.*
 
 ## Two buttons, different contexts
 
@@ -85,9 +92,10 @@ The browser also supports **Left Arrow = Grey**, **Right Arrow = Blue**. Hold an
 
 The in-game **Controls** entry has four short pages. It teaches buttons and the mode-cycle shortcut; it does **not** contain the full Off/Test/Coach/Guide explanations below. Use this guide for those explanations.
 
-| Tap controls on the device | Hold shortcuts and the four-mode cycle |
-|---|---|
-| [![Tap controls on the device](docs/media/screens/controls-00.png)](docs/media/screens/controls-00.png) | [![Hold shortcuts and the four-mode cycle](docs/media/screens/controls-02.png)](docs/media/screens/controls-02.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Tap controls on the device | <a href="docs/media/screens/controls-00.png"><img src="docs/media/screens/controls-00.png" alt="StickS3 — Tap controls on the device" width="240" /></a> | <a href="docs/media/screens/waveshare/controls-00.png"><img src="docs/media/screens/waveshare/controls-00.png" alt="Waveshare — Tap controls on the device" width="240" /></a> |
+| Hold shortcuts and the four-mode cycle | <a href="docs/media/screens/controls-02.png"><img src="docs/media/screens/controls-02.png" alt="StickS3 — Hold shortcuts and the four-mode cycle" width="240" /></a> | <a href="docs/media/screens/waveshare/controls-02.png"><img src="docs/media/screens/waveshare/controls-02.png" alt="Waveshare — Hold shortcuts and the four-mode cycle" width="240" /></a> |
 
 ## Reading the table
 
@@ -97,7 +105,9 @@ During the initial deal, watch the visible sequence before acting. With tablemat
 
 The result stays visible before Test's automatic review. The table's displayed hand and a multi-hand result may differ; **Review cards** lets you inspect the exposed hands in sequence. A temporary mode footer confirms a mode change.
 
-[![Cards, bankroll, bet and result stay on the ordinary table; reports remain behind the menu](docs/media/screens/table-result.png)](docs/media/screens/table-result.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/table-result.png"><img src="docs/media/screens/table-result.png" alt="StickS3 — Cards, bankroll, bet and result stay on the ordinary table; reports remain behind the menu" width="240" /></a> | <a href="docs/media/screens/waveshare/table-result.png"><img src="docs/media/screens/waveshare/table-result.png" alt="Waveshare — Cards, bankroll, bet and result stay on the ordinary table; reports remain behind the menu" width="240" /></a> |
 
 *Cards, bankroll, bet and result stay on the ordinary table; reports remain behind the menu.*
 
@@ -117,7 +127,9 @@ Hold Grey. Legal **DOUBLE**, **SPLIT** and **SURRENDER** actions still appear fi
 
 A **>** opens another screen; toggles show their current value. Grey advances and wraps, Blue selects, and **hold Grey goes back one level** to the parent selection. Hold Grey from the main menu returns to play. Stick shows four full rows plus a faded next row; Waveshare shows six plus a preview. Neither uses “more below” text or a side scrollbar. Unavailable actions explain the restriction without changing the game.
 
-[![Current grouped main menu](docs/media/menus/stick/menu-main.png)](docs/media/menus/stick/native/menu-main.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/menus/stick/native/menu-main.png"><img src="docs/media/menus/stick/menu-main.png" alt="StickS3 — Current grouped main menu" width="240" /></a> | <a href="docs/media/menus/round/menu-main.png"><img src="docs/media/menus/round/menu-main.png" alt="Waveshare — Current grouped main menu" width="240" /></a> |
 
 [See every current menu on both devices](docs/MENUS.md). Older detailed feature screenshots below retain their historical version; use the current menu map for navigation.
 
@@ -140,7 +152,9 @@ Off plays blackjack without recording live card-strategy decisions or pausing fo
 
 Example: boot, Blue twice, Grey to hit or Blue to stand. Stay Off for an uninterrupted game.
 
-[![Off keeps the playing table free of advice and count aids by default](docs/media/screens/table-player.png)](docs/media/screens/table-player.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/table-player.png"><img src="docs/media/screens/table-player.png" alt="StickS3 — Off keeps the playing table free of advice and count aids by default" width="240" /></a> | <a href="docs/media/screens/waveshare/table-player.png"><img src="docs/media/screens/waveshare/table-player.png" alt="Waveshare — Off keeps the playing table free of advice and count aids by default" width="240" /></a> |
 
 *Off keeps the playing table free of advice and count aids by default.*
 
@@ -150,9 +164,10 @@ Test records the first legal choice at each decision, then lets the hand continu
 
 Example: choose an action without opening a hint. At the end, compare your choice with the policy's choice. A wrong choice that happened to win still remains a mistake in the policy score.
 
-| 1. Automatic after-round summary | 2. Grey advances to the recorded decision |
-|---|---|
-| [![1. Automatic after-round summary](docs/media/screens/round-review.png)](docs/media/screens/round-review.png) | [![2. Grey advances to the recorded decision](docs/media/screens/round-review-decision.png)](docs/media/screens/round-review-decision.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| 1. Automatic after-round summary | <a href="docs/media/screens/round-review.png"><img src="docs/media/screens/round-review.png" alt="StickS3 — 1. Automatic after-round summary" width="240" /></a> | <a href="docs/media/screens/waveshare/round-review.png"><img src="docs/media/screens/waveshare/round-review.png" alt="Waveshare — 1. Automatic after-round summary" width="240" /></a> |
+| 2. Grey advances to the recorded decision | <a href="docs/media/screens/round-review-decision.png"><img src="docs/media/screens/round-review-decision.png" alt="StickS3 — 2. Grey advances to the recorded decision" width="240" /></a> | <a href="docs/media/screens/waveshare/round-review-decision.png"><img src="docs/media/screens/waveshare/round-review-decision.png" alt="Waveshare — 2. Grey advances to the recorded decision" width="240" /></a> |
 
 ### Coach: stop before a mistaken move is executed
 
@@ -160,9 +175,10 @@ Coach records your first choice. A policy mistake opens **COACH CHECK before act
 
 Using the correction does not replace the original grade. This lets you learn without turning a first-attempt mistake into a correct score. A mode change can leave the check without playing its deferred move; it does not silently accept that move.
 
-| 1. Original choice recorded before action | 2. Continue after choosing how to play |
-|---|---|
-| [![1. Original choice recorded before action](docs/media/screens/coach-check.png)](docs/media/screens/coach-check.png) | [![2. Continue after choosing how to play](docs/media/screens/table-coach-continued.png)](docs/media/screens/table-coach-continued.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| 1. Original choice recorded before action | <a href="docs/media/screens/coach-check.png"><img src="docs/media/screens/coach-check.png" alt="StickS3 — 1. Original choice recorded before action" width="240" /></a> | <a href="docs/media/screens/waveshare/coach-check.png"><img src="docs/media/screens/waveshare/coach-check.png" alt="Waveshare — 1. Original choice recorded before action" width="240" /></a> |
+| 2. Continue after choosing how to play | <a href="docs/media/screens/table-coach-continued.png"><img src="docs/media/screens/table-coach-continued.png" alt="StickS3 — 2. Continue after choosing how to play" width="240" /></a> | <a href="docs/media/screens/waveshare/table-coach-continued.png"><img src="docs/media/screens/waveshare/table-coach-continued.png" alt="Waveshare — 2. Continue after choosing how to play" width="240" /></a> |
 
 ### Guide: learn with advice visible
 
@@ -170,9 +186,11 @@ Guide shows the recommended legal move and a short explanation on the table. Its
 
 Example: use Guide to learn how the current policy treats a soft hand, then switch to Test and hide normal count aids when you want an independent attempt.
 
-[![Guide places the Hi-Lo recommendation and reason beside the cards, with RC and TC above](docs/media/screens/table-guide.png)](docs/media/screens/table-guide.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/table-guide.png"><img src="docs/media/screens/table-guide.png" alt="StickS3 — Guide places the Hi-Lo recommendation and reason beside the cards, with RC and TC above" width="240" /></a> | <a href="docs/media/screens/waveshare/table-guide.png"><img src="docs/media/screens/waveshare/table-guide.png" alt="Waveshare — Guide shows the Hi-Lo recommendation, reason, RC and TC below the cards" width="240" /></a> |
 
-*Guide places the Hi-Lo recommendation and reason beside the cards, with RC and TC above.*
+*Guide shows the Hi-Lo recommendation, its reason and the running and true counts alongside the hand.*
 
 ### Basic and Hi-Lo strategies
 
@@ -190,9 +208,10 @@ Hi-Lo card tags are:
 
 **RC** is the sum of these tags for exposed faces. **TC** divides RC by physical undealt decks. The policy drops the fractional part **toward zero**: +5/2 = +2.5 uses +2; −1/2 = −0.5 uses 0. Some chart zero exceptions instead use strictly positive/negative RC. The decimal HUD and integer policy index can therefore differ. The unseen burn consumes physical cards without adding its hidden face to RC. See [count conventions and sources](docs/count-reference.md).
 
-| Mode and Strategy are separate selections | A drill reference explains a particular count boundary |
-|---|---|
-| [![Mode and Strategy are separate selections](docs/media/screens/training.png)](docs/media/screens/training.png) | [![A drill reference explains a particular count boundary](docs/media/screens/deviation-reference-00.png)](docs/media/screens/deviation-reference-00.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Mode and Strategy are separate selections | <a href="docs/media/screens/training.png"><img src="docs/media/screens/training.png" alt="StickS3 — Mode and Strategy are separate selections" width="240" /></a> | <a href="docs/media/screens/waveshare/training.png"><img src="docs/media/screens/waveshare/training.png" alt="Waveshare — Mode and Strategy are separate selections" width="240" /></a> |
+| A drill reference explains a particular count boundary | <a href="docs/media/screens/deviation-reference-00.png"><img src="docs/media/screens/deviation-reference-00.png" alt="StickS3 — A drill reference explains a particular count boundary" width="240" /></a> | <a href="docs/media/screens/waveshare/deviation-reference-00.png"><img src="docs/media/screens/waveshare/deviation-reference-00.png" alt="Waveshare — A drill reference explains a particular count boundary" width="240" /></a> |
 
 ### Count display and assistance
 
@@ -200,9 +219,10 @@ Hi-Lo card tags are:
 
 Assistance is sticky for the relevant decision/checkpoint. Visible Guide advice/counts, a hint, live EV, relevant count information and answer references can mark an attempt assisted. Opening strategy/EV history during an unresolved live decision also marks that decision assisted. Shoe information reveals count-related depth information. Viewing a result/reference at the same count checkpoint affects later attempts at that checkpoint; cancelling/reopening does not remove that exposure.
 
-| Count info reveals the live checkpoint reference | Relevant help is retained as ASSISTED |
-|---|---|
-| [![Count info reveals the live checkpoint reference](docs/media/screens/count-info.png)](docs/media/screens/count-info.png) | [![Relevant help is retained as ASSISTED](docs/media/screens/count-history.png)](docs/media/screens/count-history.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Count info reveals the live checkpoint reference | <a href="docs/media/screens/count-info.png"><img src="docs/media/screens/count-info.png" alt="StickS3 — Count info reveals the live checkpoint reference" width="240" /></a> | <a href="docs/media/screens/waveshare/count-info.png"><img src="docs/media/screens/waveshare/count-info.png" alt="Waveshare — Count info reveals the live checkpoint reference" width="240" /></a> |
+| Relevant help is retained as ASSISTED | <a href="docs/media/screens/count-history.png"><img src="docs/media/screens/count-history.png" alt="StickS3 — Relevant help is retained as ASSISTED" width="240" /></a> | <a href="docs/media/screens/waveshare/count-history.png"><img src="docs/media/screens/waveshare/count-history.png" alt="Waveshare — Relevant help is retained as ASSISTED" width="240" /></a> |
 
 ### Accuracy and first-answer rules
 
@@ -212,9 +232,10 @@ The first accepted submission is retained with its original hand, rules, policy,
 
 **Review decisions** shows retained choices, recommendations, explanations and assistance/correctness. **Hint** supplies advice during a fully revealed turn in a training mode and marks that decision assisted. Both return to Training with Blue. Histories retain the most recent 128 attempts per exercise model; cumulative saved counters continue beyond the retained history. The normal menus do not offer a lifetime-score reset.
 
-| Unassisted accuracy and assisted totals are separate | Review retains the original choice and recommendation |
-|---|---|
-| [![Unassisted accuracy and assisted totals are separate](docs/media/screens/training-stats-00.png)](docs/media/screens/training-stats-00.png) | [![Review retains the original choice and recommendation](docs/media/screens/training-review.png)](docs/media/screens/training-review.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Unassisted accuracy and assisted totals are separate | <a href="docs/media/screens/training-stats-00.png"><img src="docs/media/screens/training-stats-00.png" alt="StickS3 — Unassisted accuracy and assisted totals are separate" width="240" /></a> | <a href="docs/media/screens/waveshare/training-stats-00.png"><img src="docs/media/screens/waveshare/training-stats-00.png" alt="Waveshare — Unassisted accuracy and assisted totals are separate" width="240" /></a> |
+| Review retains the original choice and recommendation | <a href="docs/media/screens/training-review.png"><img src="docs/media/screens/training-review.png" alt="StickS3 — Review retains the original choice and recommendation" width="240" /></a> | <a href="docs/media/screens/waveshare/training-review.png"><img src="docs/media/screens/waveshare/training-review.png" alt="Waveshare — Review retains the original choice and recommendation" width="240" /></a> |
 
 ## Count practice: three separate skills
 
@@ -236,17 +257,18 @@ The current two-button count question has no dedicated Help row. **Show count in
 
 Example: if the question gives 2.5 decks and you have kept RC +6, enter +2 because 6/2.5 = 2.4 and the fractional part is dropped. The count HUD can show a slightly different decimal when it uses the exact physical remainder.
 
-[![Choose the skill to check at the frozen public checkpoint](docs/media/screens/count-practice.png)](docs/media/screens/count-practice.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/count-practice.png"><img src="docs/media/screens/count-practice.png" alt="StickS3 — Choose the skill to check at the frozen public checkpoint" width="240" /></a> | <a href="docs/media/screens/waveshare/count-practice.png"><img src="docs/media/screens/waveshare/count-practice.png" alt="Waveshare — Choose the skill to check at the frozen public checkpoint" width="240" /></a> |
 
 *Choose the skill to check at the frozen public checkpoint.*
 
-| Enter the RC you kept; both buttons submit | The result preserves your answer and the reference |
-|---|---|
-| [![Enter the RC you kept; both buttons submit](docs/media/screens/count-answer-running.png)](docs/media/screens/count-answer-running.png) | [![The result preserves your answer and the reference](docs/media/screens/count-result-running.png)](docs/media/screens/count-result-running.png) |
-
-| Deck estimation uses its own visual question | TC conversion supplies the divisor for this question |
-|---|---|
-| [![Deck estimation uses its own visual question](docs/media/screens/count-answer-decks.png)](docs/media/screens/count-answer-decks.png) | [![TC conversion supplies the divisor for this question](docs/media/screens/count-answer-true-count.png)](docs/media/screens/count-answer-true-count.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Enter the RC you kept; both buttons submit | <a href="docs/media/screens/count-answer-running.png"><img src="docs/media/screens/count-answer-running.png" alt="StickS3 — Enter the RC you kept; both buttons submit" width="240" /></a> | <a href="docs/media/screens/waveshare/count-answer-running.png"><img src="docs/media/screens/waveshare/count-answer-running.png" alt="Waveshare — Enter the RC you kept; both buttons submit" width="240" /></a> |
+| The result preserves your answer and the reference | <a href="docs/media/screens/count-result-running.png"><img src="docs/media/screens/count-result-running.png" alt="StickS3 — The result preserves your answer and the reference" width="240" /></a> | <a href="docs/media/screens/waveshare/count-result-running.png"><img src="docs/media/screens/waveshare/count-result-running.png" alt="Waveshare — The result preserves your answer and the reference" width="240" /></a> |
+| Deck estimation uses its own visual question | <a href="docs/media/screens/count-answer-decks.png"><img src="docs/media/screens/count-answer-decks.png" alt="StickS3 — Deck estimation uses its own visual question" width="240" /></a> | <a href="docs/media/screens/waveshare/count-answer-decks.png"><img src="docs/media/screens/waveshare/count-answer-decks.png" alt="Waveshare — Deck estimation uses its own visual question" width="240" /></a> |
+| TC conversion supplies the divisor for this question | <a href="docs/media/screens/count-answer-true-count.png"><img src="docs/media/screens/count-answer-true-count.png" alt="StickS3 — TC conversion supplies the divisor for this question" width="240" /></a> | <a href="docs/media/screens/waveshare/count-answer-true-count.png"><img src="docs/media/screens/waveshare/count-answer-true-count.png" alt="Waveshare — TC conversion supplies the divisor for this question" width="240" /></a> |
 
 ## Wager practice: example ramp arithmetic
 
@@ -270,13 +292,12 @@ The result freezes your first submitted amount and the reference, including coun
 
 **Wager accuracy** has overall, TC≤0, TC1, TC2, TC3, TC4+ and refill categories. **Wager history** preserves the submitted amount and original example evidence. **Example unit ramp** lets you cycle each band's units among 1/2/4/8/12 between rounds. Edited ramps remain examples, and their original values are frozen with each attempt. Manual/no-score bets do not become correct or incorrect exercise answers.
 
-| Choose a practice wager before submitting | Show example answer is explicit assistance |
-|---|---|
-| [![Choose a practice wager before submitting](docs/media/screens/wager-answer.png)](docs/media/screens/wager-answer.png) | [![Show example answer is explicit assistance](docs/media/screens/wager-help.png)](docs/media/screens/wager-help.png) |
-
-| The original submitted wager remains recorded | Play chosen wager uses that submitted amount |
-|---|---|
-| [![The original submitted wager remains recorded](docs/media/screens/wager-result-mistake.png)](docs/media/screens/wager-result-mistake.png) | [![Play chosen wager uses that submitted amount](docs/media/screens/wager-played-choice.png)](docs/media/screens/wager-played-choice.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Choose a practice wager before submitting | <a href="docs/media/screens/wager-answer.png"><img src="docs/media/screens/wager-answer.png" alt="StickS3 — Choose a practice wager before submitting" width="240" /></a> | <a href="docs/media/screens/waveshare/wager-answer.png"><img src="docs/media/screens/waveshare/wager-answer.png" alt="Waveshare — Choose a practice wager before submitting" width="240" /></a> |
+| Show example answer is explicit assistance | <a href="docs/media/screens/wager-help.png"><img src="docs/media/screens/wager-help.png" alt="StickS3 — Show example answer is explicit assistance" width="240" /></a> | <a href="docs/media/screens/waveshare/wager-help.png"><img src="docs/media/screens/waveshare/wager-help.png" alt="Waveshare — Show example answer is explicit assistance" width="240" /></a> |
+| The original submitted wager remains recorded | <a href="docs/media/screens/wager-result-mistake.png"><img src="docs/media/screens/wager-result-mistake.png" alt="StickS3 — The original submitted wager remains recorded" width="240" /></a> | <a href="docs/media/screens/waveshare/wager-result-mistake.png"><img src="docs/media/screens/waveshare/wager-result-mistake.png" alt="Waveshare — The original submitted wager remains recorded" width="240" /></a> |
+| Play chosen wager uses that submitted amount | <a href="docs/media/screens/wager-played-choice.png"><img src="docs/media/screens/wager-played-choice.png" alt="StickS3 — Play chosen wager uses that submitted amount" width="240" /></a> | <a href="docs/media/screens/waveshare/wager-played-choice.png"><img src="docs/media/screens/waveshare/wager-played-choice.png" alt="Waveshare — Play chosen wager uses that submitted amount" width="240" /></a> |
 
 ## Deviation drills: focused synthetic decisions
 
@@ -298,21 +319,21 @@ The question shows your cards, dealer upcard, compact rule header and given RC/T
 
 The reference compares Basic and policy actions, threshold direction, and legality/funding fallback. Results show your answer, the reference, threshold and original count. Grey starts another question; Blue returns to the drill menu. Review history has six pages per attempt: result, threshold reference, Basic/fallback, rules, count and funding/provenance. Replay counters are separate, so repeated practice cannot improve the original first-attempt record. Unsupported target/profile combinations are unavailable rather than replaced with a misleading question. Details: [deviation practice](docs/deviation-drills.md).
 
-| Choose a legal move for the synthetic situation | Inspect the original context independently of the live shoe |
-|---|---|
-| [![Choose a legal move for the synthetic situation](docs/media/screens/deviation-question.png)](docs/media/screens/deviation-question.png) | [![Inspect the original context independently of the live shoe](docs/media/screens/deviation-context-00.png)](docs/media/screens/deviation-context-00.png) |
-
-| Review the submitted choice and recommendation | Open the named index explanation |
-|---|---|
-| [![Review the submitted choice and recommendation](docs/media/screens/deviation-result.png)](docs/media/screens/deviation-result.png) | [![Open the named index explanation](docs/media/screens/deviation-reference-00.png)](docs/media/screens/deviation-reference-00.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Choose a legal move for the synthetic situation | <a href="docs/media/screens/deviation-question.png"><img src="docs/media/screens/deviation-question.png" alt="StickS3 — Choose a legal move for the synthetic situation" width="240" /></a> | <a href="docs/media/screens/waveshare/deviation-question.png"><img src="docs/media/screens/waveshare/deviation-question.png" alt="Waveshare — Choose a legal move for the synthetic situation" width="240" /></a> |
+| Inspect the original context independently of the live shoe | <a href="docs/media/screens/deviation-context-00.png"><img src="docs/media/screens/deviation-context-00.png" alt="StickS3 — Inspect the original context independently of the live shoe" width="240" /></a> | <a href="docs/media/screens/waveshare/deviation-context-00.png"><img src="docs/media/screens/waveshare/deviation-context-00.png" alt="Waveshare — Inspect the original context independently of the live shoe" width="240" /></a> |
+| Review the submitted choice and recommendation | <a href="docs/media/screens/deviation-result.png"><img src="docs/media/screens/deviation-result.png" alt="StickS3 — Review the submitted choice and recommendation" width="240" /></a> | <a href="docs/media/screens/waveshare/deviation-result.png"><img src="docs/media/screens/waveshare/deviation-result.png" alt="Waveshare — Review the submitted choice and recommendation" width="240" /></a> |
+| Open the named index explanation | <a href="docs/media/screens/deviation-reference-00.png"><img src="docs/media/screens/deviation-reference-00.png" alt="StickS3 — Open the named index explanation" width="240" /></a> | <a href="docs/media/screens/waveshare/deviation-reference-00.png"><img src="docs/media/screens/waveshare/deviation-reference-00.png" alt="Waveshare — Open the named index explanation" width="240" /></a> |
 
 <details>
 <summary>See missed-question replay and its separate totals</summary>
 
 
-| Choose a retained missed drill | Replay totals stay separate from original attempts |
-|---|---|
-| [![Choose a retained missed drill](docs/media/screens/deviation-replay.png)](docs/media/screens/deviation-replay.png) | [![Replay totals stay separate from original attempts](docs/media/screens/deviation-replay-stats.png)](docs/media/screens/deviation-replay-stats.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Choose a retained missed drill | <a href="docs/media/screens/deviation-replay.png"><img src="docs/media/screens/deviation-replay.png" alt="StickS3 — Choose a retained missed drill" width="240" /></a> | <a href="docs/media/screens/waveshare/deviation-replay.png"><img src="docs/media/screens/waveshare/deviation-replay.png" alt="Waveshare — Choose a retained missed drill" width="240" /></a> |
+| Replay totals stay separate from original attempts | <a href="docs/media/screens/deviation-replay-stats.png"><img src="docs/media/screens/deviation-replay-stats.png" alt="StickS3 — Replay totals stay separate from original attempts" width="240" /></a> | <a href="docs/media/screens/waveshare/deviation-replay-stats.png"><img src="docs/media/screens/waveshare/deviation-replay-stats.png" alt="Waveshare — Replay totals stay separate from original attempts" width="240" /></a> |
 
 </details>
 
@@ -324,9 +345,10 @@ The screen's **Infinite-deck replacement** model estimates expected **net** retu
 
 EV does not inspect future order, the hidden dealer hole or an exact remaining-shoe composition. It does not turn a Hi-Lo count into composition-dependent EV. Some split values are unavailable or partial, and are labeled rather than filled with zero. A policy recommendation and the replacement model may differ because they answer different questions. EV snapshots are captured silently for eligible graded decisions; **viewing** an aid, rather than silent capture, is what marks assistance.
 
-| Live Action EV labels the replacement model | EV review keeps the original snapshot and choice |
-|---|---|
-| [![Live Action EV labels the replacement model](docs/media/screens/action-ev-00.png)](docs/media/screens/action-ev-00.png) | [![EV review keeps the original snapshot and choice](docs/media/screens/ev-review.png)](docs/media/screens/ev-review.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Live Action EV labels the replacement model | <a href="docs/media/screens/action-ev-00.png"><img src="docs/media/screens/action-ev-00.png" alt="StickS3 — Live Action EV labels the replacement model" width="240" /></a> | <a href="docs/media/screens/waveshare/action-ev-00.png"><img src="docs/media/screens/waveshare/action-ev-00.png" alt="Waveshare — Live Action EV labels the replacement model" width="240" /></a> |
+| EV review keeps the original snapshot and choice | <a href="docs/media/screens/ev-review.png"><img src="docs/media/screens/ev-review.png" alt="StickS3 — EV review keeps the original snapshot and choice" width="240" /></a> | <a href="docs/media/screens/waveshare/ev-review.png"><img src="docs/media/screens/waveshare/ev-review.png" alt="Waveshare — EV review keeps the original snapshot and choice" width="240" /></a> |
 
 ## Table setup, shoe and manual money controls
 
@@ -338,17 +360,19 @@ EV does not inspect future order, the hidden dealer hole or an exact remaining-s
 
 **Session → New session** asks before starting at $1,000 with a fresh shoe and clearing session reports. It keeps the current table/seating, preferences and lifetime training scores. **Training → Progress → Reset training stats** separately clears hand/count/bet/deviation scores and learning histories, keeping the current bankroll, table, preferences and financial session reports. Both default to **Cancel**, work between rounds, and are different from one another. There is no cash-out/“Color up & leave” step in the normal menu.
 
-| Choose a manual wager between rounds | Custom wager edits the amount before accepting |
-|---|---|
-| [![Choose a manual wager between rounds](docs/media/screens/wager.png)](docs/media/screens/wager.png) | [![Custom wager edits the amount before accepting](docs/media/screens/amount-edited.png)](docs/media/screens/amount-edited.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Choose a manual wager between rounds | <a href="docs/media/screens/wager.png"><img src="docs/media/screens/wager.png" alt="StickS3 — Choose a manual wager between rounds" width="240" /></a> | <a href="docs/media/screens/waveshare/wager.png"><img src="docs/media/screens/waveshare/wager.png" alt="Waveshare — Choose a manual wager between rounds" width="240" /></a> |
+| Custom wager edits the amount before accepting | <a href="docs/media/screens/amount-edited.png"><img src="docs/media/screens/amount-edited.png" alt="StickS3 — Custom wager edits the amount before accepting" width="240" /></a> | <a href="docs/media/screens/waveshare/amount-edited.png"><img src="docs/media/screens/waveshare/amount-edited.png" alt="Waveshare — Custom wager edits the amount before accepting" width="240" /></a> |
 
 <details>
 <summary>See the funding and session-completion screens</summary>
 
 
-| Add virtual chips when needed | Finish the session and choose whether to start again |
-|---|---|
-| [![Add virtual chips when needed](docs/media/screens/refill.png)](docs/media/screens/refill.png) | [![Finish the session and choose whether to start again](docs/media/screens/summary.png)](docs/media/screens/summary.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Add virtual chips when needed | <a href="docs/media/screens/refill.png"><img src="docs/media/screens/refill.png" alt="StickS3 — Add virtual chips when needed" width="240" /></a> | <a href="docs/media/screens/waveshare/refill.png"><img src="docs/media/screens/waveshare/refill.png" alt="Waveshare — Add $1000 selected in the Bankroll menu" width="240" /></a> |
+| Finish the session and choose whether to start again | <a href="docs/media/screens/summary.png"><img src="docs/media/screens/summary.png" alt="StickS3 — Finish the session and choose whether to start again" width="240" /></a> | <a href="docs/media/menus/round/new-session-confirm.png"><img src="docs/media/menus/round/new-session-confirm.png" alt="Waveshare — Confirm a new session" width="240" /></a> |
 
 </details>
 
@@ -367,11 +391,14 @@ Open **Table → Table setup** between rounds. Choose a preset, edit minimum/max
 
 All are explicit generic training profiles, not a claim that a named casino currently offers them. They use US hole-card/peek rules, any-two-card doubling, up to four hands, one-card split aces and no resplitting aces. Unsupported variations such as European no-hole-card, early surrender and side bets are not configurable. See [complete table conditions](docs/TABLE_RULES.md).
 
-| Edit the pending table profile | Choose one of the supported generic presets |
-|---|---|
-| [![Edit the pending table profile](docs/media/screens/profile.png)](docs/media/screens/profile.png) | [![Choose one of the supported generic presets](docs/media/screens/profile-preset.png)](docs/media/screens/profile-preset.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Edit the pending table profile | <a href="docs/media/screens/profile.png"><img src="docs/media/screens/profile.png" alt="StickS3 — Edit the pending table profile" width="240" /></a> | <a href="docs/media/screens/waveshare/profile.png"><img src="docs/media/screens/waveshare/profile.png" alt="Waveshare — Edit the pending table profile" width="240" /></a> |
+| Choose one of the supported generic presets | <a href="docs/media/screens/profile-preset.png"><img src="docs/media/screens/profile-preset.png" alt="StickS3 — Choose one of the supported generic presets" width="240" /></a> | <a href="docs/media/screens/waveshare/profile-preset.png"><img src="docs/media/screens/waveshare/profile-preset.png" alt="Waveshare — Choose one of the supported generic presets" width="240" /></a> |
 
-[![Table rules displays the active conditions rather than silently assuming a casino preset](docs/media/screens/rules-00.png)](docs/media/screens/rules-00.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/rules-00.png"><img src="docs/media/screens/rules-00.png" alt="StickS3 — Table rules displays the active conditions rather than silently assuming a casino preset" width="240" /></a> | <a href="docs/media/screens/waveshare/rules-00.png"><img src="docs/media/screens/waveshare/rules-00.png" alt="Waveshare — Table rules displays the active conditions rather than silently assuming a casino preset" width="240" /></a> |
 
 *Table rules displays the active conditions rather than silently assuming a casino preset.*
 
@@ -383,11 +410,14 @@ The **SHOE IS READY** notice follows a cut and an unseen burn. **Shoe informatio
 
 If a very deep round exhausts undealt cards, the documented simulation procedure shuffles only discarded cards, keeps held cards excluded, burns one unseen card and starts a new count epoch. The active round finishes, then a full shuffle follows. It does not quietly recycle held cards. See [shoe procedure](docs/extra-seats-engine.md).
 
-| Moving the player cut changes its position | Dealer marker depth is a separate setting |
-|---|---|
-| [![Moving the player cut changes its position](docs/media/screens/cut-moved.png)](docs/media/screens/cut-moved.png) | [![Dealer marker depth is a separate setting](docs/media/screens/profile-depth.png)](docs/media/screens/profile-depth.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Moving the player cut changes its position | <a href="docs/media/screens/cut-moved.png"><img src="docs/media/screens/cut-moved.png" alt="StickS3 — Moving the player cut changes its position" width="240" /></a> | <a href="docs/media/screens/waveshare/cut-moved.png"><img src="docs/media/screens/waveshare/cut-moved.png" alt="Waveshare — Moving the player cut changes its position" width="240" /></a> |
+| Dealer marker depth is a separate setting | <a href="docs/media/screens/profile-depth.png"><img src="docs/media/screens/profile-depth.png" alt="StickS3 — Dealer marker depth is a separate setting" width="240" /></a> | <a href="docs/media/screens/waveshare/profile-depth.png"><img src="docs/media/screens/waveshare/profile-depth.png" alt="Waveshare — Dealer marker depth is a separate setting" width="240" /></a> |
 
-[![Shoe information reveals depth and shuffle information and therefore counts as an aid](docs/media/screens/shoe-info.png)](docs/media/screens/shoe-info.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/shoe-info.png"><img src="docs/media/screens/shoe-info.png" alt="StickS3 — Shoe information reveals depth and shuffle information and therefore counts as an aid" width="240" /></a> | <a href="docs/media/screens/waveshare/shoe-info.png"><img src="docs/media/screens/waveshare/shoe-info.png" alt="Waveshare — Shoe information reveals depth and shuffle information and therefore counts as an aid" width="240" /></a> |
 
 *Shoe information reveals depth and shuffle information and therefore counts as an aid.*
 
@@ -397,13 +427,16 @@ If a very deep round exhausts undealt cards, the documented simulation procedure
 
 Initial faces and later draws are presented before a dependent player decision/count question. The tablemate-turn display names seat/hand; it does not add a computed total to do your counting for you. **Review table cards** browses exposed hands across seats, including split hands and the exposed dealer cards. **Review cards** on the single-player path browses player/dealer groups, four cards per page. Grey advances; Blue returns. Reviews do not reveal a hidden hole or future cards.
 
-[![Other seats and their exposed cards are presented by the actual game](docs/media/tablemates.gif)](docs/media/tablemates.gif)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/tablemates.gif"><img src="docs/media/tablemates.gif" alt="StickS3 — Other seats and their exposed cards are presented by the actual game" width="240" /></a> | <a href="docs/media/screens/waveshare/tablemates.gif"><img src="docs/media/screens/waveshare/tablemates.gif" alt="Waveshare — Other seats and their exposed cards are presented by the actual game" width="240" /></a> |
 
 *Other seats and their exposed cards are presented by the actual game.*
 
-| Choose other seats and the controlled player position | Review exposed hands across the table |
-|---|---|
-| [![Choose other seats and the controlled player position](docs/media/screens/table-seats.png)](docs/media/screens/table-seats.png) | [![Review exposed hands across the table](docs/media/screens/seat-cards.png)](docs/media/screens/seat-cards.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Choose other seats and the controlled player position | <a href="docs/media/screens/table-seats.png"><img src="docs/media/screens/table-seats.png" alt="StickS3 — Choose other seats and the controlled player position" width="240" /></a> | <a href="docs/media/screens/waveshare/table-seats.png"><img src="docs/media/screens/waveshare/table-seats.png" alt="Waveshare — Choose other seats and the controlled player position" width="240" /></a> |
+| Review exposed hands across the table | <a href="docs/media/screens/seat-cards.png"><img src="docs/media/screens/seat-cards.png" alt="StickS3 — Review exposed hands across the table" width="240" /></a> | <a href="docs/media/screens/waveshare/seat-cards.png"><img src="docs/media/screens/waveshare/seat-cards.png" alt="Waveshare — Review exposed hands across the table" width="240" /></a> |
 
 ## Session totals and analysis
 
@@ -426,25 +459,23 @@ A new session clears session reports, not lifetime trainer counters. Recent roun
 
 The displayed normal-reference band is available from 30 settled observations and is explicitly descriptive. It is not a confidence interval establishing blackjack advantage, a risk-of-ruin forecast or proof of independence. Finite-shoe rounds and changing wager sizes are dependent. Hi-Lo choices are excluded from the Basic EV aggregate: a correct count index must not be called an error merely because the separate replacement model values it differently. Partial/missing snapshots remain unavailable. If a money-ledger consistency check fails, prior analysis is labeled partial/stopped rather than inventing more report data. See [analysis definitions](docs/SESSION_ANALYSIS.md).
 
-| Session totals is the entry point for reports | Funding and gambling net remain distinct |
-|---|---|
-| [![Session totals is the entry point for reports](docs/media/screens/session.png)](docs/media/screens/session.png) | [![Funding and gambling net remain distinct](docs/media/screens/bankroll-00.png)](docs/media/screens/bankroll-00.png) |
-
-| Inspect settled session totals | View cumulative settled net |
-|---|---|
-| [![Inspect settled session totals](docs/media/screens/analysis-summary-00.png)](docs/media/screens/analysis-summary-00.png) | [![View cumulative settled net](docs/media/screens/analysis-graph-00.png)](docs/media/screens/analysis-graph-00.png) |
-
-| Session first-answer accuracy has its own pages | Hi-Lo choices are excluded from Basic model comparisons |
-|---|---|
-| [![Session first-answer accuracy has its own pages](docs/media/screens/analysis-accuracy-00.png)](docs/media/screens/analysis-accuracy-00.png) | [![Hi-Lo choices are excluded from Basic model comparisons](docs/media/screens/analysis-costs-hilo-unavailable.png)](docs/media/screens/analysis-costs-hilo-unavailable.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Session totals is the entry point for reports | <a href="docs/media/screens/session.png"><img src="docs/media/screens/session.png" alt="StickS3 — Session totals is the entry point for reports" width="240" /></a> | <a href="docs/media/screens/waveshare/session.png"><img src="docs/media/screens/waveshare/session.png" alt="Waveshare — Session totals is the entry point for reports" width="240" /></a> |
+| Funding and gambling net remain distinct | <a href="docs/media/screens/bankroll-00.png"><img src="docs/media/screens/bankroll-00.png" alt="StickS3 — Funding and gambling net remain distinct" width="240" /></a> | <a href="docs/media/screens/waveshare/bankroll-00.png"><img src="docs/media/screens/waveshare/bankroll-00.png" alt="Waveshare — Funding and gambling net remain distinct" width="240" /></a> |
+| Inspect settled session totals | <a href="docs/media/screens/analysis-summary-00.png"><img src="docs/media/screens/analysis-summary-00.png" alt="StickS3 — Inspect settled session totals" width="240" /></a> | <a href="docs/media/screens/waveshare/analysis-summary-00.png"><img src="docs/media/screens/waveshare/analysis-summary-00.png" alt="Waveshare — Inspect settled session totals" width="240" /></a> |
+| View cumulative settled net | <a href="docs/media/screens/analysis-graph-00.png"><img src="docs/media/screens/analysis-graph-00.png" alt="StickS3 — View cumulative settled net" width="240" /></a> | <a href="docs/media/screens/waveshare/analysis-graph-00.png"><img src="docs/media/screens/waveshare/analysis-graph-00.png" alt="Waveshare — View cumulative settled net" width="240" /></a> |
+| Session first-answer accuracy has its own pages | <a href="docs/media/screens/analysis-accuracy-00.png"><img src="docs/media/screens/analysis-accuracy-00.png" alt="StickS3 — Session first-answer accuracy has its own pages" width="240" /></a> | <a href="docs/media/screens/waveshare/analysis-accuracy-00.png"><img src="docs/media/screens/waveshare/analysis-accuracy-00.png" alt="Waveshare — Session first-answer accuracy has its own pages" width="240" /></a> |
+| Hi-Lo choices are excluded from Basic model comparisons | <a href="docs/media/screens/analysis-costs-hilo-unavailable.png"><img src="docs/media/screens/analysis-costs-hilo-unavailable.png" alt="StickS3 — Hi-Lo choices are excluded from Basic model comparisons" width="240" /></a> | <a href="docs/media/screens/waveshare/analysis-costs-hilo-unavailable.png"><img src="docs/media/screens/waveshare/analysis-costs-hilo-unavailable.png" alt="Waveshare — Hi-Lo choices are excluded from Basic model comparisons" width="240" /></a> |
 
 <details>
 <summary>See the retained round and decision records</summary>
 
 
-| Review individual settled rounds | Review original decision evidence |
-|---|---|
-| [![Review individual settled rounds](docs/media/screens/analysis-rounds-00.png)](docs/media/screens/analysis-rounds-00.png) | [![Review original decision evidence](docs/media/screens/analysis-decisions-00.png)](docs/media/screens/analysis-decisions-00.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Review individual settled rounds | <a href="docs/media/screens/analysis-rounds-00.png"><img src="docs/media/screens/analysis-rounds-00.png" alt="StickS3 — Review individual settled rounds" width="240" /></a> | <a href="docs/media/screens/waveshare/analysis-rounds-00.png"><img src="docs/media/screens/waveshare/analysis-rounds-00.png" alt="Waveshare — Review individual settled rounds" width="240" /></a> |
+| Review original decision evidence | <a href="docs/media/screens/analysis-decisions-00.png"><img src="docs/media/screens/analysis-decisions-00.png" alt="StickS3 — Review original decision evidence" width="240" /></a> | <a href="docs/media/screens/waveshare/analysis-decisions-00.png"><img src="docs/media/screens/waveshare/analysis-decisions-00.png" alt="Waveshare — Review original decision evidence" width="240" /></a> |
 
 </details>
 
@@ -454,7 +485,9 @@ The displayed normal-reference band is available from 30 settled observations an
 
 Settings contains **Display, Sound, Speed, Save/resume and Back**. Funding is under Session → Bankroll; live-count preferences are under Training → Live counts.
 
-[![Settings groups Display, Sound and Speed before the less frequently changed options](docs/media/menus/stick/settings.png)](docs/media/menus/stick/settings.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/menus/stick/settings.png"><img src="docs/media/menus/stick/settings.png" alt="StickS3 — Settings groups Display, Sound and Speed before the less frequently changed options" width="240" /></a> | <a href="docs/media/menus/round/settings.png"><img src="docs/media/menus/round/settings.png" alt="Waveshare — Settings groups Display, Sound and Speed before the less frequently changed options" width="240" /></a> |
 
 *Settings groups Display, Sound and Speed before the less frequently changed options.*
 
@@ -464,11 +497,14 @@ Settings contains **Display, Sound, Speed, Save/resume and Back**. Funding is un
 
 In **Volume**, Grey lowers and Blue raises. Steps are one percentage point through 0–10%, then multiples of 5 up to 100%. Both ends clamp. Hold Blue auditions a deal at that level; hold Grey returns to Sound. Named tests and the editor audition intentionally bypass category toggles so you can hear a category you disabled, but respect master mute and zero volume. They never turn sound on automatically and do not reveal a training answer. New installs default 20%.
 
-| Master and category switches | Percentage volume with fine quiet steps |
-|---|---|
-| [![Master and category switches](docs/media/menus/stick/sound.png)](docs/media/menus/stick/sound.png) | [![Percentage volume with fine quiet steps](docs/media/screens/audio-volume.png)](docs/media/screens/audio-volume.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Master and category switches | <a href="docs/media/menus/stick/sound.png"><img src="docs/media/menus/stick/sound.png" alt="StickS3 — Master and category switches" width="240" /></a> | <a href="docs/media/menus/round/sound.png"><img src="docs/media/menus/round/sound.png" alt="Waveshare — Master and category switches" width="240" /></a> |
+| Percentage volume with fine quiet steps | <a href="docs/media/screens/audio-volume.png"><img src="docs/media/screens/audio-volume.png" alt="StickS3 — Percentage volume with fine quiet steps" width="240" /></a> | <a href="docs/media/screens/waveshare/audio-volume.png"><img src="docs/media/screens/waveshare/audio-volume.png" alt="Waveshare — Percentage volume with fine quiet steps" width="240" /></a> |
 
-[![Named deal, win and menu tests are available without changing training mode](docs/media/menus/stick/test-sounds.png)](docs/media/menus/stick/test-sounds.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/menus/stick/test-sounds.png"><img src="docs/media/menus/stick/test-sounds.png" alt="StickS3 — Named deal, win and menu tests are available without changing training mode" width="240" /></a> | <a href="docs/media/menus/round/test-sounds.png"><img src="docs/media/menus/round/test-sounds.png" alt="Waveshare — Named deal, win and menu tests are available without changing training mode" width="240" /></a> |
 
 *Named deal, win and menu tests are available without changing training mode.*
 
@@ -480,15 +516,15 @@ Open **Settings → Display → Colors** to preview the table background and car
 
 | Device | Black | Blue | Green | Red |
 | --- | :---: | :---: | :---: | :---: |
-| StickS3 | [![StickS3 Black background preview](docs/media/colors/stick-background-black.png)](docs/media/colors/stick-background-black.png) | [![StickS3 Blue background preview](docs/media/colors/stick-background-blue.png)](docs/media/colors/stick-background-blue.png) | [![StickS3 Green background preview](docs/media/colors/stick-background-green.png)](docs/media/colors/stick-background-green.png) | [![StickS3 Red background preview](docs/media/colors/stick-background-red.png)](docs/media/colors/stick-background-red.png) |
-| Waveshare | [![Waveshare Black background preview](docs/media/colors/waveshare-background-black.png)](docs/media/colors/waveshare-background-black.png) | [![Waveshare Blue background preview](docs/media/colors/waveshare-background-blue.png)](docs/media/colors/waveshare-background-blue.png) | [![Waveshare Green background preview](docs/media/colors/waveshare-background-green.png)](docs/media/colors/waveshare-background-green.png) | [![Waveshare Red background preview](docs/media/colors/waveshare-background-red.png)](docs/media/colors/waveshare-background-red.png) |
+| StickS3 | <a href="docs/media/colors/stick-background-black.png"><img src="docs/media/colors/stick-background-black.png" alt="StickS3 Black background preview" width="132" /></a> | <a href="docs/media/colors/stick-background-blue.png"><img src="docs/media/colors/stick-background-blue.png" alt="StickS3 Blue background preview" width="132" /></a> | <a href="docs/media/colors/stick-background-green.png"><img src="docs/media/colors/stick-background-green.png" alt="StickS3 Green background preview" width="132" /></a> | <a href="docs/media/colors/stick-background-red.png"><img src="docs/media/colors/stick-background-red.png" alt="StickS3 Red background preview" width="132" /></a> |
+| Waveshare | <a href="docs/media/colors/waveshare-background-black.png"><img src="docs/media/colors/waveshare-background-black.png" alt="Waveshare Black background preview" width="132" /></a> | <a href="docs/media/colors/waveshare-background-blue.png"><img src="docs/media/colors/waveshare-background-blue.png" alt="Waveshare Blue background preview" width="132" /></a> | <a href="docs/media/colors/waveshare-background-green.png"><img src="docs/media/colors/waveshare-background-green.png" alt="Waveshare Green background preview" width="132" /></a> | <a href="docs/media/colors/waveshare-background-red.png"><img src="docs/media/colors/waveshare-background-red.png" alt="Waveshare Red background preview" width="132" /></a> |
 
 **Card backs**
 
 | Device | Gold | Red | Blue | Charcoal |
 | --- | :---: | :---: | :---: | :---: |
-| StickS3 | [![StickS3 Gold card back preview](docs/media/colors/stick-card-back-gold.png)](docs/media/colors/stick-card-back-gold.png) | [![StickS3 Red card back preview](docs/media/colors/stick-card-back-red.png)](docs/media/colors/stick-card-back-red.png) | [![StickS3 Blue card back preview](docs/media/colors/stick-card-back-blue.png)](docs/media/colors/stick-card-back-blue.png) | [![StickS3 Charcoal card back preview](docs/media/colors/stick-card-back-charcoal.png)](docs/media/colors/stick-card-back-charcoal.png) |
-| Waveshare | [![Waveshare Gold card back preview](docs/media/colors/waveshare-card-back-gold.png)](docs/media/colors/waveshare-card-back-gold.png) | [![Waveshare Red card back preview](docs/media/colors/waveshare-card-back-red.png)](docs/media/colors/waveshare-card-back-red.png) | [![Waveshare Blue card back preview](docs/media/colors/waveshare-card-back-blue.png)](docs/media/colors/waveshare-card-back-blue.png) | [![Waveshare Charcoal card back preview](docs/media/colors/waveshare-card-back-charcoal.png)](docs/media/colors/waveshare-card-back-charcoal.png) |
+| StickS3 | <a href="docs/media/colors/stick-card-back-gold.png"><img src="docs/media/colors/stick-card-back-gold.png" alt="StickS3 Gold card back preview" width="132" /></a> | <a href="docs/media/colors/stick-card-back-red.png"><img src="docs/media/colors/stick-card-back-red.png" alt="StickS3 Red card back preview" width="132" /></a> | <a href="docs/media/colors/stick-card-back-blue.png"><img src="docs/media/colors/stick-card-back-blue.png" alt="StickS3 Blue card back preview" width="132" /></a> | <a href="docs/media/colors/stick-card-back-charcoal.png"><img src="docs/media/colors/stick-card-back-charcoal.png" alt="StickS3 Charcoal card back preview" width="132" /></a> |
+| Waveshare | <a href="docs/media/colors/waveshare-card-back-gold.png"><img src="docs/media/colors/waveshare-card-back-gold.png" alt="Waveshare Gold card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-red.png"><img src="docs/media/colors/waveshare-card-back-red.png" alt="Waveshare Red card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-blue.png"><img src="docs/media/colors/waveshare-card-back-blue.png" alt="Waveshare Blue card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-charcoal.png"><img src="docs/media/colors/waveshare-card-back-charcoal.png" alt="Waveshare Charcoal card back preview" width="132" /></a> |
 
 In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 percentage points. The range runs from about 8% to 100%. Hold Grey/Right to return. **Screen** rotates the display 180°.
 
@@ -496,9 +532,10 @@ In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 p
 
 **Speed** toggles only **Fast** or **Normal**. Fast is the new-install default and shortens automatic dealing/dealer/tablemate delays. It preserves the complete visible-card sequence and a minimum readable dwell. Reviews and count questions remain untimed, and hold thresholds are unchanged. Choose Normal if you want more time to watch each automatic stage. Sound/display controls do not change a grade.
 
-| Fast is the new-install default | Normal remains selectable for slower automatic stages |
-|---|---|
-| [![Fast is the new-install default](docs/media/menus/stick/settings.png)](docs/media/menus/stick/settings.png) | [![Normal remains selectable for slower automatic stages](docs/media/screens/settings-normal-speed.png)](docs/media/screens/settings-normal-speed.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Fast is the new-install default | <a href="docs/media/menus/stick/settings.png"><img src="docs/media/menus/stick/settings.png" alt="StickS3 — Fast is the new-install default" width="240" /></a> | <a href="docs/media/menus/round/settings.png"><img src="docs/media/menus/round/settings.png" alt="Waveshare — Fast is the new-install default" width="240" /></a> |
+| Normal remains selectable for slower automatic stages | <a href="docs/media/screens/settings-normal-speed.png"><img src="docs/media/screens/settings-normal-speed.png" alt="StickS3 — Normal remains selectable for slower automatic stages" width="240" /></a> | <a href="docs/media/screens/waveshare/settings-normal-speed.png"><img src="docs/media/screens/waveshare/settings-normal-speed.png" alt="Waveshare — Normal remains selectable for slower automatic stages" width="240" /></a> |
 
 ### Count and resume preferences
 
@@ -521,9 +558,10 @@ With it ON and a valid matching checkpoint available, the next boot offers **Res
 
 Checkpoint work happens cooperatively during idle time, so **not every tap is immediately resumable**. Newer acknowledged play/progress can make an older private checkpoint unusable; the app refuses stale rollback rather than resurrecting an unanswered exercise or losing a newer grade. Starting a durable fresh session deliberately abandons the old one. The browser stores locally per profile/origin; clearing its site data removes that local data. Browser and device saves do not automatically synchronize.
 
-| 1. Opt into private session resume | 2. Explicitly choose a saved session on the next boot |
-|---|---|
-| [![1. Opt into private session resume](docs/media/screens/settings-resume.png)](docs/media/screens/settings-resume.png) | [![2. Explicitly choose a saved session on the next boot](docs/media/screens/resume-chooser.png)](docs/media/screens/resume-chooser.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| 1. Opt into private session resume | <a href="docs/media/screens/settings-resume.png"><img src="docs/media/screens/settings-resume.png" alt="StickS3 — 1. Opt into private session resume" width="240" /></a> | <a href="docs/media/screens/waveshare/settings-resume.png"><img src="docs/media/screens/waveshare/settings-resume.png" alt="Waveshare — 1. Opt into private session resume" width="240" /></a> |
+| 2. Explicitly choose a saved session on the next boot | <a href="docs/media/screens/resume-chooser.png"><img src="docs/media/screens/resume-chooser.png" alt="StickS3 — 2. Explicitly choose a saved session on the next boot" width="240" /></a> | <a href="docs/media/screens/waveshare/resume-chooser.png"><img src="docs/media/screens/waveshare/resume-chooser.png" alt="Waveshare — 2. Explicitly choose a saved session on the next boot" width="240" /></a> |
 
 ### Storage errors and UNSAVED
 
@@ -531,15 +569,18 @@ If a protected save cannot be verified, a **SAVE RETRY**/read-error choice block
 
 If the initial read failed, previous scores are explicitly unavailable; the app does not guess that they were zero on disk or overwrite unknown data. The RAM-only choice makes no journal writes or deletions. A later reboot may still offer the last valid durable checkpoint. Do not interpret UNSAVED as a successful save or a resumable session. See [resume and recovery details](docs/RESUME.md).
 
-| Retry or explicitly abandon the pending session | RAM-only play is visibly marked UNSAVED |
-|---|---|
-| [![Retry or explicitly abandon the pending session](docs/media/screens/save-retry.png)](docs/media/screens/save-retry.png) | [![RAM-only play is visibly marked UNSAVED](docs/media/screens/unsaved.png)](docs/media/screens/unsaved.png) |
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| Retry or explicitly abandon the pending session | <a href="docs/media/screens/save-retry.png"><img src="docs/media/screens/save-retry.png" alt="StickS3 — Retry or explicitly abandon the pending session" width="240" /></a> | <a href="docs/media/screens/waveshare/save-retry.png"><img src="docs/media/screens/waveshare/save-retry.png" alt="Waveshare — Retry or explicitly abandon the pending session" width="240" /></a> |
+| RAM-only play is visibly marked UNSAVED | <a href="docs/media/screens/unsaved.png"><img src="docs/media/screens/unsaved.png" alt="StickS3 — RAM-only play is visibly marked UNSAVED" width="240" /></a> | <a href="docs/media/screens/waveshare/unsaved.png"><img src="docs/media/screens/waveshare/unsaved.png" alt="Waveshare — RAM-only play is visibly marked UNSAVED" width="240" /></a> |
 
 <details>
 <summary>See the separate read-error choice</summary>
 
 
-[![If saved data cannot be read, Retry and Start fresh without saving are explicit alternatives](docs/media/screens/read-retry.png)](docs/media/screens/read-retry.png)
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/screens/read-retry.png"><img src="docs/media/screens/read-retry.png" alt="StickS3 — If saved data cannot be read, Retry and Start fresh without saving are explicit alternatives" width="240" /></a> | <a href="docs/media/screens/waveshare/read-retry.png"><img src="docs/media/screens/waveshare/read-retry.png" alt="Waveshare — If saved data cannot be read, Retry and Start fresh without saving are explicit alternatives" width="240" /></a> |
 
 *If saved data cannot be read, Retry and Start fresh without saving are explicit alternatives.*
 
@@ -582,9 +623,9 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-The roadmap through 0.10 is implemented; later releases refine controls and defaults. [Release history](docs/ROADMAP.md) · [Current release](docs/RELEASE-0.12.4.md).
+The roadmap through 0.10 is implemented; later releases refine controls and defaults. [Release history](docs/ROADMAP.md) · [Current release](docs/RELEASE-0.12.5.md).
 
-Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The 0.12.4 release combines background and card-back choices in one live preview on both displays. The [current release notes](docs/RELEASE-0.12.4.md) describe the changes. Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
+Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. Fresh StickS3 installs use a blue table with blue card backs. Fresh Waveshare installs use a black table with red card backs. The [current release notes](docs/RELEASE-0.12.5.md) describe the defaults. Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 
 ## Project and publication notes
 

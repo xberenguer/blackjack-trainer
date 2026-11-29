@@ -183,11 +183,11 @@ These images show synthetic sessions from the shared controller and renderers. S
 
 ### Card-back preview
 
-Open **Settings → Display → Card back**. Tap Grey/Right to cycle Gold, Red and Blue while looking at the card. Tap Blue/Left to return to Display.
+Open **Settings → Display → Colors**. Tap Grey/Right to highlight **Card back**. Tap Blue/Left to cycle Gold, Red, Blue and Charcoal while looking at the card. Hold Grey/Right to return to Display. [See all colors on both devices](../README.md#display).
 
 | StickS3 | Waveshare 1.75C |
 | :---: | :---: |
-| [![Red card back preview on StickS3](media/compare/stick-card-back-red.png)](media/compare/stick-card-back-red.png) | [![Red card back preview on Waveshare](media/compare/waveshare-card-back-red.png)](media/compare/waveshare-card-back-red.png) |
+| [![Charcoal card back preview on StickS3](media/colors/stick-card-back-charcoal.png)](media/colors/stick-card-back-charcoal.png) | [![Charcoal card back preview on Waveshare](media/colors/waveshare-card-back-charcoal.png)](media/colors/waveshare-card-back-charcoal.png) |
 
 ### Help
 

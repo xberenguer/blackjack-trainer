@@ -2,6 +2,7 @@
 use stardust_blackjack::{
     app::App,
     controls::{Event, Key},
+    render::CARD_BACK_NAMES,
     round::{RoundCanvas, RoundRenderer},
 };
 use std::{
@@ -61,8 +62,11 @@ fn main() {
     for round in [false, true] {
         let out = Path::new(&root).join(if round { "round" } else { "stick" });
         fs::create_dir_all(&out).unwrap();
-        let mut a = Box::new(App::new(334));
-        a.round_display = round;
+        let mut a = Box::new(if round {
+            App::new_waveshare175c(334)
+        } else {
+            App::new_sticks3(334)
+        });
         press(&mut a, Event::Tap(Key::Blue));
         press(&mut a, Event::Tap(Key::Blue));
         for t in 1..=30 {
@@ -94,7 +98,8 @@ fn main() {
         }
         press(&mut a, Event::Tap(Key::Grey));
         assert_eq!(a.menu_item(), "Card back");
-        for name in ["gold", "red", "blue", "charcoal"] {
+        for _ in CARD_BACK_NAMES {
+            let name = CARD_BACK_NAMES[usize::from(a.card_back)].to_ascii_lowercase();
             save(&out, &format!("preview-{name}"), &mut a, &mut r, &mut f);
             press(&mut a, Event::Tap(Key::Blue));
         }

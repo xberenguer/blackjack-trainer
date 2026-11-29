@@ -206,7 +206,7 @@ impl RoundRenderer {
     ) {
         frame.clear();
         self.info = LayoutInfo::default();
-        self.compose_canvas(source, frame);
+        self.compose_canvas(source, frame, 29);
         self.footer(frame, hint);
     }
     pub fn render(&mut self, app: &App, frame: &mut RoundCanvas) {
@@ -1108,7 +1108,16 @@ impl RoundRenderer {
         self.footer(f, "RIGHT: PAGE   LEFT: MENU");
     }
     fn compose_screen(&mut self, a: &App, f: &mut RoundCanvas) {
-        self.compose_canvas(&a.frame, f);
+        // A decision's context sits closer to the title in the compact layout.
+        // Keep the whole context in one round body band.
+        let body_start = if a.view == View::TrainingReview
+            || (a.view == View::RoundReview && a.page > 0)
+        {
+            crate::screens::REVIEW_CONTEXT_Y
+        } else {
+            29
+        };
+        self.compose_canvas(&a.frame, f, body_start);
         let hint = match a.view {
             View::CountAnswer => "RIGHT: -   LEFT: +   BOTH: SUBMIT",
             View::CountResult => "RIGHT: RETRY   LEFT: BACK",
@@ -1127,13 +1136,15 @@ impl RoundRenderer {
         };
         self.footer(f, hint);
     }
-    fn compose_canvas(&mut self, a: &crate::canvas::Canvas, f: &mut RoundCanvas) {
-        self.copy_band(a, f, 0, 28, 66, 65, 334, 39);
+    fn compose_canvas(&mut self, a: &crate::canvas::Canvas, f: &mut RoundCanvas, body_start: usize) {
+        let title_rows = body_start - 1;
+        let title_height = (title_rows * 334).div_ceil(240) as i32;
+        self.copy_band(a, f, 0, title_rows, 66, 65, 334, title_height);
         let mut bands = [(0usize, 0usize); 24];
         let mut n = 0;
         let mut start = None;
-        let mut last = 29;
-        for y in 29..121 {
+        let mut last = body_start;
+        for y in body_start..121 {
             let ink = (0..240).any(|x| important(a.pixels[y * 240 + x]));
             if ink {
                 if start.is_none() {
@@ -1157,7 +1168,7 @@ impl RoundRenderer {
             n += 1;
         }
         if n == 0 {
-            bands[0] = (29, 121);
+            bands[0] = (body_start, 121);
             n = 1;
         }
         let total: i32 = bands[..n]

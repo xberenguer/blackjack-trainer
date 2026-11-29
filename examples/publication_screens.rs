@@ -10,6 +10,7 @@ mod gallery {
         deviation_drills::IndexId,
         engine::Phase,
         resume_ui::{BootChooser, Preference},
+        round::{HEIGHT, RoundCanvas, RoundRenderer, WIDTH},
         rules::Profile,
         training::{Mode, Policy},
     };
@@ -27,15 +28,23 @@ mod gallery {
         seed: u64,
     }
     impl Demo {
-        fn new(seed: u64) -> Self {
+        fn new(seed: u64, round: bool) -> Self {
             Self {
-                a: Box::new(App::new(seed)),
+                a: Box::new(if round {
+                    App::new_waveshare175c(seed)
+                } else {
+                    App::new_sticks3(seed)
+                }),
                 now: 0,
                 seed,
             }
         }
-        fn fixed(case: u8, mode: Mode) -> Self {
-            let mut a = Box::new(App::EMPTY);
+        fn fixed(case: u8, mode: Mode, round: bool) -> Self {
+            let mut a = Box::new(if round {
+                App::WAVESHARE175C_EMPTY
+            } else {
+                App::STICKS3_EMPTY
+            });
             assert!(a.prepare_fixed_benchmark(case, mode));
             Self {
                 a,
@@ -76,20 +85,21 @@ mod gallery {
             }
             panic!("menu {}", self.a.view_name())
         }
-        fn menu_item(&mut self, label: &str) {
-            self.menu();
-            for _ in 0..30 {
+        fn choose(&mut self, label: &str) {
+            for _ in 0..32 {
                 if self.a.menu_item().eq_ignore_ascii_case(label) {
                     self.event(B);
                     return;
                 }
                 self.event(G)
             }
-            panic!("menu item{label}")
+            panic!("missing {label} in {}", self.a.view_name())
         }
-        fn training(&mut self, n: usize) {
-            self.menu_item("Training");
-            self.select(n);
+        fn route(&mut self, path: &[&str]) {
+            self.menu();
+            for label in path {
+                self.choose(label);
+            }
         }
         fn quiet(&mut self) {
             for _ in 0..80 {
@@ -131,20 +141,33 @@ mod gallery {
     struct Gallery {
         dir: PathBuf,
         rows: Vec<String>,
+        round: Option<(RoundRenderer, Box<RoundCanvas>)>,
     }
     impl Gallery {
-        fn new(dir: PathBuf) -> Self {
+        fn new(dir: PathBuf, round: bool) -> Self {
             fs::create_dir_all(&dir).unwrap();
             Self {
                 dir,
                 rows: vec!["slug\tview\tseed\tsynthetic".into()],
+                round: round.then(|| (RoundRenderer::new(), Box::new(RoundCanvas::EMPTY))),
             }
         }
         fn pixels(&mut self, d: &Demo, slug: &str, view: &str) {
             let mut file =
                 BufWriter::new(fs::File::create(self.dir.join(format!("{slug}.ppm"))).unwrap());
-            file.write_all(b"P6\n240 135\n255\n").unwrap();
-            for &c in &d.a.frame.pixels {
+            let (pixels, width, height) = if let Some((renderer, frame)) = &mut self.round {
+                if view.starts_with("Recovery") {
+                    frame.set_background(d.a.background);
+                    renderer.render_legacy(&d.a.frame, frame);
+                } else {
+                    renderer.render(&d.a, frame);
+                }
+                (&frame.pixels[..], WIDTH, HEIGHT)
+            } else {
+                (&d.a.frame.pixels[..], 240, 135)
+            };
+            write!(file, "P6\n{width} {height}\n255\n").unwrap();
+            for &c in pixels {
                 file.write_all(&[
                     (((c >> 11) & 31) * 255 / 31) as u8,
                     (((c >> 5) & 63) * 255 / 63) as u8,
@@ -178,9 +201,12 @@ mod gallery {
             .nth(1)
             .map(PathBuf::from)
             .unwrap_or_else(|| Path::new("validation/publication").to_path_buf());
-        let mut g = Gallery::new(dir);
+        let round = std::env::args().nth(2).as_deref() == Some("--round");
+        let mut g = Gallery::new(dir, round);
+        let fresh = |seed| Demo::new(seed, round);
+        let fixed = |case, mode| Demo::fixed(case, mode, round);
         // Fresh defaults, cut/burn/deal and a genuine timed card sequence.
-        let mut d = Demo::new(2);
+        let mut d = fresh(2);
         g.shot(&mut d, "cut", "Cut");
         d.event(G);
         g.shot(&mut d, "cut-moved", "Cut");
@@ -195,34 +221,41 @@ mod gallery {
         g.shot(&mut d, "table-player", "Table");
         d.menu();
         g.shot(&mut d, "menu", "Menu");
-        d.menu_item("Return to game");
+        d.route(&["Back to game"]);
         d.settle();
         g.shot(&mut d, "table-result", "Table");
         // Fixed publicly exposed diagnostic cases are existing validation APIs.
-        let mut b = Demo::fixed(3, Mode::Off);
+        let mut b = fixed(3, Mode::Off);
         g.shot(&mut b, "table-insurance", "Table");
         b.event(G);
         g.shot(&mut b, "table-insurance-yes", "Table");
         b.event(B);
         b.settle();
-        let mut b = Demo::fixed(0, Mode::Off);
-        b.menu_item("Split");
+        let mut b = fixed(3, Mode::Off);
+        g.shot(&mut b, "insurance-off", "Table");
+        b.a.training.mode = Mode::Guide;
+        b.a.policy = Policy::Basic;
+        g.shot(&mut b, "insurance-guide-decline", "Table");
+        b.event(G);
+        g.shot(&mut b, "insurance-guide-yes", "Table");
+        let mut b = fixed(0, Mode::Off);
+        b.route(&["Split"]);
         b.quiet();
         g.shot(&mut b, "table-split", "Table");
         b.settle();
-        let mut b = Demo::fixed(2, Mode::Off);
-        b.menu_item("Double");
+        let mut b = fixed(2, Mode::Off);
+        b.route(&["Double"]);
         g.shot(&mut b, "table-double", "Table");
         b.settle();
-        let mut b = Demo::fixed(0, Mode::Off);
-        b.menu_item("Surrender");
+        let mut b = fixed(0, Mode::Off);
+        b.route(&["Surrender"]);
         b.quiet();
         g.shot(&mut b, "table-surrender", "Table");
-        let mut b = Demo::fixed(2, Mode::Guide);
+        let mut b = fixed(2, Mode::Guide);
         g.shot(&mut b, "table-guide", "Table");
-        b.training(7);
+        b.route(&["Training", "Advice & EV", "Hint"]);
         g.shot(&mut b, "hint", "TrainingHint");
-        let mut b = Demo::fixed(0, Mode::Coach);
+        let mut b = fixed(0, Mode::Coach);
         b.a.training.pause_on_mistake = true;
         b.event(B);
         assert_eq!(b.a.view_name(), "CoachCheck");
@@ -240,7 +273,7 @@ mod gallery {
         ] {
             let mut found = false;
             for seed in 1..300 {
-                let mut b = Demo::new(seed);
+                let mut b = fresh(seed);
                 b.first_hand();
                 if label == "bust" {
                     for _ in 0..20 {
@@ -261,32 +294,30 @@ mod gallery {
             assert!(found, "result{label}");
         }
         // Between-round menus, custom amount, notices and exit flow.
-        let mut b = Demo::new(11);
-        b.menu_item("Select wager");
+        let mut b = fresh(11);
+        b.route(&["Bet"]);
         g.shot(&mut b, "wager", "Wager");
         b.select(4);
         g.shot(&mut b, "amount", "Amount");
         b.event(B);
         g.shot(&mut b, "amount-edited", "Amount");
-        let mut b = Demo::new(11);
-        b.menu_item("Review cards");
+        let mut b = fresh(11);
+        b.route(&["Table", "Review cards"]);
         g.shot(&mut b, "notice", "Notice");
-        let mut b = Demo::new(11);
-        b.menu_item("Session totals");
-        g.shot(&mut b, "session", "Session");
-        b.select(1);
+        let mut b = fresh(11);
+        b.route(&["Session"]);
+        g.shot(&mut b, "session", "SessionMenu");
+        b.choose("Bankroll");
+        b.choose("Balance details");
         g.pages(&mut b, "bankroll", "Bankroll", 2);
-        b.event(B);
-        b.select(2);
-        g.shot(&mut b, "refill", "Refill");
-        let mut b = Demo::new(11);
-        b.menu_item("Color up & leave");
-        g.shot(&mut b, "leave", "Leave");
-        b.select(1);
-        g.shot(&mut b, "summary", "Summary");
+        b.route(&["Session", "Bankroll"]);
+        b.focus(1);
+        g.shot(&mut b, "refill", "BankrollMenu");
+        b.route(&["Session", "Overview"]);
+        g.shot(&mut b, "summary", "SessionOverview");
         // Profile and seating editor, then genuine initial and later tablemate reveals.
-        let mut b = Demo::new(11);
-        b.menu_item("Table profile");
+        let mut b = fresh(11);
+        b.route(&["Table", "Table setup"]);
         g.shot(&mut b, "profile", "TableProfile");
         b.select(0);
         g.shot(&mut b, "profile-preset", "ProfilePreset");
@@ -309,14 +340,14 @@ mod gallery {
         b.select(2);
         b.first_hand();
         g.shot(&mut b, "tablemates-player", "Table");
-        b.menu_item("Review cards");
+        b.route(&["Table", "Review cards"]);
         g.shot(&mut b, "seat-cards", "SeatCards");
         b.event(B);
-        b.menu_item("Return to game");
+        b.route(&["Back to game"]);
         // A separate player-first branch makes post-player tablemate play visible.
         let mut mates = (1..30)
             .find_map(|seed| {
-                let mut demo = Demo::new(seed);
+                let mut demo = fresh(seed);
                 assert!(demo.a.game.configure_seats(2, 0));
                 demo.first_hand();
                 (demo.a.game.phase == Phase::Player
@@ -332,26 +363,27 @@ mod gallery {
             mates.tick(400);
         }
         // General information and actual exposed-card review.
-        let mut b = Demo::fixed(2, Mode::Off);
-        b.menu_item("Review cards");
+        let mut b = fixed(2, Mode::Off);
+        b.route(&["Table", "Review cards"]);
         g.shot(&mut b, "cards", "Cards");
-        b.menu_item("Shoe information");
+        b.route(&["Table", "Shoe info"]);
         g.shot(&mut b, "shoe-info", "ShoeInfo");
-        b.menu_item("Table rules");
+        b.route(&["Table", "Current rules"]);
         g.pages(&mut b, "rules", "Rules", 7);
-        b.menu_item("Controls");
+        b.route(&["Help", "Controls"]);
         g.pages(&mut b, "controls", "Controls", 4);
         // Full nested settings, keeping actual fresh 20%/Fast defaults in primary shots.
-        let mut b = Demo::new(7);
-        b.menu_item("Settings");
+        let mut b = fresh(7);
+        b.route(&["Settings"]);
         g.shot(&mut b, "settings", "Settings");
         b.focus(5);
         g.shot(&mut b, "settings-resume", "Settings");
         b.select(1);
         g.shot(&mut b, "sound", "Sound");
-        b.focus(8);
-        g.shot(&mut b, "sound-auditions", "Sound");
-        b.select(1);
+        b.choose("Test sounds");
+        g.shot(&mut b, "sound-auditions", "SoundTests");
+        b.event(HG);
+        b.choose("Volume");
         g.shot(&mut b, "audio-volume", "AudioVolume");
         for i in 0..5 {
             g.shot(&mut b, &format!("anim-volume-{i:02}"), "AudioVolume");
@@ -370,7 +402,7 @@ mod gallery {
         b.select(2);
         g.shot(&mut b, "settings-normal-speed", "Settings");
         // Training scores/reviews/EV are generated by real synthetic first decisions.
-        let mut s = Demo::new(21);
+        let mut s = fresh(21);
         s.a.policy = Policy::Basic;
         s.a.training.mode = Mode::Test;
         let mut captured_review = false;
@@ -400,26 +432,24 @@ mod gallery {
         if s.a.view_name() == "RoundReview" {
             s.event(B)
         }
-        s.training(3);
+        s.route(&["Training", "Progress", "Hand play", "Accuracy"]);
         g.pages(&mut s, "training-stats", "TrainingStats", 5);
-        s.event(B);
-        s.select(4);
+        s.route(&["Training", "Progress", "Hand play", "History"]);
         g.shot(&mut s, "training-review", "TrainingReview");
-        s.event(B);
-        s.select(6);
+        s.route(&["Training", "Advice & EV", "EV review"]);
         g.shot(&mut s, "ev-review", "EVReview");
-        let mut b = Demo::new(7);
-        b.menu_item("Training");
+        let mut b = fresh(7);
+        b.route(&["Training"]);
         g.shot(&mut b, "training", "Training");
-        let mut b = Demo::fixed(2, Mode::Off);
+        let mut b = fixed(2, Mode::Off);
         b.a.policy = Policy::Basic;
-        b.training(5);
+        b.route(&["Training", "Advice & EV", "Action EV"]);
         g.pages(&mut b, "action-ev", "ActionEV", 3);
         // Count exercises use current public context; references are never forged.
-        let mut c = Demo::new(23);
+        let mut c = fresh(23);
         c.first_hand();
         c.settle();
-        c.training(2);
+        c.route(&["Training", "Practice", "Counting"]);
         g.shot(&mut c, "count-practice", "CountPractice");
         for (row, label) in [(0, "running"), (1, "decks"), (2, "true-count")] {
             c.select(row);
@@ -428,18 +458,16 @@ mod gallery {
             g.shot(&mut c, &format!("count-result-{label}"), "CountResult");
             c.event(B);
         }
-        c.select(4);
+        c.route(&["Training", "Progress", "Counting", "Accuracy"]);
         g.pages(&mut c, "count-stats", "CountStats", 4);
-        c.event(B);
-        c.select(5);
+        c.route(&["Training", "Progress", "Counting", "History"]);
         g.shot(&mut c, "count-history", "CountHistory");
-        c.event(B);
-        c.select(3);
+        c.route(&["Training", "Live counts", "Count info"]);
         g.shot(&mut c, "count-info", "CountInfo");
         // Example-ramp wager training is independent from normal betting.
-        let mut w = Demo::new(29);
+        let mut w = fresh(29);
         w.event(B);
-        w.training(8);
+        w.route(&["Training", "Practice", "Bet sizing"]);
         g.shot(&mut w, "wager-practice", "WagerPractice");
         w.select(4);
         g.shot(&mut w, "wager-policy", "WagerPolicy");
@@ -454,14 +482,13 @@ mod gallery {
         w.event(G);
         g.shot(&mut w, "wager-result-options", "WagerResult");
         w.select(3);
-        w.select(2);
+        w.route(&["Training", "Progress", "Bet sizing", "Accuracy"]);
         g.pages(&mut w, "wager-stats", "WagerStats", 7);
-        w.event(B);
-        w.select(3);
+        w.route(&["Training", "Progress", "Bet sizing", "History"]);
         g.shot(&mut w, "wager-history", "WagerHistory");
-        let mut wrong = Demo::new(29);
+        let mut wrong = fresh(29);
         wrong.event(B);
-        wrong.training(8);
+        wrong.route(&["Training", "Practice", "Bet sizing"]);
         wrong.select(1);
         wrong.select(0);
         wrong.select(4);
@@ -471,11 +498,11 @@ mod gallery {
         wrong.quiet();
         g.shot(&mut wrong, "wager-played-choice", "Table");
         // Synthetic index practice: explicit target/boundary/rules, helped and unassisted.
-        let mut x = Demo::new(7);
+        let mut x = fresh(7);
         x.a.drill_target = IndexId::Hard16v10 as u8;
         x.a.drill_mix = 2;
         x.a.drill_profile = Profile::SixNoSurrender;
-        x.training(9);
+        x.route(&["Training", "Practice", "Deviations"]);
         g.shot(&mut x, "deviation-practice", "DeviationPractice");
         x.select(1);
         g.shot(&mut x, "deviation-target", "DeviationTarget");
@@ -491,13 +518,11 @@ mod gallery {
         x.select(1);
         g.shot(&mut x, "deviation-result", "DeviationResult");
         x.event(B);
-        x.select(4);
+        x.route(&["Training", "Progress", "Deviations", "Accuracy"]);
         g.pages(&mut x, "deviation-stats", "DeviationStats", 33);
-        x.event(B);
-        x.select(6);
+        x.route(&["Training", "Progress", "Deviations", "History"]);
         g.pages(&mut x, "deviation-history", "DeviationHistory", 6);
-        x.event(B);
-        x.select(7);
+        x.route(&["Training", "Practice", "Deviations", "Policy"]);
         g.pages(&mut x, "deviation-policy", "DeviationPolicy", 4);
         x.event(B);
         x.a.drill_target = IndexId::Insurance as u8;
@@ -508,11 +533,11 @@ mod gallery {
         x.a.drill_profile = Profile::SixH17;
         x.select(0);
         g.shot(&mut x, "deviation-three-cards", "DeviationQuestion");
-        let mut replay = Demo::new(41);
+        let mut replay = fresh(41);
         replay.a.drill_target = IndexId::Hard16v10 as u8;
         replay.a.drill_mix = 2;
         replay.a.drill_profile = Profile::SixNoSurrender;
-        replay.training(9);
+        replay.route(&["Training", "Practice", "Deviations"]);
         replay.select(0);
         replay.select(0);
         assert_eq!(replay.a.deviation_practice.stats().first.all.errors, 1);
@@ -522,15 +547,13 @@ mod gallery {
         replay.select(1);
         g.shot(&mut replay, "deviation-replay-result", "DeviationResult");
         assert_eq!(replay.a.deviation_practice.stats().replay.all.correct, 1);
-        replay.event(B);
-        replay.select(4);
+        replay.route(&["Training", "Progress", "Deviations", "Accuracy"]);
         for _ in 0..32 {
             replay.event(G);
         }
         g.shot(&mut replay, "deviation-replay-stats", "DeviationStats");
         // Session analysis: authentic synthetic settled ledgers and first-answer history.
-        s.menu_item("Session totals");
-        s.select(3);
+        s.route(&["Session", "Reports"]);
         g.shot(&mut s, "analysis-menu", "AnalysisMenu");
         for (row, label, view, n) in [
             (0, "analysis-summary", "AnalysisSummary", 4),
@@ -545,12 +568,11 @@ mod gallery {
             g.pages(&mut s, label, view, n);
             s.event(B);
         }
-        let mut hilo = Demo::new(2);
+        let mut hilo = fresh(2);
         hilo.a.training.mode = Mode::Test;
         hilo.first_hand();
         hilo.settle();
-        hilo.menu_item("Session totals");
-        hilo.select(3);
+        hilo.route(&["Session", "Reports"]);
         hilo.select(4);
         hilo.event(G);
         hilo.event(G);
@@ -560,7 +582,7 @@ mod gallery {
             "AnalysisCosts",
         );
         // Recovery layouts are shared draw-only APIs, not real saved or failed sessions.
-        let mut r = Demo::new(31);
+        let mut r = fresh(31);
         let chooser = BootChooser::new(Preference::from_enabled(true), true, false);
         r.a.render_resume_chooser(&chooser);
         g.pixels(&r, "resume-chooser", "RecoveryChooser");

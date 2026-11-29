@@ -176,6 +176,34 @@ fn legacy_resume_composition_preserves_circle_and_visible_contents() {
     });
 }
 #[test]
+fn round_review_keeps_the_complete_context_separate_from_its_title() {
+    run(|| {
+        use stardust_blackjack::training::{Mode, Policy};
+        let mut a = Box::new(App::new_waveshare175c(21));
+        a.training.mode = Mode::Test;
+        a.policy = Policy::Basic;
+        tap(&mut a, Key::Blue);
+        tap(&mut a, Key::Blue);
+        for step in 1..=45 {
+            a.tick(step * 500);
+            if a.view_name() == "RoundReview" {
+                break;
+            }
+            if !a.is_busy() && matches!(a.game.phase, Phase::Player | Phase::Insurance) {
+                tap(&mut a, Key::Blue);
+            }
+        }
+        assert_eq!(a.view_name(), "RoundReview");
+        tap(&mut a, Key::Grey);
+        let mut f = Box::new(RoundCanvas::EMPTY);
+        RoundRenderer::new().render(&a, &mut f);
+        assert!(gold(&f, 65, 30) > 200, "review title must remain visible");
+        assert_eq!(gold(&f, 95, 24), 0, "context must not spill into the title");
+        assert!(gold(&f, 119, 72) > 240, "context needs its full glyph height");
+        round_safe(&f);
+    });
+}
+#[test]
 fn guide_insurance_keeps_count_advice_and_explicit_choices() {
     run(|| {
         use stardust_blackjack::training::{Mode, Policy};

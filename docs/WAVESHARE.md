@@ -20,7 +20,7 @@ On a normal fresh session, **left twice** accepts the randomized player cut and 
 
 ## OLED backgrounds
 
-The round device starts with a **pitch-black** background. Under **Settings → Display → Background**, press the large left button to cycle **Black → Blue → Green → Red**. The choice is saved. StickS3 and the browser default to Blue and can switch to Black.
+The round device starts with a **pitch-black** background. Open **Settings → Display → Colors**. Tap the small Right button to highlight **Background**, then tap the large Left button to cycle **Black → Blue → Green → Red**. The choice is saved. StickS3 and the browser default to Blue and can switch to Black.
 
 | Choice | Color |
 |---|---|
@@ -31,11 +31,11 @@ The round device starts with a **pitch-black** background. Under **Settings → 
 
 ## Card backs
 
-Open **Settings → Display → Card back** to preview the current back. Tap the small Right button to cycle **Gold → Red → Blue** and see the selected color on the card. Tap the large Left button to return to Display. The selected color is saved.
+Fresh installs use red Stardust card backs. In **Settings → Display → Colors**, tap Right to highlight **Card back** and Left to cycle **Gold → Red → Blue → Charcoal**. The sample card updates immediately and the choice is saved. Hold Right to return to Display.
 
-| Gold | Red | Blue |
-|---|---|---|
-| [![Gold Stardust back](media/round/card-back-0.png)](media/round/card-back-0.png) | [![Red Stardust back](media/round/card-back-1.png)](media/round/card-back-1.png) | [![Blue Stardust back](media/round/card-back-2.png)](media/round/card-back-2.png) |
+| Gold | Red | Blue | Charcoal (grey/black) |
+|---|---|---|---|
+| [![Gold Stardust back in the Waveshare Colors menu](media/colors/waveshare-card-back-gold.png)](media/colors/waveshare-card-back-gold.png) | [![Red Stardust back in the Waveshare Colors menu](media/colors/waveshare-card-back-red.png)](media/colors/waveshare-card-back-red.png) | [![Blue Stardust back in the Waveshare Colors menu](media/colors/waveshare-card-back-blue.png)](media/colors/waveshare-card-back-blue.png) | [![Charcoal Stardust back in the Waveshare Colors menu](media/colors/waveshare-card-back-charcoal.png)](media/colors/waveshare-card-back-charcoal.png) |
 
 ## A layout for the circle
 
@@ -43,8 +43,11 @@ Your cards sit in the center of the display, with the smaller dealer cards above
 
 Menus use larger native text, six full rows and a faded preview of the next option. Reaching the last full row scrolls the list up by one row; there is no side scrollbar. Specialist trainer and report screens retain the same choices and page navigation, with their content reflowed into the round display. These are the same rules, strategies, EV calculations, count accounting, drills and session reports as the Stick build.
 
-These examples show synthetic sessions rendered at the Waveshare’s native 466 × 466 resolution. The charcoal outside the circle makes the screen edge visible and matches the [Stopwatch previews](https://github.com/xberenguer/stopwatch#readme).
+The default table has a black background and red Stardust card backs. This example uses the same deal as the [StickS3 comparison](../README.md).
 
+[![Default Waveshare table with a black background and red Stardust card back](media/compare/waveshare-table.png)](media/compare/waveshare-table.png)
+
+These examples show synthetic sessions rendered at the Waveshare’s native 466 × 466 resolution. The charcoal outside the circle makes the screen edge visible and matches the [Stopwatch previews](https://github.com/xberenguer/stopwatch#readme).
 
 | Cut the shoe | Skip the burn notice |
 |---|---|
@@ -82,11 +85,11 @@ These examples show synthetic sessions rendered at the Waveshare’s native 466 
 
 | Black | Blue |
 |---|---|
-| [![Black background](media/round/theme-0.png)](media/round/theme-0.png) | [![Blue background](media/round/theme-1.png)](media/round/theme-1.png) |
+| [![Black background](media/colors/waveshare-background-black.png)](media/colors/waveshare-background-black.png) | [![Blue background](media/colors/waveshare-background-blue.png)](media/colors/waveshare-background-blue.png) |
 
 | Green | Red |
 |---|---|
-| [![Green background](media/round/theme-2.png)](media/round/theme-2.png) | [![Red background](media/round/theme-3.png)](media/round/theme-3.png) |
+| [![Green background](media/colors/waveshare-background-green.png)](media/colors/waveshare-background-green.png) | [![Red background](media/colors/waveshare-background-red.png)](media/colors/waveshare-background-red.png) |
 
 [Browse all round previews](media/round) · [Renderer and image provenance](round-screens.json)
 

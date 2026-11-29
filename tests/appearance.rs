@@ -4,6 +4,7 @@ use stardust_blackjack::{
     assets::Sprite,
     canvas::{Canvas, FELT, background_color},
     controls::{Event, Key},
+    persistence::Save,
     render::{Renderer, card_back_color},
     round::{RoundCanvas, RoundRenderer},
 };
@@ -38,6 +39,38 @@ fn play() -> Box<App> {
     }
     a.render();
     a
+}
+#[test]
+fn each_device_uses_its_default_colors_until_saved_colors_are_loaded() {
+    run(|| {
+        let mut stick = Box::new(App::new_sticks3(334));
+        assert_eq!(stick.compact_background, 1);
+        assert_eq!(stick.card_back, 2);
+        assert_eq!(stick.save().card_back, 2);
+
+        let prior_settings = Save {
+            compact_background: 2,
+            card_back: 0,
+            ..Save::default()
+        };
+        assert!(stick.load(prior_settings));
+        assert_eq!(stick.compact_background, 2);
+        assert_eq!(stick.card_back, 0);
+
+        let mut round = Box::new(App::new_waveshare175c(334));
+        assert!(round.round_display);
+        assert_eq!(round.background, 0);
+        assert_eq!(round.card_back, 1);
+        assert_eq!(round.save().card_back, 1);
+        let prior_settings = Save {
+            background: 1,
+            card_back: 0,
+            ..Save::default()
+        };
+        assert!(round.load(prior_settings));
+        assert_eq!(round.background, 1);
+        assert_eq!(round.card_back, 0);
+    });
 }
 #[test]
 fn blue_default_is_unchanged_and_black_preserves_opaque_art() {

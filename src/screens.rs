@@ -137,6 +137,8 @@ fn context(d: Decision) -> Text<128> {
     }
     b
 }
+pub(crate) const REVIEW_CONTEXT_Y: usize = 24;
+
 fn review(w: &mut Widgets<'_>, d: Option<Decision>, page: usize, count: usize, coach: bool) {
     let Some(d) = d else {
         line(w, 48, "No decisions recorded");
@@ -146,7 +148,7 @@ fn review(w: &mut Widgets<'_>, d: Option<Decision>, page: usize, count: usize, c
     };
     let mut b = Text::new();
     let c = context(d);
-    label(w, 8, 24, c.as_str(), 14, GOLD, true);
+    label(w, 8, REVIEW_CONTEXT_Y as i32, c.as_str(), 14, GOLD, true);
     line(
         w,
         44,

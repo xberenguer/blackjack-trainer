@@ -7,7 +7,7 @@ Requires Pillow; all PNG previews are exact3x nearest-neighbor pixel replication
 from pathlib import Path
 import argparse,csv,hashlib,json,os,subprocess,re,tomllib,unicodedata
 from publication_catalog import GROUPS,RECOVERY
-from PIL import Image
+from PIL import Image, ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
 VERSION=tomllib.loads((ROOT/'Cargo.toml').read_text())['package']['version']
 WORK=next((p/'work' for p in ROOT.parents if (p/'work').is_dir()),ROOT/'validation')
@@ -15,13 +15,25 @@ WORK=next((p/'work' for p in ROOT.parents if (p/'work').is_dir()),ROOT/'validati
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def runtime_guard():return {p.relative_to(ROOT).as_posix():digest(p)for base in ['src','assets']for p in sorted((ROOT/base).rglob('*'))if p.is_file()}
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--raw-dir',type=Path,default=WORK/'rust-publication/frames');parser.add_argument('--existing',action='store_true',help='convert a previously rendered frames.tsv');a=parser.parse_args()
+ parser = argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--raw-dir', type=Path)
+ parser.add_argument('--existing', action='store_true', help='convert a previously rendered frames.tsv')
+ parser.add_argument('--round', action='store_true', help='render the Waveshare images referenced by the README')
+ a = parser.parse_args()
+ if a.raw_dir is None:
+  a.raw_dir = WORK/'rust-publication'/('round-frames' if a.round else 'frames')
  before=runtime_guard()
  if not a.existing:
   env=dict(os.environ);env.setdefault('CARGO_TARGET_DIR',str(WORK/'rust-publication-target'))
-  subprocess.run(['cargo','run','--offline','--locked','--release','--features','validation','--example','publication_screens','--',str(a.raw_dir.resolve())],cwd=ROOT,env=env,check=True)
+  cmd = ['cargo','run','--offline','--locked','--release','--features','validation','--example','publication_screens','--',str(a.raw_dir.resolve())]
+  if a.round:
+   cmd.append('--round')
+  subprocess.run(cmd,cwd=ROOT,env=env,check=True)
  assert before==runtime_guard(),'runtime/source assets changed while rendering'
  rows=list(csv.DictReader((a.raw_dir/'frames.tsv').open(),delimiter='\t'))
+ if a.round:
+  build_round(a.raw_dir, rows)
+  return
  media=ROOT/'docs/media';native=media/'screens/native';preview=media/'screens';native.mkdir(parents=True,exist_ok=True)
  records=[]
  for row in rows:
@@ -54,6 +66,55 @@ def main():
  build_guide(records,manifest)
  audit_links()
  print(f'Generated{len(records)} native/preview pairs and{len(animations)} actual-frame GIFs;65/65 Views covered; runtime/assets unchanged')
+
+def build_round(raw_dir, rows):
+    directory = ROOT / 'docs/media/screens/waveshare'
+    directory.mkdir(parents=True, exist_ok=True)
+    manifest = {row['slug'] for row in rows}
+    readme = (ROOT / 'README.md').read_text()
+    filenames = sorted(set(re.findall(
+        r'docs/media/screens/waveshare/([a-z0-9-]+\.(?:png|gif))', readme
+    )))
+    assert filenames, 'The README does not reference any Waveshare publication images'
+    mask = Image.new('L', (466, 466), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, 465, 465), fill=255)
+
+    def framed(slug):
+        assert slug in manifest, f'Missing round capture {slug}'
+        with Image.open(raw_dir / f'{slug}.ppm') as native:
+            assert native.size == (466, 466), slug
+            image = Image.new('RGB', (530, 530), (19, 24, 30))
+            image.paste(native, (32, 32), mask)
+        return image
+
+    animation = {'deal': ('anim-deal-', 130), 'tablemates': ('anim-tablemates-', 400)}
+    for filename in filenames:
+        slug, extension = filename.rsplit('.', 1)
+        path = directory / filename
+        if extension == 'png':
+            framed(slug).save(path, optimize=True)
+            continue
+
+        prefix, duration = animation[slug]
+        frames = [framed(row['slug']) for row in rows if row['slug'].startswith(prefix)]
+        assert len(frames) > 1, f'Missing source frames for {slug}'
+        strip = Image.new('RGB', (530, 530 * len(frames)))
+        for index, frame in enumerate(frames):
+            strip.paste(frame, (0, index * 530))
+        palette = strip.quantize(colors=256, dither=Image.Dither.NONE)
+        encoded = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+        encoded[0].save(path, save_all=True, append_images=encoded[1:], duration=duration,
+                        loop=0, disposal=2, optimize=False)
+        with Image.open(path) as gif:
+            expected = {frame.convert('RGB').tobytes() for frame in encoded}
+            elapsed = 0
+            for index in range(gif.n_frames):
+                gif.seek(index)
+                elapsed += gif.info['duration']
+                assert gif.convert('RGB').tobytes() in expected, f'Unexpected {slug} GIF frame'
+            assert elapsed == duration * len(frames), slug
+    print(f'Generated {len(filenames)} Waveshare README images from native 466 × 466 captures')
+
 def build_guide(records,manifest):
  app=(ROOT/'src/app.rs').read_text()
  variants=[v.strip().rstrip(',')for v in app.split('pub(crate) enum View {',1)[1].split('}',1)[0].splitlines()if v.strip()]

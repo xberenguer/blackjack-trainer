@@ -421,6 +421,27 @@ impl App {
         aid_key: (0, 0, 0),
         aid_mask: 0,
     };
+    /// Fresh StickS3 settings use the existing blue felt with blue card backs.
+    pub const STICKS3_EMPTY: Self = Self {
+        card_back: 2,
+        ..Self::EMPTY
+    };
+    pub fn new_sticks3(seed: u64) -> Self {
+        let mut app = Self::STICKS3_EMPTY;
+        app.boot(seed);
+        app
+    }
+    /// Fresh Waveshare settings use black felt with red card backs.
+    pub const WAVESHARE175C_EMPTY: Self = Self {
+        round_display: true,
+        card_back: 1,
+        ..Self::EMPTY
+    };
+    pub fn new_waveshare175c(seed: u64) -> Self {
+        let mut app = Self::WAVESHARE175C_EMPTY;
+        app.boot(seed);
+        app
+    }
     pub fn new(seed: u64) -> Self {
         let mut app = Self::EMPTY;
         app.boot(seed);

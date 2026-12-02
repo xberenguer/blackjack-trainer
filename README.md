@@ -537,7 +537,7 @@ The StickS3 rolls a fresh felt and card-back pairing on each boot.
 - **About 75%** — the default blue felt with blue backs.
 - **20%** — one of three equally likely pairs: black and charcoal, red and red, or green and gold.
 - **5%** — a random pair from the other 12 standard combinations.
-- **0.4%** — the hidden purple felt with magenta backs.
+- **0.4%** — a mystery color combination.
 
 ### Speed
 

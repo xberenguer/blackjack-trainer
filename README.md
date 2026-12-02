@@ -532,16 +532,12 @@ In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 p
 
 ### StickS3 startup colors
 
-The StickS3 rolls a fresh felt and card-back pairing on each boot. The odds in the table are rounded.
+The StickS3 rolls a fresh felt and card-back pairing on each boot.
 
-| Felt | Gold backs | Red backs | Blue backs | Charcoal backs |
-| --- | ---: | ---: | ---: | ---: |
-| Blue | 0.42% | 0.42% | **75%** | 0.42% |
-| Black | 0.42% | 0.42% | 0.42% | **7%** |
-| Red | 0.42% | **7%** | 0.42% | 0.42% |
-| Green | **7%** | 0.42% | 0.42% | 0.42% |
-
-**Purple felt with magenta backs appears 0.4% of the time.**
+- **About 75%** — the default blue felt with blue backs.
+- **20%** — one of three equally likely pairs: black and charcoal, red and red, or green and gold.
+- **5%** — a random pair from the other 12 standard combinations.
+- **0.4%** — the hidden purple felt with magenta backs.
 
 ### Speed
 

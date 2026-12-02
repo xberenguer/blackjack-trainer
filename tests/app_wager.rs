@@ -437,8 +437,19 @@ fn viewed_count_hud_assists_wager_without_unlocking_example_answer() {
     let mut a = App::new(7);
     a.count_display = 1;
     a.event(B);
-    a.tick(1200);
+    a.event(B);
+    for step in 1..=100 {
+        a.tick(step * 750);
+        if !a.is_busy() {
+            match a.game.phase {
+                Phase::Insurance | Phase::Player => a.event(B),
+                Phase::Result => break,
+                _ => {}
+            }
+        }
+    }
     assert_eq!(a.view_name(), "Table");
+    assert_eq!(a.game.phase, Phase::Result);
     a.render();
     a.wager_enabled = true;
     a.event(B);

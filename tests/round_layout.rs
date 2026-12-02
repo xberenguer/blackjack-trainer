@@ -717,7 +717,12 @@ fn ready_hint_has_its_own_space_and_disappears_on_dealing() {
         let mut a = Box::new(App::new(334));
         a.round_display = true;
         tap(&mut a, Key::Blue);
-        a.tick(600);
+        assert_eq!(a.view_name(), "Burn");
+        a.event(Event::Hold(Key::Grey));
+        tap(&mut a, Key::Grey);
+        tap(&mut a, Key::Blue);
+        assert_eq!(a.view_name(), "Wager");
+        tap(&mut a, Key::Blue);
         a.render();
         assert_eq!(a.view_name(), "Table");
         assert_eq!(a.game.phase, Phase::Ready);

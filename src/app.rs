@@ -2,7 +2,7 @@
 //! It receives only button events. All advice snapshots contain exposed faces.
 use crate::{
     audio::{Cue, SoundQueue},
-    canvas::Canvas,
+    canvas::{Canvas, PURPLE_BACKGROUND},
     controls::{Controls, Event, Key},
     count_practice::{self, Answer, Kind, Question, Snapshot},
     counting::Tracker,
@@ -10,7 +10,7 @@ use crate::{
     engine::{Action, Engine, Phase},
     ev,
     persistence::{self, Save},
-    render::Renderer,
+    render::{MAGENTA_CARD_BACK, Renderer},
     rules::{Profile, Rules},
     split_ev, table,
     training::{self, Choice, Decision, ExpectedValues, Mode, Policy},
@@ -524,10 +524,16 @@ impl App {
     }
     pub fn buttons(&mut self, down: [bool; 2], now: u32) {
         self.tick(now);
-        let events = self.controls.update(
+        let blue_hold_ms = if self.special_color_row_has_focus() {
+            settings_ui::SPECIAL_COLOR_HOLD_MS
+        } else {
+            Controls::HOLD_MS
+        };
+        let events = self.controls.update_with_blue_hold(
             down,
             now,
             self.view == View::CountAnswer && self.count_practice.awaiting_answer(),
+            blue_hold_ms,
         );
         for e in events.into_iter().flatten() {
             self.event(e)
@@ -1885,9 +1891,22 @@ impl App {
             wager_stats: self.wager_practice.stats(),
             mode: self.training.mode,
             brightness: self.brightness,
-            background: self.background,
-            card_back: self.card_back,
-            compact_background: self.compact_background,
+            // V14 has two bits per color. The rare theme lives only in this session.
+            background: if self.background == PURPLE_BACKGROUND {
+                0
+            } else {
+                self.background
+            },
+            card_back: if self.card_back == MAGENTA_CARD_BACK {
+                if self.round_display { 1 } else { 2 }
+            } else {
+                self.card_back
+            },
+            compact_background: if self.compact_background == PURPLE_BACKGROUND {
+                1
+            } else {
+                self.compact_background
+            },
             sound: self.sound_enabled,
             audio_volume: self.audio_volume,
             audio_mask: self.audio_mask,

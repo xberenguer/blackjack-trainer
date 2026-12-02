@@ -3,6 +3,7 @@
 #[cfg(feature="waveshare175c")]
 compile_error!("Build the Waveshare binary with --no-default-features --features waveshare175c");
 mod benchmark;
+mod boot_palette;
 mod panel;
 mod power;
 mod speaker;
@@ -130,12 +131,14 @@ fn main() -> ! {
     assert!(len >= snap_offset + WIDTH * HEIGHT * 2);
     assert_eq!(ptr.align_offset(core::mem::align_of::<App>()), 0);
     assert!(!core::mem::needs_drop::<App>());
-    let boot_seed = entropy(p.RNG, p.ADC1);
+    let (boot_seed, (felt, back)) = boot_entropy(p.RNG, p.ADC1);
     // SAFETY: the app, benchmark workspace and USB snapshot occupy disjoint,
     // aligned ranges. The benchmark initializes its workspace before use.
     let (app, benchmark_workspace, snapshot) = unsafe {
         core::ptr::copy_nonoverlapping(core::ptr::addr_of!(APP_TEMPLATE), ptr.cast::<App>(), 1);
         let app = &mut *ptr.cast::<App>();
+        app.compact_background = felt;
+        app.card_back = back;
         assert!(app.boot(boot_seed));
         let s = core::slice::from_raw_parts_mut(ptr.add(snap_offset).cast::<u16>(), WIDTH * HEIGHT);
         s.fill(0);
@@ -327,15 +330,16 @@ fn main() -> ! {
     }
 }
 
-fn entropy(
+fn boot_entropy(
     rng: esp_hal::peripherals::RNG<'static>,
     adc: esp_hal::peripherals::ADC1<'static>,
-) -> u64 {
+) -> (u64, (u8, u8)) {
     let source = TrngSource::new(rng, adc);
     let trng = Trng::try_new().unwrap();
     let mut bytes = [0; 8];
     trng.read(&mut bytes);
+    let palette = boot_palette::choose(|| trng.random());
     drop(trng);
     drop(source);
-    u64::from_le_bytes(bytes)
+    (u64::from_le_bytes(bytes), palette)
 }

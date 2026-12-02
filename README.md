@@ -4,7 +4,7 @@
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version. Choose your device in the flasher to download the matching firmware.
 
-**Current version 0.12.8.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.9.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -12,7 +12,7 @@ Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5S
 | **240×135** · Grey and Blue controls | **466×466** · Right and Left controls |
 | [StickS3 installation](docs/INSTALL.md#sticks3) · [StickS3 screen gallery](docs/SCREEN_GUIDE.md) | [Waveshare installation](docs/WAVESHARE.md#install-or-update) · [Waveshare screen gallery](docs/WAVESHARE.md#a-layout-for-the-circle) |
 
-Regular screenshots and animations use each device’s default colors throughout this guide. StickS3 uses a blue table and blue Stardust card backs. Waveshare uses a black table and red Stardust card backs. The other choices appear in the [color galleries](#display). Click a screenshot to enlarge it. The [menu gallery](docs/MENUS.md) compares both models throughout Settings and Training.
+The screenshots show the usual StickS3 pairing of blue felt and blue Stardust backs. Waveshare opens with black felt and red Stardust backs. The other choices appear in the [color galleries](#display). Click a screenshot to enlarge it. The [menu gallery](docs/MENUS.md) compares both models throughout Settings and Training.
 
 ## Find a topic
 
@@ -529,6 +529,19 @@ Open **Settings → Display → Colors** to preview the table background and car
 | Waveshare | <a href="docs/media/colors/waveshare-card-back-gold.png"><img src="docs/media/colors/waveshare-card-back-gold.png" alt="Waveshare Gold card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-red.png"><img src="docs/media/colors/waveshare-card-back-red.png" alt="Waveshare Red card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-blue.png"><img src="docs/media/colors/waveshare-card-back-blue.png" alt="Waveshare Blue card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-charcoal.png"><img src="docs/media/colors/waveshare-card-back-charcoal.png" alt="Waveshare Charcoal card back preview" width="132" /></a> |
 
 In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 percentage points. The range runs from about 8% to 100%. Hold Grey/Right to return. **Screen** rotates the display 180°.
+
+### StickS3 startup colors
+
+The StickS3 rolls a fresh felt and card-back pairing on each boot. The odds in the table are rounded.
+
+| Felt | Gold backs | Red backs | Blue backs | Charcoal backs |
+| --- | ---: | ---: | ---: | ---: |
+| Blue | 0.42% | 0.42% | **75%** | 0.42% |
+| Black | 0.42% | 0.42% | 0.42% | **7%** |
+| Red | 0.42% | **7%** | 0.42% | 0.42% |
+| Green | **7%** | 0.42% | 0.42% | 0.42% |
+
+**Purple felt with magenta backs appears 0.4% of the time.**
 
 ### Speed
 

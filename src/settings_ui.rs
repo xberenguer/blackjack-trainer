@@ -1,8 +1,8 @@
 //! Settings controls and screens. Audio previews never supply play/count advice.
 use super::*;
 use crate::{
-    canvas::{BACKGROUND_NAMES, rgb},
-    render::{Align, CARD_BACK_NAMES, TextStyle},
+    canvas::{BACKGROUND_NAMES, PURPLE_BACKGROUND, rgb},
+    render::{Align, CARD_BACK_NAMES, MAGENTA_CARD_BACK, TextStyle},
     text::Text,
     widgets::{GOLD, MUTED, PANEL, Widgets},
 };
@@ -28,6 +28,11 @@ const SOUND: [&str; 9] = [
     "Return",
 ];
 const COLOR_FIELDS: [&str; 3] = ["Background", "Card back", "Back"];
+pub(crate) const SPECIAL_COLOR_HOLD_MS: u32 = 3_000;
+
+fn next_standard_color(color: u8) -> u8 {
+    if color < 3 { color + 1 } else { 0 }
+}
 
 pub(crate) const fn display_back_id(round: bool) -> usize {
     if round { 3 } else { 2 }
@@ -53,13 +58,21 @@ pub(crate) fn color_items(a: &App) -> [Text<32>; 3] {
         rows[0],
         "{}: {}",
         COLOR_FIELDS[0],
-        BACKGROUND_NAMES[color.min(3) as usize]
+        if color == PURPLE_BACKGROUND {
+            "Purple"
+        } else {
+            BACKGROUND_NAMES[color.min(3) as usize]
+        }
     );
     let _ = write!(
         rows[1],
         "{}: {}",
         COLOR_FIELDS[1],
-        CARD_BACK_NAMES[a.card_back.min(3) as usize]
+        if a.card_back == MAGENTA_CARD_BACK {
+            "Magenta"
+        } else {
+            CARD_BACK_NAMES[a.card_back.min(3) as usize]
+        }
     );
     let _ = rows[2].write_str(COLOR_FIELDS[2]);
     rows
@@ -76,6 +89,13 @@ pub(crate) fn item(view: View, selected: usize) -> &'static str {
     .unwrap_or("")
 }
 impl App {
+    pub(crate) fn special_color_row_has_focus(&self) -> bool {
+        cfg!(feature = "device-firmware")
+            && !self.round_display
+            && self.view == View::CardBackPreview
+            && self.selected < 2
+    }
+
     pub(crate) fn paced_delay(&self, normal: u32, minimum: u32) -> u32 {
         if self.fast_mode {
             (normal / 2).max(minimum)
@@ -138,6 +158,15 @@ impl App {
             self.audition(Cue::CardDeal);
             return true;
         }
+        if event == Event::Hold(Key::Blue) && self.special_color_row_has_focus() {
+            if self.selected == 0 {
+                self.compact_background = PURPLE_BACKGROUND;
+            } else {
+                self.card_back = MAGENTA_CARD_BACK;
+            }
+            self.emit(Cue::MenuSelect);
+            return true;
+        }
         let grey = event == Event::Tap(Key::Grey);
         if !grey && event != Event::Tap(Key::Blue) {
             return false;
@@ -189,9 +218,9 @@ impl App {
                             } else {
                                 &mut self.compact_background
                             };
-                            *color = (*color + 1) % BACKGROUND_NAMES.len() as u8;
+                            *color = next_standard_color(*color);
                         }
-                        1 => self.card_back = (self.card_back + 1) % CARD_BACK_NAMES.len() as u8,
+                        1 => self.card_back = next_standard_color(self.card_back),
                         _ => {
                             self.set(View::Display);
                             self.selected = 4;
@@ -384,6 +413,84 @@ pub(crate) fn draw(a: &mut App) -> bool {
 mod tests {
     use super::*;
     use std::boxed::Box;
+    #[cfg(feature = "device-firmware")]
+    #[test]
+    fn purple_requires_three_seconds_and_consumes_the_release() {
+        let mut app = App::new_sticks3(7);
+        app.set(View::CardBackPreview);
+        app.buttons([true, false], 100);
+        app.buttons([true, false], 950);
+        app.buttons([false, false], 3_099);
+        assert_eq!(app.compact_background, 1);
+        assert_eq!(app.training.mode, Mode::Off);
+
+        app.buttons([true, false], 4_000);
+        app.buttons([true, false], 6_999);
+        assert_eq!(app.compact_background, 1);
+        app.buttons([true, false], 7_000);
+        assert_eq!(app.compact_background, PURPLE_BACKGROUND);
+        app.buttons([true, false], 8_000);
+        app.buttons([false, false], 8_001);
+        assert_eq!(app.compact_background, PURPLE_BACKGROUND);
+        assert_eq!(color_items(&app)[0].as_str(), "Background: Purple");
+        assert_eq!(app.training.mode, Mode::Off);
+        assert_eq!(app.save().compact_background, 1);
+        assert!(app.save().encode().is_some());
+
+        app.buttons([true, false], 9_000);
+        app.buttons([false, false], 9_040);
+        assert_eq!(app.compact_background, 0);
+        for color in [1, 2, 3, 0] {
+            app.event(Event::Tap(Key::Blue));
+            assert_eq!(app.compact_background, color);
+        }
+    }
+    #[cfg(feature = "device-firmware")]
+    #[test]
+    fn magenta_uses_the_card_back_row_and_the_same_release_threshold() {
+        let mut app = App::new_sticks3(7);
+        app.set(View::CardBackPreview);
+        app.event(Event::Tap(Key::Grey));
+        app.buttons([true, false], 100);
+        app.buttons([false, false], 3_100);
+        assert_eq!(app.card_back, MAGENTA_CARD_BACK);
+        assert_eq!(app.compact_background, 1);
+        assert_eq!(color_items(&app)[1].as_str(), "Card back: Magenta");
+        assert_eq!(app.training.mode, Mode::Off);
+        assert_eq!(app.save().card_back, 2);
+        assert!(app.save().encode().is_some());
+
+        for color in [0, 1, 2, 3, 0] {
+            app.event(Event::Tap(Key::Blue));
+            assert_eq!(app.card_back, color);
+        }
+        app.event(Event::Tap(Key::Grey));
+        app.event(Event::Tap(Key::Blue));
+        assert_eq!(app.view, View::Display);
+    }
+    #[test]
+    fn unsupported_color_holds_keep_the_normal_blue_action() {
+        let mut app = if cfg!(feature = "device-firmware") {
+            App::new_waveshare175c(7)
+        } else {
+            App::new(7)
+        };
+        app.set(View::CardBackPreview);
+        let colors = (app.compact_background, app.background, app.card_back);
+        for row in 0..2 {
+            app.selected = row;
+            let mode = app.training.mode;
+            let start = (row as u32 + 1) * 1_000;
+            app.buttons([true, false], start);
+            app.buttons([true, false], start + Controls::HOLD_MS);
+            app.buttons([false, false], start + Controls::HOLD_MS + 1);
+            assert_ne!(app.training.mode, mode);
+            assert_eq!(
+                (app.compact_background, app.background, app.card_back),
+                colors
+            );
+        }
+    }
     #[test]
     fn opening_cut_volume_starts_at_full_even_with_full_volume_saved() {
         let mut app = App::new_sticks3(7);

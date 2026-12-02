@@ -65,12 +65,13 @@ pub fn text_height(text: &str, size: u8, bold: bool) -> i32 {
         b.max_y - b.min_y
     })
 }
+pub const MAGENTA_CARD_BACK: u8 = 4;
 pub const CARD_BACK_NAMES: [&str; 4] = ["Gold", "Red", "Blue", "Charcoal"];
 
 /// Recolor only coloured ink. The cream paper, white border, lettering shapes
 /// and lattice geometry stay exactly the same; face sprites never use this.
 pub fn card_back_color(c: u16, choice: u8) -> u16 {
-    if choice == 0 || usize::from(choice) >= CARD_BACK_NAMES.len() {
+    if choice == 0 || choice > MAGENTA_CARD_BACK {
         return c;
     }
     let r = ((c >> 11) & 31) as u32 * 255 / 31;
@@ -85,6 +86,19 @@ pub fn card_back_color(c: u16, choice: u8) -> u16 {
     match choice {
         1 => rgb(hi as u8, lo as u8, lo as u8),
         2 => rgb(lo as u8, (lo + chroma / 4) as u8, hi as u8),
+        MAGENTA_CARD_BACK => {
+            // Preserve the cream paper while matching the reference's magenta ink.
+            if lo >= 190 {
+                return c;
+            }
+            let highlight = (lo as i16 - 88).clamp(0, 100);
+            let shade = (88 - lo as i16).max(0) / 2;
+            rgb(
+                (185 + 70 * highlight / 100 - shade) as u8,
+                (33 + 209 * highlight / 100 - shade / 2) as u8,
+                (189 + 33 * highlight / 100 - shade) as u8,
+            )
+        }
         _ => {
             // Retain tonal detail in the lattice while darkening its ink.
             let gray = ((54 * r + 183 * g + 19 * b) * 3 / 1024) as u8;

@@ -30,7 +30,7 @@ Changing sound controls or listening to tests does not supply grading assistance
 
 Open **Display → Colors** to see the selected table background and card back together. Grey on StickS3 or Right on Waveshare moves between **Background**, **Card back** and **Back**. Blue or Left cycles the highlighted color and updates the preview immediately. Choose Back or hold Grey/Right to return to Display.
 
-Backgrounds are Black, Blue, Green and Red. Card backs are Gold, Red, Blue and Charcoal (grey/black). Both choices last until restart on the devices. Fresh StickS3 installs use a blue table and blue card backs. Fresh Waveshare installs use a black table and red card backs. [See every color on both devices](../README.md#display).
+Backgrounds are Black, Blue, Green and Red. Card backs are Gold, Red, Blue and Charcoal (grey/black). Both choices last until restart on the devices. StickS3 usually opens with a blue table and blue card backs. [See the startup color odds](../README.md#sticks3-startup-colors). Waveshare opens with a black table and red card backs. [See every color on both devices](../README.md#display).
 
 The **Brightness** editor uses Grey/Right to lower and Blue/Left to raise brightness in five percentage-point steps. The range is about 8–100%. **Screen** rotates the display 180°. Hold Grey/Right to go back one menu level.
 

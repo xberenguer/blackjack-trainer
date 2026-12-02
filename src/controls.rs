@@ -41,6 +41,15 @@ impl Controls {
         now: u32,
         can_submit_count: bool,
     ) -> [Option<Event>; 2] {
+        self.update_with_blue_hold(down, now, can_submit_count, Self::HOLD_MS)
+    }
+    pub(crate) fn update_with_blue_hold(
+        &mut self,
+        down: [bool; 2],
+        now: u32,
+        can_submit_count: bool,
+        blue_hold_ms: u32,
+    ) -> [Option<Event>; 2] {
         let mut out = [None; 2];
         let mut count = 0;
         if down[0] && down[1] && !self.chord {
@@ -55,6 +64,7 @@ impl Controls {
             self.used = [true; 2];
         }
         for (i, &is_down) in down.iter().enumerate() {
+            let hold_ms = if i == 0 { blue_hold_ms } else { Self::HOLD_MS };
             if is_down && !self.pressed[i] {
                 self.started[i] = now;
                 self.used[i] = self.chord;
@@ -62,7 +72,7 @@ impl Controls {
             if is_down
                 && !self.used[i]
                 && !self.chord
-                && now.wrapping_sub(self.started[i]) >= Self::HOLD_MS
+                && now.wrapping_sub(self.started[i]) >= hold_ms
             {
                 out[count] = Some(Event::Hold(Key::at(i)));
                 count += 1;
@@ -71,12 +81,14 @@ impl Controls {
             if !is_down && self.pressed[i] && !self.used[i] && !self.chord {
                 // Sampling may skip the exact hold threshold, especially in a
                 // background browser tab. Classify by elapsed time on release.
-                out[count] = Some(if now.wrapping_sub(self.started[i]) >= Self::HOLD_MS {
-                    Event::Hold(Key::at(i))
-                } else {
-                    Event::Tap(Key::at(i))
-                });
-                count += 1;
+                let elapsed = now.wrapping_sub(self.started[i]);
+                if elapsed >= hold_ms {
+                    out[count] = Some(Event::Hold(Key::at(i)));
+                    count += 1;
+                } else if elapsed < Self::HOLD_MS {
+                    out[count] = Some(Event::Tap(Key::at(i)));
+                    count += 1;
+                }
             }
             self.pressed[i] = is_down;
         }

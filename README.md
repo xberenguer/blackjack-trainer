@@ -4,7 +4,7 @@
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version. Choose your device in the flasher to download the matching firmware.
 
-**Current version: 0.12.5.** New-install preferences: **Hi-Lo · Fast · 20% volume**. Saved preferences take precedence; ordinary boot starts at **$1,000**, the table minimum and training **Off**.
+**Current version 0.12.6.** Fresh installs use **Hi-Lo · Fast · 20% volume**. Saved preferences take precedence. A fresh session starts with **$1,000**, the table minimum, and training **Off**.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -82,7 +82,9 @@ On StickS3, **Grey** moves and **Blue** selects. On Waveshare, **Right** is Grey
 | Count answer | Decrease the number | Increase the number |
 | Volume or brightness editor | Lower level | Raise level |
 
-**Hold Grey** opens the unified menu. Holding it again while that menu is open returns to its saved context. In Sound/Display it returns to Settings; in Volume/Brightness it returns to the parent editor menu. Opening the unified menu from an unfinished exercise cancels that pending exercise; reopening does not recover a scored first answer as an unanswered question.
+On **Cut the Shoe** at startup, hold **Grey** on StickS3 or the **small right button** on Waveshare. The first hold selects **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and you hear a preview click when sound is enabled. A tap moves the cut marker.
+
+After the opening cut, **hold Grey** to open the unified menu. Holding it again while that menu is open returns to its saved context. In Sound/Display it returns to Settings; in Volume/Brightness it returns to the parent editor menu. Opening the unified menu from an unfinished exercise cancels that pending exercise; reopening does not recover a scored first answer as an unanswered question.
 
 **Hold Blue** cycles **Off → Test → Coach → Guide → Off**, including from most menus. The exception is the Volume editor, where it auditions a deal sound. Changing mode does not execute a deferred Coach choice.
 
@@ -623,9 +625,9 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-The roadmap through 0.10 is implemented; later releases refine controls and defaults. [Release history](docs/ROADMAP.md) · [Current release](docs/RELEASE-0.12.5.md).
+The roadmap through 0.10 is implemented. Later releases refine controls and defaults. [Release history](docs/ROADMAP.md) · [Current release](docs/RELEASE-0.12.6.md).
 
-Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. Fresh StickS3 installs use a blue table with blue card backs. Fresh Waveshare installs use a black table with red card backs. The [current release notes](docs/RELEASE-0.12.5.md) describe the defaults. Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
+Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. Fresh StickS3 installs use a blue table with blue card backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 
 ## Project and publication notes
 

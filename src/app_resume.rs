@@ -48,6 +48,7 @@ impl App {
             sound_enabled,
             audio_volume: _,
             audio_mask: _,
+            opening_cut_volume: _,
             fast_mode: _,
             resume_enabled,
             checkpoint_revision,
@@ -225,6 +226,7 @@ impl App {
             sound_enabled,
             audio_volume: _,
             audio_mask: _,
+            opening_cut_volume: _,
             fast_mode: _,
             resume_enabled,
             checkpoint_revision,
@@ -404,6 +406,7 @@ impl App {
             sound_enabled,
             audio_volume,
             audio_mask,
+            opening_cut_volume: _,
             fast_mode,
             resume_enabled,
             checkpoint_revision,
@@ -542,6 +545,7 @@ impl App {
         aid_mask.snapshot_copy_to(&mut out.aid_mask);
         out.controls = Controls::EMPTY;
         out.sounds = SoundQueue::EMPTY;
+        out.opening_cut_volume = None;
         out.dirty = false;
         out.load_allowed = false;
         Ok(())
@@ -834,6 +838,7 @@ impl App {
         self.rebase_checkpoint_clocks(now);
         self.controls = Controls::EMPTY;
         self.sounds = SoundQueue::EMPTY;
+        self.opening_cut_volume = None;
         self.load_allowed = false;
         self.dirty = true;
     }

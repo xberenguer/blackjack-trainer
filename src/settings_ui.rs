@@ -83,7 +83,7 @@ impl App {
             normal
         }
     }
-    fn audition(&mut self, cue: Cue) {
+    pub(super) fn audition(&mut self, cue: Cue) {
         if self.sound_enabled && self.audio_volume != 0 {
             self.sounds.push_audition(cue)
         }
@@ -381,6 +381,51 @@ pub(crate) fn draw(a: &mut App) -> bool {
 mod tests {
     use super::*;
     use std::boxed::Box;
+    #[test]
+    fn opening_cut_volume_starts_at_full_even_with_full_volume_saved() {
+        let mut app = App::new_sticks3(7);
+        let mut saved = app.save();
+        saved.audio_volume = 100;
+        assert!(app.load(saved));
+        let initial_cut = app.cut_index;
+        app.buttons([false, true], 1);
+        app.buttons([false, true], 1 + Controls::HOLD_MS);
+        app.buttons([false, true], 1 + Controls::HOLD_MS * 2);
+        app.buttons([false, false], 1 + Controls::HOLD_MS * 2);
+        assert_eq!(app.view, View::Cut);
+        assert_eq!(app.audio_volume, 100);
+        assert_eq!(app.cut_index, initial_cut);
+        assert_eq!(app.pop_sound(), Some(Cue::MenuSelect));
+        assert_eq!(app.pop_sound(), None);
+
+        app.tick(3000);
+        assert_eq!(app.opening_cut_volume_text(), None);
+        app.event(Event::Hold(Key::Grey));
+        assert_eq!(app.audio_volume, 10);
+        app.event(Event::Tap(Key::Grey));
+        assert_eq!(app.cut_index, (initial_cut + 1) % 17);
+        app.event(Event::Tap(Key::Blue));
+        assert_eq!(app.view, View::Burn);
+        assert!(app.game.shuffle());
+        app.open_table();
+        app.event(Event::Hold(Key::Grey));
+        assert_eq!(app.view, View::Menu);
+        assert_eq!(app.audio_volume, 10);
+
+        let mut round = App::new_waveshare175c(7);
+        round.event(Event::Hold(Key::Grey));
+        assert_eq!(round.view, View::Cut);
+        assert_eq!(round.opening_cut_volume_text(), Some("100%"));
+        round.event(Event::Hold(Key::Grey));
+        assert_eq!(round.audio_volume, 10);
+        assert_eq!(round.opening_cut_volume_text(), Some("10%"));
+        round.tick(1200);
+        assert_eq!(round.opening_cut_volume_text(), None);
+        round.event(Event::Tap(Key::Blue));
+        round.event(Event::Hold(Key::Grey));
+        assert_eq!(round.view, View::Menu);
+        assert_eq!(round.audio_volume, 10);
+    }
     #[test]
     fn fast_card_stages_keep_minimum_visible_dwell_and_hide_count_until_complete() {
         let mut a = App::new(7);

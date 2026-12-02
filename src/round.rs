@@ -949,7 +949,9 @@ impl RoundRenderer {
         f.rect(x - 4, 165, 13, 7, GOLD);
         self.text(f, 233, 328, "LEFT: CUT", 26, GOLD, true, 320);
         self.footer(f, "RIGHT: MOVE CUT");
-        if let Some(mode) = a.toast {
+        if let Some(volume) = a.opening_cut_volume_text() {
+            self.text(f, 233, 366, volume, 22, GOLD, true, 300);
+        } else if let Some(mode) = a.toast {
             self.text(f, 233, 366, mode.name(), 18, GOLD, true, 300);
         }
     }

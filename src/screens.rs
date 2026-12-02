@@ -506,11 +506,24 @@ pub fn draw(a: &mut App) {
         return;
     }
     if a.view == View::Cut {
+        let volume = a.opening_cut_volume_text();
         let mut w = Widgets {
             frame: &mut a.frame,
             renderer: &mut a.renderer,
         };
         w.cut(a.game.rules.decks, a.cut_index);
+        if let Some(volume) = volume {
+            w.label(
+                (232, 4),
+                volume,
+                TextStyle {
+                    size: 12,
+                    bold: true,
+                    color: GOLD,
+                    align: Align::Right,
+                },
+            );
+        }
         if let Some(m) = a.toast {
             w.mode_footer(m)
         }

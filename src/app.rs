@@ -16,6 +16,18 @@ use crate::{
     training::{self, Choice, Decision, ExpectedValues, Mode, Policy},
 };
 
+#[derive(Clone, Copy)]
+struct OpeningCutVolume {
+    next: u8,
+    feedback_at: Option<u32>,
+}
+impl OpeningCutVolume {
+    const START: Self = Self {
+        next: 100,
+        feedback_at: None,
+    };
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum View {
     AnalysisMenu,
@@ -270,6 +282,7 @@ pub struct App {
     pub sound_enabled: bool,
     pub audio_volume: u8,
     pub audio_mask: u8,
+    opening_cut_volume: Option<OpeningCutVolume>,
     pub fast_mode: bool,
     pub resume_enabled: bool,
     checkpoint_revision: u64,
@@ -371,6 +384,7 @@ impl App {
         sound_enabled: true,
         audio_volume: 20,
         audio_mask: 7,
+        opening_cut_volume: None,
         fast_mode: true,
         resume_enabled: false,
         checkpoint_revision: 0,
@@ -424,6 +438,7 @@ impl App {
     /// Fresh StickS3 settings use the existing blue felt with blue card backs.
     pub const STICKS3_EMPTY: Self = Self {
         card_back: 2,
+        opening_cut_volume: Some(OpeningCutVolume::START),
         ..Self::EMPTY
     };
     pub fn new_sticks3(seed: u64) -> Self {
@@ -435,6 +450,7 @@ impl App {
     pub const WAVESHARE175C_EMPTY: Self = Self {
         round_display: true,
         card_back: 1,
+        opening_cut_volume: Some(OpeningCutVolume::START),
         ..Self::EMPTY
     };
     pub fn new_waveshare175c(seed: u64) -> Self {
@@ -467,6 +483,10 @@ impl App {
     }
     pub fn view_name(&self) -> &str {
         self.view.name()
+    }
+    pub(crate) fn opening_cut_volume_text(&self) -> Option<&'static str> {
+        self.opening_cut_volume?.feedback_at?;
+        Some(if self.audio_volume == 100 { "100%" } else { "10%" })
     }
     pub fn focus(&self) -> usize {
         self.selected
@@ -535,6 +555,9 @@ impl App {
     }
     fn set(&mut self, v: View) {
         self.checkpoint_changed();
+        if v != View::Cut {
+            self.opening_cut_volume = None;
+        }
         if v == View::Table && self.view != View::Table {
             self.reveal_clock = self.now;
             self.other_reveal_clock = self.now;
@@ -1159,6 +1182,12 @@ impl App {
     fn tick_core(&mut self, now: u32) {
         self.reconcile_wager();
         self.now = now;
+        if let Some(shortcut) = &mut self.opening_cut_volume
+            && shortcut.feedback_at.is_some_and(|at| now.wrapping_sub(at) >= 1200)
+        {
+            shortcut.feedback_at = None;
+            self.dirty = true;
+        }
         if self.view == View::Table
             && self
                 .review_due
@@ -1256,6 +1285,17 @@ impl App {
     pub fn event(&mut self, event: Event) {
         self.checkpoint_changed();
         self.load_allowed = false;
+        if event == Event::Hold(Key::Grey)
+            && self.view == View::Cut
+            && let Some(shortcut) = &mut self.opening_cut_volume
+        {
+            self.audio_volume = shortcut.next;
+            shortcut.next = if shortcut.next == 100 { 10 } else { 100 };
+            shortcut.feedback_at = Some(self.now);
+            self.audition(Cue::MenuSelect);
+            self.dirty = true;
+            return;
+        }
         let menu_audition =
             self.view == View::SoundTests && self.selected < 3 && event == Event::Tap(Key::Blue);
         if menu_ui::handle(self, event) {

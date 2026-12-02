@@ -18,6 +18,8 @@ During insurance, select the displayed Yes/Decline choice with the left button a
 
 On a normal fresh session, **left twice** accepts the randomized player cut and skips the burn notice into the hand. Starting bankroll is $1,000, training is Off, and the table minimum is selected. New preferences remain Hi-Lo, Fast and 20% sound; saved settings take precedence.
 
+On the opening cut screen, hold the **small right button** to set **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and a click previews the level when sound is enabled. After the opening cut, holding Right opens the menu.
+
 ## OLED backgrounds
 
 The round device starts with a **pitch-black** background. Open **Settings → Display → Colors**. Tap the small Right button to highlight **Background**, then tap the large Left button to cycle **Black → Blue → Green → Red**. The choice is saved. StickS3 and the browser default to Blue and can switch to Black.

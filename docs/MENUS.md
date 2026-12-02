@@ -19,7 +19,7 @@ A `>` means another screen opens. A row showing a value, such as **Speed: Fast**
 | Training | Teaching mode, policy, count aids, practice, learning progress and advice. |
 | Table | Configure the table or inspect its rules, shoe and revealed cards. |
 | Session | Current financial results, reports, bankroll and starting a new session. |
-| Settings | Device presentation, sound, speed and save/resume. |
+| Settings | Device presentation, sound and speed. |
 | Help | Controls and the four teaching-mode explanations. |
 
 ## Training
@@ -51,7 +51,7 @@ A `>` means another screen opens. A row showing a value, such as **Speed: Fast**
 | Settings → Display | Brightness, screen orientation, saved background color and a live card-back preview on both models. |
 | Settings → Sound | Master sound and volume. Categories and Test sounds each have their own submenu. |
 | Settings → Speed | Fast or Normal; Fast remains the default. |
-| Settings → Save/resume | Opt-in exact private resume; default Off. Ordinary preferences and scores still save independently. |
+| Settings → Save/resume (browser) | Opt-in exact private resume. On both devices, settings and training scores last until restart. |
 | Help → Controls / Training modes | App controls and concise Off/Test/Coach/Guide explanations. Page counters show how many pages remain. |
 
 ## Two different reset actions

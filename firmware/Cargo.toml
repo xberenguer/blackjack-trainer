@@ -1,6 +1,6 @@
 [package]
 name = "stardust-sticks3"
-version = "0.12.6"
+version = "0.12.7"
 edition = "2024"
 build = "build.rs"
 autobins = false
@@ -21,7 +21,7 @@ path="src/main_round.rs"
 required-features=["waveshare175c"]
 
 [dependencies]
-stardust-blackjack = { path = "..",features=["validation"] }
+stardust-blackjack = { path = "..",features=["validation", "device-firmware"] }
 esp-hal = { version = "=1.2.2", features = ["esp32s3", "unstable"] }
 esp-bootloader-esp-idf = { version = "=0.6.0", features = ["esp32s3"] }
 esp-println = { version = "=0.17.0", default-features = false, features = ["esp32s3", "jtag-serial"] }

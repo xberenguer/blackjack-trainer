@@ -16,7 +16,7 @@ Both devices share the same [GitHub releases](https://github.com/xberenguer/blac
 
 During insurance, select the displayed Yes/Decline choice with the left button and change it with the right. The question and choices remain visible in Guide mode. Double, split, surrender and insurance follow the selected table's rules and legal actions.
 
-On a normal fresh session, **left twice** accepts the randomized player cut and skips the burn notice into the hand. Starting bankroll is $1,000, training is Off, and the table minimum is selected. New preferences remain Hi-Lo, Fast and 20% sound; saved settings take precedence.
+On a normal fresh session, **left twice** accepts the randomized player cut and skips the burn notice into the hand. Starting bankroll is $1,000, training is Off, and the table minimum is selected. Each launch uses Hi-Lo, Fast and 20% sound. Settings and progress last until restart.
 
 On the opening cut screen, hold the **small right button** to set **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and a click previews the level when sound is enabled. After the opening cut, holding Right opens the menu.
 
@@ -122,6 +122,6 @@ python3 firmware/tools/build.py --board waveshare175c
 
 The output is `firmware/build-waveshare175c/`. `--board sticks3` remains the default target. Builders never open serial or flash hardware.
 
-The Waveshare image must fit below `0x770000`: maximum **`0x570000` bytes** from its application start. Blackjack reserves the otherwise unused tail of its factory application allocation for its private resume journal (`0x770000–0x7f0000`) and public settings/scores journal (`0x7f0000–0x7f2000`). These are firmware-owned ranges inside the existing application allocation; no new partition entries are written. The runtime checks the exact factory map and application extent before granting storage write authority. Resume remains optional and off by default.
+The Waveshare image must fit below `0x770000`: maximum **`0x570000` bytes** from its application start. The update boundary protects the legacy resume (`0x770000–0x7f0000`) and settings (`0x7f0000–0x7f2000`) ranges. Current firmware starts fresh and leaves those ranges untouched.
 
 Touch remains reset, radio is not started, and unused microphones/IMU are put to sleep. Audio uses the board's ES8311 and speaker with the same PCM and volume policy as the Stick. The original factory PMIC rails and charging settings are preserved.

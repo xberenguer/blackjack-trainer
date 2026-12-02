@@ -312,27 +312,30 @@ pub(crate) fn draw(a: &mut App) -> bool {
                 },
                 ["OFF", "RC", "RC + TC"][setting as usize]
             );
-            w.list(
-                &[
-                    "Display",
-                    "Sound",
-                    if a.fast_mode {
-                        "Speed: Fast"
-                    } else {
-                        "Speed: Normal"
-                    },
-                    "Add $1000 chips",
-                    count.as_str(),
-                    if a.resume_enabled {
-                        "Resume session: ON"
-                    } else {
-                        "Resume session: OFF"
-                    },
-                    "Return",
-                ],
-                a.selected,
-                None,
-            );
+            let rows = [
+                "Display",
+                "Sound",
+                if a.fast_mode {
+                    "Speed: Fast"
+                } else {
+                    "Speed: Normal"
+                },
+                "Add $1000 chips",
+                count.as_str(),
+                #[cfg(not(feature = "device-firmware"))]
+                if a.resume_enabled {
+                    "Resume session: ON"
+                } else {
+                    "Resume session: OFF"
+                },
+                "Return",
+            ];
+            let selected = if cfg!(feature = "device-firmware") {
+                a.selected.min(rows.len() - 1)
+            } else {
+                a.selected
+            };
+            w.list(&rows, selected, None);
         }
         View::Sound => {
             w.title("SOUND", None, false);

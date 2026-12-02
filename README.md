@@ -4,7 +4,7 @@
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version. Choose your device in the flasher to download the matching firmware.
 
-**Current version 0.12.6.** Fresh installs use **Hi-Lo · Fast · 20% volume**. Saved preferences take precedence. A fresh session starts with **$1,000**, the table minimum, and training **Off**.
+**Current version 0.12.7.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -124,7 +124,7 @@ Hold Grey. Legal **DOUBLE**, **SPLIT** and **SURRENDER** actions still appear fi
 | Training | Mode, strategy, live counts, practice, progress and advice/EV. |
 | Table | Table setup, current rules, shoe information and card review. |
 | Session | Current results, reports, bankroll and starting a new session. |
-| Settings | Display, Sound, Speed and opt-in Save/resume. |
+| Settings | Display, Sound and Speed. |
 | Help | Controls and explanations of Off, Test, Coach and Guide. |
 
 A **>** opens another screen; toggles show their current value. Grey advances and wraps, Blue selects, and **hold Grey goes back one level** to the parent selection. Hold Grey from the main menu returns to play. Stick shows four full rows plus a faded next row; Waveshare shows six plus a preview. Neither uses “more below” text or a side scrollbar. Unavailable actions explain the restriction without changing the game.
@@ -483,9 +483,9 @@ The displayed normal-reference band is available from 30 settled observations an
 
 <a id="settings-sound-display-speed-and-count-aids"></a>
 
-## Settings: sound, display, speed and resume
+## Settings: sound, display and speed
 
-Settings contains **Display, Sound, Speed, Save/resume and Back**. Funding is under Session → Bankroll; live-count preferences are under Training → Live counts.
+Settings contains **Display, Sound, Speed and Back** on both devices. Funding is under Session → Bankroll. Live-count preferences are under Training → Live counts.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -512,7 +512,7 @@ In **Volume**, Grey lowers and Blue raises. Steps are one percentage point throu
 
 ### Display
 
-Open **Settings → Display → Colors** to preview the table background and card back together. Tap **Grey** on StickS3 or **Right** on Waveshare to move between Background, Card back and Back. Tap **Blue** or **Left** to cycle the highlighted choice. Both choices update live and are saved automatically.
+Open **Settings → Display → Colors** to preview the table background and card back together. Tap **Grey** on StickS3 or **Right** on Waveshare to move between Background, Card back and Back. Tap **Blue** or **Left** to cycle the highlighted choice. Both choices update live and last until restart on the devices.
 
 **Table backgrounds**
 
@@ -539,54 +539,19 @@ In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 p
 | Fast is the new-install default | <a href="docs/media/menus/stick/settings.png"><img src="docs/media/menus/stick/settings.png" alt="StickS3 — Fast is the new-install default" width="240" /></a> | <a href="docs/media/menus/round/settings.png"><img src="docs/media/menus/round/settings.png" alt="Waveshare — Fast is the new-install default" width="240" /></a> |
 | Normal remains selectable for slower automatic stages | <a href="docs/media/screens/settings-normal-speed.png"><img src="docs/media/screens/settings-normal-speed.png" alt="StickS3 — Normal remains selectable for slower automatic stages" width="240" /></a> | <a href="docs/media/screens/waveshare/settings-normal-speed.png"><img src="docs/media/screens/waveshare/settings-normal-speed.png" alt="Waveshare — Normal remains selectable for slower automatic stages" width="240" /></a> |
 
-### Count and resume preferences
+### Count preferences
 
-**Training → Live counts** edits the two independent count preferences. **Settings → Save/resume** is opt-in and defaults OFF. See below before relying on it. [Detailed settings reference](docs/SETTINGS.md).
+**Training → Live counts** edits the two independent count preferences. [Detailed settings reference](docs/SETTINGS.md).
 
 ## Save and resume
 
-Two kinds of state are deliberately separate:
+**StickS3 and Waveshare** use a fresh session and device defaults at every boot. Sound, colors, rule changes and training scores are kept in RAM for that session. Earlier firmware's saved records are left on flash for rollback.
 
-| State | Ordinary preference/score save | Optional matching private checkpoint |
-|---|---|---|
-| Rules, settings, selected policy, exercise preferences | Retained | Retained with that session. |
-| Lifetime training/count/wager/drill counters | Retained | Bound to verified public progress. |
-| Current bankroll/hands/shoe/order/live mode | Fresh $1000/minimum/Off at normal boot | Restored only after explicit Resume. |
-| Pending questions, help, first attempts, histories, session reports | Not part of the ordinary public packet | Restored as part of a complete valid checkpoint. |
-
-With **Resume session OFF**, reboot starts the ordinary fresh game while retaining preferences and lifetime scores. Saved Basic remains Basic; new-install Hi-Lo is not forced onto it.
-
-With it ON and a valid matching checkpoint available, the next boot offers **Resume saved session** or **Start a new session**. Blue selects the initially highlighted Resume; Grey changes to Fresh and Blue confirms. Release both buttons afterward. Only explicit Resume restores the exact live mode, original decisions/help, pending questions, bankroll, shoe and session reports. Restored visible-card stages receive a fresh readable dwell so a card cannot vanish before you see it.
-
-Checkpoint work happens cooperatively during idle time, so **not every tap is immediately resumable**. Newer acknowledged play/progress can make an older private checkpoint unusable; the app refuses stale rollback rather than resurrecting an unanswered exercise or losing a newer grade. Starting a durable fresh session deliberately abandons the old one. The browser stores locally per profile/origin; clearing its site data removes that local data. Browser and device saves do not automatically synchronize.
-
-| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
-| --- | :---: | :---: |
-| 1. Opt into private session resume | <a href="docs/media/screens/settings-resume.png"><img src="docs/media/screens/settings-resume.png" alt="StickS3 — 1. Opt into private session resume" width="240" /></a> | <a href="docs/media/screens/waveshare/settings-resume.png"><img src="docs/media/screens/waveshare/settings-resume.png" alt="Waveshare — 1. Opt into private session resume" width="240" /></a> |
-| 2. Explicitly choose a saved session on the next boot | <a href="docs/media/screens/resume-chooser.png"><img src="docs/media/screens/resume-chooser.png" alt="StickS3 — 2. Explicitly choose a saved session on the next boot" width="240" /></a> | <a href="docs/media/screens/waveshare/resume-chooser.png"><img src="docs/media/screens/waveshare/resume-chooser.png" alt="Waveshare — 2. Explicitly choose a saved session on the next boot" width="240" /></a> |
+**Browser** preferences and scores stay in local site storage. Settings → Save/resume optionally offers a compatible checkpoint on the next visit when one is available. Select Resume to restore the table, exercise and session in progress.
 
 ### Storage errors and UNSAVED
 
-If a protected save cannot be verified, a **SAVE RETRY**/read-error choice blocks new feedback until storage is resolved. Retry repeats recovery/save work. **Start fresh without saving** is a deliberate RAM-only alternative: it discards the live pending question/outcome/history, starts Off/$1000/minimum with acknowledged preferences/scores when known, displays **UNSAVED**, and disables persistence/resume for the rest of that boot.
-
-If the initial read failed, previous scores are explicitly unavailable; the app does not guess that they were zero on disk or overwrite unknown data. The RAM-only choice makes no journal writes or deletions. A later reboot may still offer the last valid durable checkpoint. Do not interpret UNSAVED as a successful save or a resumable session. See [resume and recovery details](docs/RESUME.md).
-
-| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
-| --- | :---: | :---: |
-| Retry or explicitly abandon the pending session | <a href="docs/media/screens/save-retry.png"><img src="docs/media/screens/save-retry.png" alt="StickS3 — Retry or explicitly abandon the pending session" width="240" /></a> | <a href="docs/media/screens/waveshare/save-retry.png"><img src="docs/media/screens/waveshare/save-retry.png" alt="Waveshare — Retry or explicitly abandon the pending session" width="240" /></a> |
-| RAM-only play is visibly marked UNSAVED | <a href="docs/media/screens/unsaved.png"><img src="docs/media/screens/unsaved.png" alt="StickS3 — RAM-only play is visibly marked UNSAVED" width="240" /></a> | <a href="docs/media/screens/waveshare/unsaved.png"><img src="docs/media/screens/waveshare/unsaved.png" alt="Waveshare — RAM-only play is visibly marked UNSAVED" width="240" /></a> |
-
-<details>
-<summary>See the separate read-error choice</summary>
-
-
-| M5Stack StickS3 | Waveshare AMOLED 1.75C |
-| :---: | :---: |
-| <a href="docs/media/screens/read-retry.png"><img src="docs/media/screens/read-retry.png" alt="StickS3 — If saved data cannot be read, Retry and Start fresh without saving are explicit alternatives" width="240" /></a> | <a href="docs/media/screens/waveshare/read-retry.png"><img src="docs/media/screens/waveshare/read-retry.png" alt="Waveshare — If saved data cannot be read, Retry and Start fresh without saving are explicit alternatives" width="240" /></a> |
-
-*If saved data cannot be read, Retry and Start fresh without saving are explicit alternatives.*
-
-</details>
+The browser offers Retry or Start fresh without saving when saved data cannot be read or verified. [Resume and recovery details](docs/RESUME.md).
 
 ## Three suggested training paths
 

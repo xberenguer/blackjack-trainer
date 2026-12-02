@@ -1,5 +1,7 @@
 # Optional private session resume
 
+From 0.12.7, physical StickS3 and Waveshare builds keep play and settings in RAM for each launch. This protocol applies to the browser and older device firmware.
+
 Resume defaults OFF in Settings. Normal boot starts a fresh Off game at$1000 and the table minimum, retaining saved public preferences/lifetime accuracy. With Resume ON and a matching valid checkpoint, boot offers Resume saved session or Start a new session. Button tails are consumed until neutral. Resume restores the exact live mode, unlike ordinary preference loading.
 
 Native checkpoints coalesce after 1200 ms of stable state; the browser captures cooperatively after public acknowledgment using its frame budget. They are not a promise that every tap is privately durable. A new meaningful event/automatic stage/aid exposure first commits a public epoch, even if its public statistics bytes are unchanged. Its frame, status and grading cue wait for verification. Private capture/write follows in bounded steps while the live application can continue. New input aborts a stale job. Power loss between public and private commit refuses the old private checkpoint and starts fresh with verified public progress.

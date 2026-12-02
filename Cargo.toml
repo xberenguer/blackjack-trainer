@@ -1,12 +1,13 @@
 [package]
 name = "stardust-blackjack"
-version = "0.12.6"
+version = "0.12.7"
 edition = "2024"
 license = "MIT"
 description = "Fresh no_std Rust implementation of the Stardust StickS3 blackjack trainer"
 
 [features]
 validation = []
+device-firmware = []
 
 [lib]
 path = "src/lib.rs"

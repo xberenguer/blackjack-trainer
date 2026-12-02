@@ -1610,7 +1610,9 @@ impl App {
                         self.count_display = (self.count_display + 1) % 3
                     }
                 }
-                5 => self.resume_enabled = !self.resume_enabled,
+                5 if !cfg!(feature = "device-firmware") => {
+                    self.resume_enabled = !self.resume_enabled
+                }
                 _ => self.set(View::Menu),
             },
             View::Profile => match self.selected {

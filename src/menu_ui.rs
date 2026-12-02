@@ -69,6 +69,7 @@ fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
             (0, "Display"),
             (1, "Sound"),
             (2, "Speed"),
+            #[cfg(not(feature = "device-firmware"))]
             (5, "Save/resume"),
             (6, "Back"),
         ],
@@ -1261,7 +1262,10 @@ mod tests {
         assert_eq!(menu.len, 7);
         assert!(menu.items[2].as_str().ends_with('>'));
         path(&mut a, &["Settings"]);
-        assert_eq!(a.menu_spec().unwrap().len, 5);
+        assert_eq!(
+            a.menu_spec().unwrap().len,
+            if cfg!(feature = "device-firmware") { 4 } else { 5 }
+        );
         assert!(
             !a.menu_spec()
                 .unwrap()

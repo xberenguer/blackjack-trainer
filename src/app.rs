@@ -1202,9 +1202,6 @@ impl App {
             self.toast = None;
             self.dirty = true
         }
-        if self.view == View::Burn && now.wrapping_sub(self.clock) >= self.paced_delay(1100, 550) {
-            self.set(View::Table)
-        }
         if self.view == View::Table {
             if self.other_reveal_len != 0 {
                 if now.wrapping_sub(self.other_reveal_clock) >= self.paced_delay(750, 400) {

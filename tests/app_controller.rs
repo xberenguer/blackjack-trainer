@@ -44,6 +44,32 @@ fn boot_and_two_blue_fast_path() {
     println!("App size: {}", core::mem::size_of::<App>());
 }
 #[test]
+fn burn_waits_for_confirm_in_both_speed_modes() {
+    for make_app in [App::new_sticks3, App::new_waveshare175c] {
+        for fast in [false, true] {
+            let mut app = make_app(7);
+            app.fast_mode = fast;
+            app.buttons([true, false], 0);
+            app.buttons([false, false], 100);
+            assert_eq!(app.view_name(), "Burn");
+            assert_eq!(app.game.position, 1);
+            app.tick(300_000);
+            app.event(GREY);
+            assert_eq!(app.view_name(), "Burn");
+            assert_eq!(app.game.phase, Phase::Ready);
+            assert_eq!(app.game.position, 1);
+            app.event(Event::Hold(Key::Grey));
+            assert_eq!(app.view_name(), "Menu");
+            app.event(BLUE);
+            assert_eq!(app.view_name(), "Burn");
+            assert_eq!(app.game.position, 1);
+            app.event(BLUE);
+            assert_eq!(app.view_name(), "Table");
+            assert!(app.game.position >= 5);
+        }
+    }
+}
+#[test]
 fn physical_hold_cycle_consumes_release() {
     let mut a = App::new(2);
     a.buttons([true, false], 100);

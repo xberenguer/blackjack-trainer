@@ -826,9 +826,6 @@ impl App {
         {
             self.clock = now
         }
-        if self.view == View::Burn {
-            self.clock = now
-        }
         if self.view == View::Table && self.game.phase == Phase::Result && self.review_due.is_some()
         {
             self.review_due = Some(now)

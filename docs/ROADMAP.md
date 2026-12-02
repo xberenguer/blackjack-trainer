@@ -28,6 +28,7 @@ The accepted 0.1.3 appearance and controls remain the design contract. The game 
 | 0.12.1 | Grouped menus, consistent Back, clear mode help, explicit session/stat confirmations, safe learning reset and fresh-shoe count reset. |
 | 0.12.4 | Unified Colors menu with live table-background and card-back previews on both devices. |
 | 0.12.5 | Fresh color defaults for each device, with paired feature screenshots and updated color galleries. |
+| 0.12.8 | The shoe-ready burn notice waits for a confirm press at the start of every shoe. |
 | 0.12.7 | StickS3 and Waveshare start every session with their default settings and an empty training history. |
 | 0.12.6 | Hold Grey on StickS3 or the small right button on Waveshare at the opening cut to switch between 100% and 10% volume. |
 | 0.12.3 | Green and Red backgrounds on StickS3 and a Charcoal card back on both devices. |

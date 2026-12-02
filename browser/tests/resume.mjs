@@ -60,7 +60,7 @@ async function roundTrip(a,label){
  await b.pump();const c=await machine(b.storage.copy());await c.neutral();await c.tap(2);await c.tap();assert.equal(c.w.sb_mode(),0);assert.equal(c.view(),'Cut');await c.pump();cases++;
 }
 {
- const a=await machine();await a.enable();await a.tap();assert.equal(a.view(),'Burn');await a.tick(1200);assert.equal(a.view(),'Table');await a.tap();await a.tick(200);const b=await roundTrip(a,'paused initial reveal');const before=b.hash();await b.tick(100);assert.equal(b.hash(),before,'restored reveal gets full dwell, no flash');await b.tick(900);assert.notEqual(b.hash(),before);cases++;
+ const a=await machine();await a.enable();await a.tap();assert.equal(a.view(),'Burn');await a.tick(1200);assert.equal(a.view(),'Burn');await a.tap();await a.tick(200);const b=await roundTrip(a,'paused initial reveal');const before=b.hash();await b.tick(100);assert.equal(b.hash(),before,'restored reveal gets full dwell, no flash');await b.tick(900);assert.notEqual(b.hash(),before);cases++;
 }
 {
  const a=await machine();await a.enable();await a.menu();await a.select('Training');await a.select('Practice');await a.select('Count');assert.equal(a.view(),'CountPractice');await a.tap();assert.equal(a.view(),'CountAnswer');await a.tap(2);

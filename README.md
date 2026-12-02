@@ -4,7 +4,7 @@
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version. Choose your device in the flasher to download the matching firmware.
 
-**Current version 0.12.7.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.8.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -29,7 +29,7 @@ Regular screenshots and animations use each device’s default colors throughout
 
 ## First installation and returning players
 
-A normal boot starts a new game with **$1,000**, the table minimum selected, training **Off**, and a randomized player-cut position. Press **Blue twice** on StickS3 or the **large Left button twice** on Waveshare to accept the cut and deal through the burn notice. If the notice clears by itself, press the same button at the ready table to deal.
+A normal boot starts a new game with **$1,000**, the table minimum selected, training **Off**, and a randomized player-cut position. Press **Blue twice** on StickS3 or the **large Left button twice** on Waveshare to accept the cut, then deal. The burn notice stays on screen until the second press.
 
 New-install preferences are Hi-Lo strategy, Fast speed, sound on at 20%, all three sound categories enabled, full brightness, no screen flip, no tablemates, no automatic wager-practice prompts and resume off. The default table is six decks, H17, DAS, late surrender, 3:2 blackjack, $5–$500 limits and a 75% dealer marker. Normal count display is off; Guide has its own RC+TC display default.
 
@@ -73,7 +73,7 @@ On StickS3, **Grey** moves and **Blue** selects. On Waveshare, **Right** is Grey
 | Where you are | Grey tap | Blue tap |
 |---|---|---|
 | Player cut | Move cut position | Accept cut |
-| Shoe-ready/burn notice | No ordinary action | Skip notice and deal |
+| Shoe-ready/burn notice | No ordinary action | Confirm and deal |
 | Your ordinary playing turn | Hit | Stand |
 | Insurance offer | Change the highlighted choice | Submit the highlighted insurance choice |
 | Ready/result table | Select wager | Deal next hand |

@@ -16,7 +16,7 @@ Both devices share the same [GitHub releases](https://github.com/xberenguer/blac
 
 During insurance, select the displayed Yes/Decline choice with the left button and change it with the right. The question and choices remain visible in Guide mode. Double, split, surrender and insurance follow the selected table's rules and legal actions.
 
-On a normal fresh session, **left twice** accepts the randomized player cut and skips the burn notice into the hand. Starting bankroll is $1,000, training is Off, and the table minimum is selected. Each launch uses Hi-Lo, Fast and 20% sound. Settings and progress last until restart.
+On a normal fresh session, **left twice** accepts the randomized player cut and confirms the burn notice to deal. The notice waits for the second press. Starting bankroll is $1,000, training is Off, and the table minimum is selected. Each launch uses Hi-Lo, Fast and 20% sound. Settings and progress last until restart.
 
 On the opening cut screen, hold the **small right button** to set **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and a click previews the level when sound is enabled. After the opening cut, holding Right opens the menu.
 
@@ -51,9 +51,9 @@ The default table has a black background and red Stardust card backs. This examp
 
 These examples show synthetic sessions rendered at the Waveshare’s native 466 × 466 resolution. The charcoal outside the circle makes the screen edge visible and matches the [Stopwatch previews](https://github.com/xberenguer/stopwatch#readme).
 
-| Cut the shoe | Skip the burn notice |
+| Cut the shoe | Confirm the burn and deal |
 |---|---|
-| [![Cut the shoe](media/round/cut.png)](media/round/cut.png) | [![Skip the burn notice](media/round/burn.png)](media/round/burn.png) |
+| [![Cut the shoe](media/round/cut.png)](media/round/cut.png) | [![Confirm the burn and deal](media/round/burn.png)](media/round/burn.png) |
 
 | Ready, with a separate wager hint | Three cards, centered after a draw |
 |---|---|

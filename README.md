@@ -534,10 +534,19 @@ In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 p
 
 The StickS3 rolls a fresh felt and card-back pairing on each boot.
 
-- **75%** for blue felt and blue backs.
-- **7% each** for black and charcoal, red and red, and green and gold (**21% total**).
-- **0.3% each** for the other 12 standard pairs (**3.6% total**).
-- **0.4%** for a mystery color combination.
+**75%** for blue felt and blue backs.
+
+[![In-game preview of blue felt and blue card backs](docs/media/colors/startup-blue-on-blue.png)](docs/media/colors/startup-blue-on-blue.png)
+
+**21%** split evenly across black felt with charcoal backs, red felt with red backs, and green felt with gold backs.
+
+[![In-game previews of the three featured felt and card-back pairs](docs/media/colors/startup-three-featured-pairs.png)](docs/media/colors/startup-three-featured-pairs.png)
+
+**3.6%** split evenly across the 12 other standard pairs.
+
+[![In-game previews of all 12 other standard felt and card-back pairs](docs/media/colors/startup-other-standard-pairs.png)](docs/media/colors/startup-other-standard-pairs.png)
+
+**0.4%** for a mystery color combination.
 
 ### Speed
 

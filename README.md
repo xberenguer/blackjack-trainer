@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.11.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.12.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Reference** from the in-game menu for strategy and counting, or **Session → Reports → Long-run EV** to compare the simulated bankrolls.
 
@@ -29,7 +29,7 @@ The screenshots show the usual StickS3 pairing of blue felt and blue Stardust ba
 - [Count practice](#count-practice-three-separate-skills), [wager practice](#wager-practice-example-ramp-arithmetic) and [deviation drills](#deviation-drills-focused-synthetic-decisions)
 - [Action EV](#action-ev-and-ev-review)
 - [Table, shoe, seating and manual wagers](#table-setup-shoe-and-manual-money-controls)
-- [Session reports](#session-totals-and-analysis) and [long-run bankroll charts](docs/long-run-ev-guide.md)
+- [Session reports](#session-totals-and-analysis) and [long-run bankroll charts](#long-run-bankroll)
 - [Settings](#settings-sound-display-speed-and-count-aids)
 - [Save/resume and storage recovery](#save-and-resume)
 - [Training paths](#three-suggested-training-paths) and [trainer glossary](#trainer-glossary)
@@ -490,6 +490,18 @@ The displayed normal-reference band is available from 30 settled observations an
 
 <a id="settings-sound-display-speed-and-count-aids"></a>
 
+### Long-run bankroll
+
+Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Session → Reports → Long-run EV**. Tap Grey or Right to change strategies. Tap Blue or Left to switch among **1,000, 2,000, 5,000 and 10,000 rounds**.
+
+![Simulated bankrolls for flat $5 basic strategy, flat $5 Hi-Lo, and a $5–$60 Hi-Lo bet spread](docs/media/reference/long-run-bankroll.png)
+
+With $1,000 to start and up to 10,000 rounds, the $5–$60 spread gained **$536.93 on average**. The **median finish was $1,040**, and **45.23%** of the simulated sessions stopped when their balance fell below the $5 table minimum. See the [simulation rules and results](docs/long-run-ev-guide.md).
+
+| M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| :---: | :---: |
+| <a href="docs/media/reference/long-run-sticks3.png"><img src="docs/media/reference/long-run-sticks3.png" alt="Three Long-run EV reports rendered on StickS3" width="360" /></a> | <a href="docs/media/reference/long-run-waveshare.png"><img src="docs/media/reference/long-run-waveshare.png" alt="Three Long-run EV reports rendered on Waveshare" width="360" /></a> |
+
 ## Settings: sound, display and speed
 
 Settings contains **Display, Sound, Speed and Back** on both devices. Funding is under Session → Bankroll. Live-count preferences are under Training → Live counts.
@@ -615,7 +627,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.11.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.12.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. Fresh StickS3 installs use a blue table with blue card backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

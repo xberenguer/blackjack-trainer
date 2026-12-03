@@ -17,18 +17,42 @@ pub mod i2c {
         pub struct Registers {
             pub bytes: [u8; 256],
             pub fail: bool,
+            pub pending_pm1_nacks: u8,
+            pub ignored_button_writes: u8,
+        }
+        impl Registers {
+            pub fn new(fill: u8) -> Self {
+                let mut bytes = [fill; 256];
+                bytes[..2].copy_from_slice(&[0x50, 0x20]);
+                Self {
+                    bytes,
+                    fail: false,
+                    pending_pm1_nacks: 0,
+                    ignored_button_writes: 0,
+                }
+            }
         }
         pub struct I2c<'a, T> {
             pub state: Rc<RefCell<Registers>>,
             pub marker: PhantomData<&'a T>,
         }
         impl<T> I2c<'_, T> {
-            pub fn write_read(&mut self, _: u8, data: &[u8], out: &mut [u8]) -> Result<(), ()> {
-                let state = self.state.borrow();
+            pub fn write_read(
+                &mut self,
+                address: u8,
+                data: &[u8],
+                out: &mut [u8],
+            ) -> Result<(), ()> {
+                let mut state = self.state.borrow_mut();
                 if state.fail {
                     return Err(());
                 }
-                out[0] = state.bytes[usize::from(data[0])];
+                if address == 0x6e && state.pending_pm1_nacks > 0 {
+                    state.pending_pm1_nacks -= 1;
+                    return Err(());
+                }
+                let start = usize::from(data[0]);
+                out.copy_from_slice(&state.bytes[start..start + out.len()]);
                 Ok(())
             }
             pub fn write(&mut self, address: u8, data: &[u8]) -> Result<(), ()> {
@@ -37,6 +61,10 @@ pub mod i2c {
                     return Err(());
                 }
                 if address == 0x6e {
+                    if data[0] == 0x49 && state.ignored_button_writes > 0 {
+                        state.ignored_button_writes -= 1;
+                        return Ok(());
+                    }
                     state.bytes[usize::from(data[0])] = data[1];
                 }
                 Ok(())
@@ -50,10 +78,7 @@ mod power;
 fn amplifier_configures_gpio3_and_verifies_both_levels() {
     use i2c::master::{I2c, Registers};
     use std::{cell::RefCell, marker::PhantomData, rc::Rc};
-    let state = Rc::new(RefCell::new(Registers {
-        bytes: [0xff; 256],
-        fail: false,
-    }));
+    let state = Rc::new(RefCell::new(Registers::new(0xff)));
     let mut p = power::Power::new(I2c {
         state: state.clone(),
         marker: PhantomData,
@@ -96,10 +121,7 @@ fn amplifier_configures_gpio3_and_verifies_both_levels() {
 fn amplifier_defaults_from_input_to_push_pull_output() {
     use i2c::master::{I2c, Registers};
     use std::{cell::RefCell, marker::PhantomData, rc::Rc};
-    let state = Rc::new(RefCell::new(Registers {
-        bytes: [0; 256],
-        fail: false,
-    }));
+    let state = Rc::new(RefCell::new(Registers::new(0)));
     let mut p = power::Power::new(I2c {
         state: state.clone(),
         marker: PhantomData,
@@ -113,4 +135,55 @@ fn amplifier_defaults_from_input_to_push_pull_output() {
     p.amplifier(true);
     assert_eq!(state.borrow().bytes[0x11] & 0x0c, 0x0c);
     assert!(p.amp_on);
+}
+
+#[test]
+fn startup_recovers_wake_nack_and_checks_power_key_write() {
+    use i2c::master::{I2c, Registers};
+    use std::{cell::RefCell, marker::PhantomData, rc::Rc};
+    let mut registers = Registers::new(0);
+    registers.bytes[0x09] = 0xaf;
+    registers.bytes[0x49] = 0x6f;
+    registers.bytes[0x4a] = 1;
+    registers.pending_pm1_nacks = 1;
+    registers.ignored_button_writes = 1;
+    let state = Rc::new(RefCell::new(registers));
+    let power = power::Power::new(I2c {
+        state: state.clone(),
+        marker: PhantomData,
+    });
+    assert!(power.pmic);
+    assert_eq!(power.power_button_before, Some(0x6f));
+    assert_eq!(power.power_button_config, Some(0x6e));
+    let registers = state.borrow();
+    assert_eq!(registers.bytes[0x09], 0xa0, "keep unrelated I2C bits");
+    assert_eq!(registers.bytes[0x49], 0x6e, "change single-tap bit only");
+    assert_eq!(
+        registers.bytes[0x4a], 1,
+        "keep double-click shutdown policy"
+    );
+}
+
+#[test]
+fn unconfirmed_power_key_is_retried_during_operation() {
+    use i2c::master::{I2c, Registers};
+    use std::{cell::RefCell, marker::PhantomData, rc::Rc};
+    let mut registers = Registers::new(0);
+    registers.bytes[0x49] = 0x31;
+    registers.ignored_button_writes = u8::MAX;
+    let state = Rc::new(RefCell::new(registers));
+    let mut power = power::Power::new(I2c {
+        state: state.clone(),
+        marker: PhantomData,
+    });
+    assert!(power.pmic && power.amp_output);
+    assert_eq!(power.power_button_before, Some(0x31));
+    assert_eq!(
+        power.power_button_config, None,
+        "an ACK alone proves nothing"
+    );
+    state.borrow_mut().ignored_button_writes = 0;
+    power.refresh();
+    assert_eq!(power.power_button_config, Some(0x30));
+    assert_eq!(state.borrow().bytes[0x49], 0x30);
 }

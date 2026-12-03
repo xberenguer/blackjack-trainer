@@ -36,7 +36,8 @@ Write the table at`0x8000` and application at`0x10000` only after backup/qualifi
 | ST7789V2 display | SPI3 MOSI39/SCK40/DC45/CS41/reset21,40MHz,240×135 landscape; accepted40 and52/53 offsets; MADCTL`0x6c`/`0xb8` includes BGR |
 | Backlight | GPIO38,256Hz/10-bit PWM; valid78125 fixed divider at80MHz APB |
 | Blue/Grey | GPIO11/12, active-low pull-ups,30ms debounce; shared850ms hold recognition |
-| PM1/codec bus | I2C1 SDA47/SCL48,100kHz; PM1`0x6e`, ES8311`0x18`; preserve unrelated PMIC bits, disable watchdog/Grey-reset/LED, configure GPIO3 as push-pull GPIO output before enabling amplifier |
+| PM1/codec bus | I2C1 SDA47/SCL48 at 100 kHz, PM1 `0x6e` and ES8311 `0x18`. Keep PM1 I2C awake, disable the status LED and set PM1 GPIO3 to a push-pull output before enabling the amplifier. |
+| Bottom power button | M5PM1 handles a single tap as a restart. The app verifies `BTN_CFG_1` after clearing bit 0 and retries an unconfirmed setting during operation. Double-click shutdown, download mode and the Grey gameplay button keep their existing behavior. |
 | Speaker | I2S0 MCLK18/BCLK17/WS15/DOUT14; explicit Philips WS16/active-low/MSB-delay, two16-bit slots,22050Hz; mono duplicated to stereo |
 | Entropy | SAR-ADC TRNG acquires separate boot seed and transaction nonce; source then stops; no radio startup |
 

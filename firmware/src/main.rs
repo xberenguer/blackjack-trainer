@@ -1,6 +1,6 @@
 #![no_std]
 #![no_main]
-#[cfg(feature="waveshare175c")]
+#[cfg(feature = "waveshare175c")]
 compile_error!("Build the Waveshare binary with --no-default-features --features waveshare175c");
 mod benchmark;
 mod boot_palette;
@@ -13,7 +13,7 @@ use esp_hal::{
     clock::CpuClock,
     delay::Delay,
     gpio::{DriveMode, Input, InputConfig, Level, Output, OutputConfig, Pull},
-    i2c::master::{Config as I2cConfig, I2c},
+    i2c::master::{Config as I2cConfig, I2c, SoftwareTimeout},
     i2s::master::{BitOrder, Channels, DataFormat, Endianness, I2s, Polarity, TdmConfig, WsWidth},
     ledc::{
         LSGlobalClkSource, Ledc, LowSpeed,
@@ -23,7 +23,7 @@ use esp_hal::{
     psram::{Psram, PsramConfig, PsramMode, PsramSize, SpiRamFreq},
     rng::{Trng, TrngSource},
     spi::master::{Config as SpiConfig, Spi},
-    time::{Instant, Rate},
+    time::{Duration, Instant, Rate},
     usb::usb_serial_jtag::UsbSerialJtag,
 };
 use stardust_blackjack::{
@@ -93,13 +93,21 @@ fn main() -> ! {
     let bus = boot_result(
         I2c::new(
             p.I2C1,
-            I2cConfig::default().with_frequency(Rate::from_khz(100)),
+            I2cConfig::default()
+                .with_frequency(Rate::from_khz(100))
+                .with_software_timeout(SoftwareTimeout::Transaction(Duration::from_millis(20))),
         ),
         "I2C 100kHz",
     )
     .with_sda(p.GPIO47)
     .with_scl(p.GPIO48);
     let mut power = power::Power::new(bus);
+    esp_println::println!(
+        "STARDUST BOOT power_tap_reset={} pm1_button_before={:?} pm1_button_config={:?}",
+        power.power_button_config.is_some(),
+        power.power_button_before,
+        power.power_button_config
+    );
     esp_println::println!(
         "STARDUST BOOT PM1={} ES8311={} status_led_off={} led_cfg={} led_drive={} amp_output={} amp_mode={} amp_drive={} amp_function={} amp_level={}",
         power.pmic,
@@ -216,6 +224,8 @@ fn main() -> ! {
     boot_stage("audio DMA initialized");
     let mut debug = usb::Debug::new(UsbSerialJtag::new(p.USB_DEVICE));
     debug.pmic = power.pmic;
+    debug.power_button_before = power.power_button_before;
+    debug.power_button_config = power.power_button_config;
     debug.codec = power.codec;
     debug.led_off = power.led_off;
     boot_stage("running");
@@ -235,8 +245,10 @@ fn main() -> ! {
     loop {
         let now = ms();
         if now.wrapping_sub(last_led_check) >= 1000 {
-            power.keep_status_led_off();
-            power.verify_amplifier();
+            power.refresh();
+            debug.pmic = power.pmic;
+            debug.power_button_before = power.power_button_before;
+            debug.power_button_config = power.power_button_config;
             debug.led_off = power.led_off;
             last_led_check = now;
         }
@@ -308,7 +320,11 @@ fn main() -> ! {
             debug.benchmark_requested = false;
             // SAFETY: benchmark owns a disjoint workspace and does not replace the live app.
             unsafe {
-                benchmark::run(benchmark_workspace, core::ptr::addr_of!(APP_TEMPLATE), &mut sound);
+                benchmark::run(
+                    benchmark_workspace,
+                    core::ptr::addr_of!(APP_TEMPLATE),
+                    &mut sound,
+                );
             }
             app.checkpoint_output_clock(ms());
         }

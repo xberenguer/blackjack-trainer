@@ -1042,13 +1042,12 @@ mod tests {
                                 codes += 1;
                                 assert!(size >= if round { 17 } else { 11 });
                             }
-                            if let Some(category) = category {
-                                if color == WHITE
-                                    && y >= if round { 145 } else { 42 }
-                                    && clip.x == if round { 40 } else { 1 }
-                                {
-                                    seen.push((category, std::string::String::from(text)));
-                                }
+                            if let Some(category) = category
+                                && color == WHITE
+                                && y >= if round { 145 } else { 42 }
+                                && clip.x == if round { 40 } else { 1 }
+                            {
+                                seen.push((category, std::string::String::from(text)));
                             }
                         }
                     });

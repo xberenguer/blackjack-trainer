@@ -57,6 +57,7 @@ impl App {
 fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
     Some(match view {
         View::Reference => &[
+            (8, "Full strategy chart"),
             (0, "Hard totals"),
             (1, "Soft totals"),
             (2, "Pairs"),
@@ -81,8 +82,18 @@ fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
             (2, "Speed"),
             #[cfg(not(feature = "device-firmware"))]
             (5, "Save/resume"),
+            #[cfg(feature = "dual-boot-preferences")]
+            (7, "Dual boot"),
             (6, "Back"),
         ],
+        #[cfg(feature = "dual-boot-preferences")]
+        View::DualBoot => &[
+            (0, "Select on boot"),
+            (1, "Start Blackjack"),
+            (2, "Start Phoenix Link"),
+            (3, "Back"),
+        ],
+        View::LongRunEvSetup => &[(0, "Decks"), (1, "Starting bet"), (2, "Back")],
         View::Sound => &[
             (0, "Master sound"),
             (1, "Volume"),
@@ -175,7 +186,10 @@ fn title(view: View) -> &'static str {
         View::Training => "TRAINING",
         View::Reference => "REFERENCE",
         View::Settings => "SETTINGS",
+        #[cfg(feature = "dual-boot-preferences")]
+        View::DualBoot => "DUAL BOOT",
         View::Sound => "SOUND",
+        View::LongRunEvSetup => "SIMULATION SETUP",
         View::TableMenu => "TABLE",
         View::SessionMenu => "SESSION",
         View::AnalysisMenu => "SESSION ANALYSIS",
@@ -309,6 +323,10 @@ pub(crate) fn focused_label(a: &App) -> Option<&'static str> {
             _ => "Back",
         });
     }
+    #[cfg(feature = "dual-boot-preferences")]
+    if a.view == View::Settings && a.selected == 7 && a.dual_boot.current.is_none() {
+        return Some("Back");
+    }
     if let Some(rows) = labels(a.view) {
         return rows
             .iter()
@@ -332,9 +350,9 @@ fn submenu(a: &App, id: usize) -> bool {
         View::Menu => id
             .checked_sub(a.extras().1)
             .is_some_and(|id| matches!(id, 1 | 2 | 3 | 11 | 12 | 13 | 14)),
-        View::Reference => id < 7,
+        View::Reference => id != 7,
         View::Training => matches!(id, 11..=14),
-        View::Settings => matches!(id, 0 | 1),
+        View::Settings => matches!(id, 0 | 1) || cfg!(feature = "dual-boot-preferences") && id == 7,
         View::Sound => matches!(id, 1 | 9 | 10),
         View::Display => matches!(id, 0 | 4),
         View::TableMenu => id < 4,
@@ -482,9 +500,38 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
             "Current RAM session / descriptive reports"
         });
     }
+    #[cfg(feature = "dual-boot-preferences")]
+    if a.view == View::DualBoot {
+        out.subtitle = Some(if a.dual_boot.failed {
+            "Could not save startup option"
+        } else {
+            "On the next restart"
+        });
+        out.footer = "GREY: NEXT   BLUE: SAVE";
+    }
     for &(id, label) in rows {
+        #[cfg(feature = "dual-boot-preferences")]
+        if a.view == View::Settings && id == 7 && a.dual_boot.current.is_none() {
+            continue;
+        }
         let mut b = Text::<64>::new();
         match (a.view, id) {
+            #[cfg(feature = "dual-boot-preferences")]
+            (View::DualBoot, _) if a.dual_boot.current == Some(id as u8) => {
+                let _ = write!(b, "{label}  [current]");
+            }
+            (View::LongRunEvSetup, 0 | 1) => {
+                let (deck, base) = crate::long_run_ev::scenario_choices(a.long_run_scenario);
+                if id == 0 {
+                    let _ = write!(b, "Decks: {}", crate::long_run_ev::DECKS[deck]);
+                } else {
+                    let _ = write!(
+                        b,
+                        "Starting bet: ${}",
+                        crate::long_run_ev::BASES[base] / 100
+                    );
+                }
+            }
             (View::Training, 0) => {
                 let _ = write!(b, "Mode: {}", a.training.mode.name());
             }
@@ -596,12 +643,16 @@ fn note(a: &mut App, text: &'static str, back: View, selected: usize) {
 }
 fn parent(a: &App) -> Option<(View, usize)> {
     Some(match a.view {
+        View::OpeningDecks => (View::Cut, 0),
         View::Training => (View::Menu, a.extras().1 + 2),
         View::Settings => (View::Menu, a.extras().1 + 3),
+        #[cfg(feature = "dual-boot-preferences")]
+        View::DualBoot => (View::Settings, 7),
         View::TableMenu => (View::Menu, a.extras().1 + 11),
         View::SessionMenu => (View::Menu, a.extras().1 + 12),
         View::HelpMenu => (View::Menu, a.extras().1 + 13),
         View::Reference => (View::Menu, a.extras().1 + 14),
+        View::FullStrategyChart => (View::Reference, 8),
         View::BasicReference => (
             View::Reference,
             match a.page {
@@ -773,7 +824,23 @@ fn reset_training(a: &mut App) {
 /// fall through to their original controller for private-checkpoint compatibility.
 pub(crate) fn handle(a: &mut App, event: Event) -> bool {
     if event == Event::Hold(Key::Grey) {
+        if a.view == View::LongRunEvSetup {
+            a.close_long_run_setup();
+            return true;
+        }
         return back(a);
+    }
+    if a.view == View::LongRunEv && event == Event::Hold(Key::Blue) {
+        a.open_long_run_setup();
+        return true;
+    }
+    if a.view == View::LongRunEvSetup && event == Event::Hold(Key::Blue) {
+        return true;
+    }
+    if matches!(a.view, View::FullStrategyChart | View::OpeningDecks)
+        && event == Event::Hold(Key::Blue)
+    {
+        return true;
     }
     let grey = event == Event::Tap(Key::Grey);
     if !grey && event != Event::Tap(Key::Blue) {
@@ -786,6 +853,7 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
         return true;
     }
     let chart_pages = match a.view {
+        View::FullStrategyChart => FULL_CHART_PAGES,
         View::BasicReference => crate::strategy_reference::PAGE_COUNT,
         View::CountReference => crate::count_reference::page_count(a.round_display),
         _ => 0,
@@ -868,12 +936,16 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
             Some(11) => a.set(View::TableMenu),
             Some(12) => a.set(View::SessionMenu),
             Some(13) => a.set(View::HelpMenu),
-            Some(14) => a.set(View::Reference),
+            Some(14) => go(a, View::Reference, 8),
             _ => return false,
         },
         View::Reference => {
             let item = a.selected;
-            if item < 7 {
+            if item == 8 {
+                let page = a.current_chart_page();
+                a.set(View::FullStrategyChart);
+                a.page = page;
+            } else if item < 7 {
                 a.mark_assisted();
                 if item < 4 {
                     a.set(View::BasicReference);
@@ -910,11 +982,31 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
             _ => return false,
         },
         View::Settings => match a.selected {
+            #[cfg(feature = "dual-boot-preferences")]
+            7 if a.dual_boot.current.is_some() => {
+                go(a, View::DualBoot, usize::from(a.dual_boot.current.unwrap()));
+            }
             6 => {
                 root(a, 3);
             }
             _ => return false,
         },
+        #[cfg(feature = "dual-boot-preferences")]
+        View::DualBoot => {
+            if a.selected < 3 {
+                a.request_dual_boot_preference(a.selected as u8);
+            } else {
+                go(a, View::Settings, 7);
+            }
+        }
+        View::LongRunEvSetup => {
+            if a.selected == 2 {
+                a.close_long_run_setup();
+            } else {
+                a.long_run_scenario =
+                    crate::long_run_ev::change_scenario(a.long_run_scenario, a.selected == 0);
+            }
+        }
         View::Sound => match a.selected {
             9 => a.set(View::SoundCategories),
             10 => a.set(View::SoundTests),

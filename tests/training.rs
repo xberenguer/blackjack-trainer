@@ -20,6 +20,7 @@ fn input(token: u64, choice: Action) -> Attempt {
         round: 1,
         hand_index: 0,
         profile: Profile::SixH17,
+        decks: 6,
         hand: hand(8, 3),
         dealer_up: Card::from_id(4).unwrap(),
         legal_mask: 23,

@@ -7,6 +7,75 @@ use crate::{
     widgets::{GOLD, MUTED, PANEL, Widgets},
 };
 use core::fmt::Write;
+
+#[cfg(feature = "dual-boot-preferences")]
+pub(crate) struct DualBootPreference {
+    pub(crate) current: Option<u8>,
+    pending: Option<u8>,
+    writing: Option<u8>,
+    pub(crate) failed: bool,
+}
+
+#[cfg(feature = "dual-boot-preferences")]
+impl DualBootPreference {
+    pub(crate) const EMPTY: Self = Self {
+        current: None,
+        pending: None,
+        writing: None,
+        failed: false,
+    };
+}
+
+#[cfg(feature = "dual-boot-preferences")]
+impl App {
+    /// The device supplies a verified launcher preference. Absence hides the
+    /// menu entirely and prevents writes on an ordinary standalone install.
+    pub fn set_dual_boot_preference(&mut self, mode: Option<u8>) {
+        let current = mode.filter(|&mode| mode <= 2 && !self.round_display);
+        self.dual_boot = DualBootPreference {
+            current,
+            ..DualBootPreference::EMPTY
+        };
+        if current.is_none() && self.view == View::DualBoot {
+            self.set(View::Settings);
+            self.selected = 6;
+        }
+        self.dirty = true;
+    }
+
+    pub(crate) fn request_dual_boot_preference(&mut self, mode: u8) {
+        if self
+            .dual_boot
+            .current
+            .is_some_and(|current| current != mode)
+            && self.dual_boot.writing.is_none()
+            && mode <= 2
+        {
+            self.dual_boot.failed = false;
+            self.dual_boot.pending = Some(mode);
+        }
+    }
+
+    /// Take one deliberately selected request for the verified device bridge.
+    pub fn take_dual_boot_request(&mut self) -> Option<u8> {
+        let mode = self.dual_boot.pending.take()?;
+        self.dual_boot.writing = Some(mode);
+        Some(mode)
+    }
+
+    /// Acknowledge the device write and verification before showing it saved.
+    pub fn finish_dual_boot_request(&mut self, success: bool) {
+        let Some(mode) = self.dual_boot.writing.take() else {
+            return;
+        };
+        if success {
+            self.dual_boot.current = Some(mode);
+        }
+        self.dual_boot.failed = !success;
+        self.dirty = true;
+    }
+}
+
 const SETTINGS: [&str; 7] = [
     "Display",
     "Sound",
@@ -636,6 +705,7 @@ mod tests {
             round: 1,
             hand_index: 0,
             profile: Profile::SixH17,
+            decks: 6,
             hand,
             dealer_up: crate::cards::Card::from_id(4).unwrap(),
             legal_mask: 3,

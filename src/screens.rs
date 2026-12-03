@@ -1,6 +1,6 @@
 //! Readable 240×135 screens built with the accepted renderer/menu geometry.
 use crate::{
-    app::{App, MENU, PROFILES, View},
+    app::{App, MENU, TABLE_PRESET_LABELS, View, rule_preset_index},
     count_practice::{self, Answer, Kind},
     engine::{Action, Phase},
     render::{Align, TextStyle, text_width},
@@ -440,6 +440,37 @@ pub fn draw(a: &mut App) {
     };
     a.renderer.set_appearance(background, a.card_back);
     match a.view {
+        View::FullStrategyChart => {
+            use crate::full_strategy_chart::{Paint, paint_rules};
+
+            paint_rules(a.full_chart_rules(), false, |command| match command {
+                Paint::Rect { x, y, w, h, color } => a.frame.portrait_rect(x, y, w, h, color),
+                Paint::Text {
+                    cx,
+                    y,
+                    text,
+                    size,
+                    color,
+                    bold,
+                    clip,
+                    ..
+                } => {
+                    a.renderer.text_portrait(
+                        &mut a.frame,
+                        (cx, y),
+                        text,
+                        TextStyle {
+                            size,
+                            color,
+                            bold,
+                            align: Align::Center,
+                        },
+                        clip.tuple(),
+                    );
+                }
+            });
+            return;
+        }
         View::BasicReference => {
             crate::strategy_reference::draw_compact(
                 a.page,
@@ -451,6 +482,25 @@ pub fn draw(a: &mut App) {
         }
         View::CountReference => {
             crate::count_reference::paint_stick(a.page, &mut a.frame, &mut a.renderer);
+            return;
+        }
+        View::OpeningDecks => {
+            let mut w = Widgets {
+                frame: &mut a.frame,
+                renderer: &mut a.renderer,
+            };
+            w.title("DECKS", None, true);
+            w.label(
+                (120, 51),
+                ["1", "6", "8"][a.selected],
+                TextStyle {
+                    size: 24,
+                    color: WHITE,
+                    bold: true,
+                    align: Align::Center,
+                },
+            );
+            w.footer("GREY: CHANGE  BLUE: SET");
             return;
         }
         _ => {}
@@ -523,11 +573,12 @@ pub fn draw(a: &mut App) {
     }
     if a.view == View::Cut {
         let volume = a.opening_cut_volume_text();
+        let choose_decks = a.opening_deck_choice_available();
         let mut w = Widgets {
             frame: &mut a.frame,
             renderer: &mut a.renderer,
         };
-        w.cut(a.game.rules.decks, a.cut_index);
+        w.cut(a.game.rules, a.cut_index, choose_decks);
         if let Some(volume) = volume {
             w.label(
                 (232, 4),
@@ -1023,7 +1074,14 @@ pub fn draw(a: &mut App) {
         View::Profile => {
             w.title(
                 "TABLE PROFILE",
-                Some(PROFILES[a.pending_rules.profile as usize]),
+                Some(text(
+                    &mut b,
+                    format_args!(
+                        "{}D / {}",
+                        a.pending_rules.decks,
+                        TABLE_PRESET_LABELS[rule_preset_index(a.pending_rules.profile)]
+                    ),
+                )),
                 false,
             );
             let mut min = Text::<40>::new();
@@ -1031,14 +1089,23 @@ pub fn draw(a: &mut App) {
             let mut max = Text::<40>::new();
             let _ = write!(max, "Maximum: {}", Cash(a.pending_rules.maximum, false));
             let mut depth = Text::<40>::new();
-            let _ = write!(depth, "Dealer cut: {}%", a.pending_rules.penetration);
+            let r = a.pending_rules;
+            if r.cut_marker() < r.requested_cut_marker() {
+                let _ = write!(depth, "Dealer cut: {}% (1D cap)", r.effective_penetration());
+            } else {
+                let _ = write!(depth, "Dealer cut: {}%", r.penetration);
+            }
             w.list(
                 &[
                     "Choose preset",
                     min.as_str(),
                     max.as_str(),
                     depth.as_str(),
-                    "Other seats / your place",
+                    if a.game.rules.decks == 1 {
+                        "Solo table (one deck)"
+                    } else {
+                        "Other seats / your place"
+                    },
                     "Review table cards",
                     "Apply profile",
                     "Return",
@@ -1048,25 +1115,24 @@ pub fn draw(a: &mut App) {
             )
         }
         View::ProfilePreset => {
-            w.title("CHOOSE PRESET", None, false);
-            w.list(
-                &[
-                    PROFILES[0],
-                    PROFILES[1],
-                    PROFILES[2],
-                    PROFILES[3],
-                    PROFILES[4],
-                    PROFILES[5],
-                    "Return",
-                ],
-                a.selected,
-                None,
-            )
+            w.title(
+                "CHOOSE PRESET",
+                Some(text(
+                    &mut b,
+                    format_args!("{}D shoe", a.pending_rules.decks),
+                )),
+                false,
+            );
+            w.list(&TABLE_PRESET_LABELS, a.selected, None)
         }
         View::ProfileDepth => {
             w.title(
                 "DEALER CUT DEPTH",
-                Some("Marker controls when the next shoe starts"),
+                Some(if a.pending_rules.decks == 1 {
+                    "1 deck: cut capped at 20 of 52 cards"
+                } else {
+                    "Marker controls when the next shoe starts"
+                }),
                 false,
             );
             w.list(
@@ -1098,7 +1164,11 @@ pub fn draw(a: &mut App) {
                 68,
                 text(
                     &mut b,
-                    format_args!("Dealer marker {}%", a.game.rules.penetration),
+                    format_args!(
+                        "Dealer marker {} / {} cards",
+                        a.game.rules.cut_marker(),
+                        a.game.total_cards()
+                    ),
                 ),
             );
             line(
@@ -1115,7 +1185,14 @@ pub fn draw(a: &mut App) {
         View::Rules => {
             w.title(
                 "TABLE RULES",
-                Some(PROFILES[a.game.rules.profile as usize]),
+                Some(text(
+                    &mut b,
+                    format_args!(
+                        "{}D / {}",
+                        a.game.rules.decks,
+                        TABLE_PRESET_LABELS[rule_preset_index(a.game.rules.profile)]
+                    ),
+                )),
                 false,
             );
             let r = a.game.rules;
@@ -1377,13 +1454,18 @@ pub fn draw(a: &mut App) {
             paragraph(&mut w, 42, a.notice, 15, 4);
             w.footer("BLUE: RETURN")
         }
+        #[cfg(feature = "dual-boot-preferences")]
+        View::DualBoot => {}
         View::AnalysisMenu
         | View::AnalysisSummary
         | View::AnalysisGraph
         | View::LongRunEv
+        | View::LongRunEvSetup
         | View::Reference
         | View::BasicReference
         | View::CountReference
+        | View::FullStrategyChart
+        | View::OpeningDecks
         | View::AnalysisRounds
         | View::AnalysisAccuracy
         | View::AnalysisCosts

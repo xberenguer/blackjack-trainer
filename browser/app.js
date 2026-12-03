@@ -3,8 +3,20 @@
   'use strict';
   const canvas = document.getElementById('screen');
   const status = document.getElementById('status');
+  const tapHint = document.getElementById('control-taps');
+  const holdHint = document.getElementById('control-holds');
+  const defaultControls = [tapHint.textContent, holdHint.textContent];
+  const screenControls = {
+    Cut: ['Grey moves the marker · Blue cuts', 'Hold Grey for menu · Hold Blue on the first cut to choose decks'],
+    OpeningDecks: ['Grey changes decks · Blue confirms', 'Hold Grey to cancel'],
+    FullStrategyChart: ['Grey shows the previous chart · Blue shows the next chart', 'Hold Grey to return to Reference'],
+    LongRunEv: ['Grey changes plan · Blue changes round limit', 'Hold Grey for Reports · Hold Blue for simulation setup'],
+    LongRunEvSetup: ['Grey moves to the next option · Blue changes it', 'Hold Grey to return to the graph']
+  };
+  let shownControls;
   const ctx = canvas.getContext('2d', { alpha: false });
-  const image = ctx.createImageData(240, 135);
+  const landscapeImage = ctx.createImageData(240, 135);
+  const portraitImage = ctx.createImageData(135, 240);
   ctx.imageSmoothingEnabled = false;
   const text = new TextDecoder();
   const sources = new Map();
@@ -65,16 +77,30 @@
     } catch { stop(); }
   }
   function present() {
+    const state = info();
+    const hints = screenControls[state.view] || defaultControls;
+    if (shownControls !== hints) {
+      tapHint.textContent = hints[0];
+      holdHint.textContent = hints[1];
+      shownControls = hints;
+    }
+    const portrait = state.view === 'FullStrategyChart';
+    const image = portrait ? portraitImage : landscapeImage;
+    if (canvas.width !== image.width) {
+      canvas.width = image.width;
+      canvas.height = image.height;
+      canvas.parentElement.classList.toggle('portrait-chart', portrait);
+    }
     const src = new Uint16Array(wasm.memory.buffer, wasm.sb_frame(), 240 * 135);
     for (let i = 0; i < src.length; i++) {
-      const c = src[i], p = i * 4;
+      const target = portrait ? (239 - i % 240) * 135 + Math.floor(i / 240) : i;
+      const c = src[i], p = target * 4;
       image.data[p] = ((c >>> 11) & 31) * 255 / 31;
       image.data[p + 1] = ((c >>> 5) & 63) * 255 / 63;
       image.data[p + 2] = (c & 31) * 255 / 31;
       image.data[p + 3] = 255;
     }
     ctx.putImageData(image, 0, 0);
-    const state = info();
     canvas.style.transform = state.flipped ? 'rotate(180deg)' : '';
     canvas.style.filter = `brightness(${state.brightness / 255})`;
     const saving = journal.status();

@@ -390,6 +390,10 @@ fn apply(mut advice: Advice, i: Index, count: Count, tc: i16, mask: u8) -> Advic
     }
     advice
 }
+/// These named published indices are validated for the supported shoe games only.
+pub fn indices_supported(rules: Rules) -> bool {
+    rules.valid() && matches!(rules.decks, 6 | 8)
+}
 pub fn recommend(hand: &Hand, upcard: Card, legal: u8, rules: Rules, count: Count) -> Advice {
     let base = strategy::recommend(hand, upcard, legal, rules);
     let tc = count.integer_true_count(rules);
@@ -401,6 +405,15 @@ pub fn recommend(hand: &Hand, upcard: Card, legal: u8, rules: Rules, count: Coun
     let (Some(base), Some(tc)) = (base, tc) else {
         return out;
     };
+    if !indices_supported(rules) {
+        return Advice {
+            play: Some(Recommendation {
+                explanation: "1 deck uses basic strategy; BJA 2018 shoe indices are unavailable.",
+                ..base
+            }),
+            ..out
+        };
+    }
     let mask = strategy::normalized_mask(hand, legal, rules);
     let gate = if rules.hit_soft_17 { 1 } else { 2 };
     let up = upcard.value();
@@ -435,6 +448,9 @@ pub fn recommend(hand: &Hand, upcard: Card, legal: u8, rules: Rules, count: Coun
 }
 pub const INSURANCE_INDEX: i16 = 3;
 pub fn insurance(affordable: bool, rules: Rules, count: Count) -> Option<bool> {
+    if !indices_supported(rules) {
+        return None;
+    }
     count
         .integer_true_count(rules)
         .map(|tc| affordable && tc >= INSURANCE_INDEX)

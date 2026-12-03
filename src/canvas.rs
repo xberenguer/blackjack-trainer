@@ -46,6 +46,17 @@ impl Canvas {
             }
         }
     }
+    /// Store a 135×240 portrait rectangle in the same physical framebuffer.
+    /// Turning the Stick with the blue button at the top makes it upright.
+    pub(crate) fn portrait_rect(&mut self, x: i32, y: i32, w: i32, h: i32, color: u16) {
+        self.rect(
+            (WIDTH as i32).saturating_sub(y.saturating_add(h)),
+            x,
+            h,
+            w,
+            color,
+        );
+    }
     pub fn outline(&mut self, rect: (i32, i32, i32, i32), color: u16, thickness: i32) {
         let (x, y, w, h) = rect;
         self.rect(x, y, w, thickness, color);

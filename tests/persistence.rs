@@ -95,7 +95,7 @@ fn corruption_malformed_sizes_reserved_bytes_and_invalid_fields_are_rejected() {
         (204, 1),
         (332, 2),
         (333, 1),
-        (334, 1),
+        (334, 2),
         (335, 1),
         (336, 0),
         (356, 1),

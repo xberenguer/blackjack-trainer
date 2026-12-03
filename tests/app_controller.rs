@@ -74,16 +74,25 @@ fn physical_hold_cycle_consumes_release() {
     let mut a = App::new(2);
     a.buttons([true, false], 100);
     a.buttons([true, false], 950);
-    assert_eq!(a.training.mode, Mode::Test);
-    let p = a.game.position;
+    assert_eq!(a.view_name(), "OpeningDecks");
+    assert_eq!(a.training.mode, Mode::Off);
     a.buttons([false, false], 960);
-    assert_eq!(a.view_name(), "Cut");
-    assert_eq!(a.game.position, p);
+    assert_eq!(a.game.position, 0);
+    a.event(Event::Hold(Key::Grey));
+    a.event(BLUE);
+    assert_eq!(a.view_name(), "Burn");
+    a.buttons([true, false], 1000);
+    a.buttons([true, false], 1850);
+    assert_eq!(a.training.mode, Mode::Test);
+    let position = a.game.position;
+    a.buttons([false, false], 1860);
+    assert_eq!(a.view_name(), "Burn");
+    assert_eq!(a.game.position, position);
     a.cancel_buttons();
-    a.buttons([false, true], 1000);
+    a.buttons([false, true], 1900);
     a.cancel_buttons();
-    a.buttons([false, false], 2000);
-    assert_eq!(a.view_name(), "Cut");
+    a.buttons([false, false], 2900);
+    assert_eq!(a.view_name(), "Burn");
 }
 #[test]
 fn grey_hit_blue_stand_and_menu_extras() {
@@ -403,7 +412,7 @@ fn static_empty_boot_matches_regular_constructor_without_runtime_app_temporary()
             frame: &mut frame,
             renderer: &mut renderer,
         }
-        .cut(rules.decks, cut_index);
+        .cut(rules, cut_index, true);
         assert!(in_place.frame == frame);
         assert_eq!(in_place.game.rng, engine.rng);
         assert_eq!(in_place.save(), Save::default());

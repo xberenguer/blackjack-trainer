@@ -1,4 +1,10 @@
-use stardust_blackjack::{canvas::Canvas, render::Renderer, widgets::Widgets};
+use stardust_blackjack::{
+    assets::Sprite,
+    canvas::{Canvas, WIDTH},
+    render::Renderer,
+    rules::Rules,
+    widgets::{GOLD, Widgets},
+};
 use std::io::{self, BufRead};
 const ITEMS: [&str; 14] = [
     "DOUBLE",
@@ -27,6 +33,25 @@ fn main() {
             frame: &mut canvas,
             renderer: &mut renderer,
         };
+        // The guide and cut position changed after the legacy capture. Verify
+        // the actual marker at every historical cut input instead of using
+        // its old image digest.
+        if f[0] == "C" {
+            let decks = f[1].parse().unwrap();
+            let index = f[2].parse::<i32>().unwrap();
+            let rules = Rules::default().with_decks(decks).unwrap();
+            widgets.cut(rules, index as u8, false);
+            let pack_cards = i32::from(decks) * 52;
+            let margin = if decks == 1 { 10 } else { 52 };
+            let cut = margin + (pack_cards - 2 * margin) * index / 16;
+            let pack_width = 21 * 8 + Sprite::at(105).unwrap().width as i32;
+            let center = 20 + (pack_width * cut + pack_cards / 2) / pack_cards;
+            assert_eq!(canvas.pixels[33 * WIDTH + center as usize], GOLD);
+            assert_ne!(canvas.pixels[33 * WIDTH + 20], GOLD);
+            assert_ne!(canvas.pixels[33 * WIDTH + (20 + pack_width) as usize], GOLD);
+            count += 1;
+            continue;
+        }
         match f[0] {
             "L" => {
                 widgets.title("MENU", Some("v0.5.0-dev.1"), false);
@@ -40,7 +65,6 @@ fn main() {
                     },
                 );
             }
-            "C" => widgets.cut(f[1].parse().unwrap(), f[2].parse().unwrap()),
             _ => unreachable!(),
         }
         let hash = canvas
@@ -55,7 +79,5 @@ fn main() {
         );
         count += 1;
     }
-    println!(
-        "PASS Rust legacy cut selectors: {count} pixel-identical six/eight-deck layouts; current 0.10.1 menus visually qualified separately"
-    );
+    println!("PASS Rust widgets: {count} cut marker geometry or menu frame checks");
 }

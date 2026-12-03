@@ -1,0 +1,42 @@
+# Published single-deck US-peek decisions from https://wizardofodds.com/games/blackjack/strategy/calculator/
+# Source HTML SHA256 6432e66fdbebb74d6dbb0aa1c4265f32f2868ecc72ce0b9159d89759ba27af4b
+# Soft12 ace fallback from https://wizardofodds.com/games/blackjack/strategy/1-deck/
+# H hit; S stand; P split; DH/DS double otherwise hit/stand; RH/RS/RP surrender otherwise hit/stand/split.
+type,hand,2,3,4,5,6,7,8,9,10,A
+hard,5,H,H,H,H,H,H,H,H,H,H
+hard,6,H,H,H,H,H,H,H,H,H,H
+hard,7,H,H,H,H,H,H,H,H,H,H
+hard,8,H,H,H,DH,DH,H,H,H,H,H
+hard,9,DH,DH,DH,DH,DH,H,H,H,H,H
+hard,10,DH,DH,DH,DH,DH,DH,DH,DH,H,H
+hard,11,DH,DH,DH,DH,DH,DH,DH,DH,DH,DH
+hard,12,H,H,S,S,S,H,H,H,H,H
+hard,13,S,S,S,S,S,H,H,H,H,H
+hard,14,S,S,S,S,S,H,H,H,H,H
+hard,15,S,S,S,S,S,H,H,H,H,H
+hard,16,S,S,S,S,S,H,H,H,H,H
+hard,17,S,S,S,S,S,S,S,S,S,S
+hard,18,S,S,S,S,S,S,S,S,S,S
+hard,19,S,S,S,S,S,S,S,S,S,S
+hard,20,S,S,S,S,S,S,S,S,S,S
+hard,21,S,S,S,S,S,S,S,S,S,S
+soft,12,H,H,H,DH,DH,H,H,H,H,H
+soft,13,H,H,DH,DH,DH,H,H,H,H,H
+soft,14,H,H,DH,DH,DH,H,H,H,H,H
+soft,15,H,H,DH,DH,DH,H,H,H,H,H
+soft,16,H,H,DH,DH,DH,H,H,H,H,H
+soft,17,DH,DH,DH,DH,DH,H,H,H,H,H
+soft,18,S,DS,DS,DS,DS,S,S,H,H,S
+soft,19,S,S,S,S,DS,S,S,S,S,S
+soft,20,S,S,S,S,S,S,S,S,S,S
+soft,21,S,S,S,S,S,S,S,S,S,S
+pair,2,H,P,P,P,P,P,H,H,H,H
+pair,3,H,H,P,P,P,P,H,H,H,H
+pair,4,H,H,H,DH,DH,H,H,H,H,H
+pair,5,DH,DH,DH,DH,DH,DH,DH,DH,H,H
+pair,6,P,P,P,P,P,H,H,H,H,H
+pair,7,P,P,P,P,P,P,H,H,S,H
+pair,8,P,P,P,P,P,P,P,P,P,P
+pair,9,P,P,P,P,P,S,P,P,S,S
+pair,10,S,S,S,S,S,S,S,S,S,S
+pair,11,P,P,P,P,P,P,P,P,P,P

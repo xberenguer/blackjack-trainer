@@ -22,7 +22,7 @@ pub(crate) struct Entry {
 }
 impl Entry {
     pub fn enabled(self, r: Rules) -> bool {
-        if r.hit_soft_17 { self.h17 } else { self.s17 }
+        crate::deviations::indices_supported(r) && if r.hit_soft_17 { self.h17 } else { self.s17 }
     }
 }
 use Action::{Double, Hit, Split, Stand, Surrender};

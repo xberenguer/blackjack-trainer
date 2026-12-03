@@ -108,7 +108,7 @@ for(const uncertain of [false,true]){
 }
 // Default-off remains playable when storage fills: no private question can roll back.
 {
- const a=await machine();await a.flush();a.storage.failWrite=a.storage.writes+1;await a.hold(1);assert.equal(a.host.status().state,'public-unsaved');assert.notEqual(a.view(),'StorageRetry');await a.tap();assert.equal(a.view(),'Burn');cases++;
+ const a=await machine();await a.flush();await a.tap();a.storage.failWrite=a.storage.writes+1;await a.hold(1);assert.equal(a.host.status().state,'public-unsaved');assert.notEqual(a.view(),'StorageRetry');await a.tap();assert.equal(a.view(),'Table');cases++;
 }
 // Same public bytes cannot authorize a checkpoint from a distinct nonce/session.
 {
@@ -162,7 +162,7 @@ for(const seat of [0,3,6]){
  let a=await machine();await a.enable();await a.menu();await a.select('Settings');await a.select('Display');await a.select('Colors');
  assert.equal(a.view(),'CardBackPreview');assert.equal(a.item(),'Background');await a.tap();await a.tap(2);
  for(let back=0;back<4;back++){
-  assert.equal(a.save().readUInt16LE(4),14);assert.equal(a.save()[10]&0x60,back<<5);assert.equal(a.save()[203]>>4,3);
+  assert.equal(a.save().readUInt16LE(4),15);assert.equal(a.save()[10]&0x60,back<<5);assert.equal(a.save()[203]>>4,3);
   a=await roundTrip(a,`unified Colors card-back picker ${back}`);assert.equal(a.view(),'CardBackPreview');assert.equal(a.item(),'Card back');
   assert.equal(a.save()[10]&0x60,back<<5);assert.equal(a.save()[203]>>4,3);await a.tap();
  }

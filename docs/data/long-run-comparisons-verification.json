@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "native_data_bytes_estimate": 28891,
+  "source_json_bytes": 243828,
+  "session_replays": 270000,
+  "endpoints_checked": 108,
+  "quantiles": 1377,
+  "one_deck_flat_basic_and_counted_flat_identical": true,
+  "audited_baseline_unchanged_and_exactly_replayed": [
+    "6d-5-basic_flat",
+    "6d-5-hilo_flat",
+    "6d-5-hilo_ramp"
+  ],
+  "baseline_sha256": "5469c3b918ef81834ff4abc3be05bb7bcb6178d024a6988e4057bfad4973b7e5"
+}

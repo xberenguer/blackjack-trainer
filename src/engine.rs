@@ -194,7 +194,7 @@ impl Engine {
         matches!(self.phase, Phase::Cut | Phase::Ready | Phase::Result)
     }
     pub fn configure(&mut self, rules: Rules) -> bool {
-        if !self.between_rounds() || !rules.valid() {
+        if !self.between_rounds() || !rules.valid() || (rules.decks == 1 && self.extra_seats != 0) {
             return false;
         }
         self.rules = rules;
@@ -304,8 +304,8 @@ impl Engine {
     pub fn cut(&mut self, at: usize) -> bool {
         if self.phase != Phase::Cut
             || !self.rules.valid()
-            || at < 52
-            || at > self.total_cards() - 52
+            || at < self.rules.player_cut_limits().0
+            || at > self.rules.player_cut_limits().1
         {
             return false;
         }
@@ -327,7 +327,7 @@ impl Engine {
         self.draw_cursor <= self.draw_len && n <= self.draw_len - self.draw_cursor
     }
     fn pop(&mut self) -> Option<(Card, u16)> {
-        if !self.can_draw(1) && !self.recover_discards() {
+        if !self.can_draw(1) && (self.rules.decks == 1 || !self.recover_discards()) {
             self.message = "No safe cards. Round paused";
             return None;
         }
@@ -373,11 +373,14 @@ impl Engine {
             || self.selected_bet < self.rules.minimum
             || self.selected_bet > self.rules.maximum
             || self.selected_bet % 500 != 0
-            || !self.can_draw(if self.extra_seats == 0 && self.rules.penetration <= 75 {
-                self.rules.maximum_round_cards()
-            } else {
-                2 * (self.extra_seats as usize + 2)
-            })
+            || !self.can_draw(
+                if self.rules.decks == 1 || (self.extra_seats == 0 && self.rules.penetration <= 75)
+                {
+                    self.rules.maximum_round_cards()
+                } else {
+                    2 * (self.extra_seats as usize + 2)
+                },
+            )
         {
             return false;
         }
@@ -760,6 +763,7 @@ impl Engine {
         self.rules.valid()
             && self.pool_invariant()
             && self.extra_seats as usize <= MAX_EXTRA_SEATS
+            && (self.rules.decks != 1 || self.extra_seats == 0)
             && self.player_seat <= self.extra_seats
             && self.position <= self.total_cards()
             && self.hand_count <= MAX_HANDS
@@ -787,7 +791,11 @@ impl Engine {
     /// Configure optional simulated seats between rounds. Seat0 is dealer-left;
     /// the controlled seat can occupy any place. Defaults remain one spot.
     pub fn configure_seats(&mut self, extra: u8, player: u8) -> bool {
-        if !self.between_rounds() || extra as usize > MAX_EXTRA_SEATS || player > extra {
+        if !self.between_rounds()
+            || extra as usize > MAX_EXTRA_SEATS
+            || player > extra
+            || (self.rules.decks == 1 && extra != 0)
+        {
             return false;
         }
         if self.extra_seats == extra && self.player_seat == player {
@@ -871,14 +879,15 @@ impl Engine {
     }
     fn can_draw_or_recover(&self, n: usize) -> bool {
         self.can_draw(n)
-            || (!self.between_rounds()
+            || (self.rules.decks != 1
+                && !self.between_rounds()
                 && self.inventory().discarded > n.saturating_sub(self.draw_len - self.draw_cursor))
     }
     /// Named NJ-style simulation choice: shuffle only the discard rack, burn
     /// one unseen card and finish the current round. Force a full shuffle next.
     /// Held physical cards never enter this recovery pool.
     fn recover_discards(&mut self) -> bool {
-        if self.between_rounds() || self.can_draw(1) {
+        if self.rules.decks == 1 || self.between_rounds() || self.can_draw(1) {
             return false;
         }
         let available = self.inventory().discarded;
@@ -2080,6 +2089,7 @@ impl Engine {
             || n > MAX_CARDS
             || self.shoe_number == 0
             || self.extra_seats as usize > MAX_EXTRA_SEATS
+            || (self.rules.decks == 1 && self.extra_seats != 0)
             || self.player_seat > self.extra_seats
             || self.active_seat > self.extra_seats.saturating_add(1)
             || self.hand_count > MAX_HANDS
@@ -2174,5 +2184,158 @@ impl Engine {
             return None;
         }
         Card::from_id((id % 52) as u8)
+    }
+}
+
+#[cfg(test)]
+mod single_deck_safety_tests {
+    use super::*;
+    use crate::{rules::Profile, strategy};
+    use std::vec::Vec;
+
+    #[test]
+    fn every_cut_has_one_of_each_physical_card_and_exactly_one_unexposed_burn() {
+        for profile in Profile::ALL {
+            let rules = Rules::for_profile(profile).with_decks(1).unwrap();
+            for at in rules.player_cut_limits().0..=rules.player_cut_limits().1 {
+                let mut e = Engine::new(731, rules).unwrap();
+                let before = e.shoe;
+                assert!(!e.cut(9));
+                assert!(!e.cut(43));
+                assert!(e.cut(at));
+                assert_eq!(e.draw_cursor, 1);
+                assert_eq!(e.position, 1);
+                assert_eq!(e.shoe[0], before[at]);
+                assert_eq!(e.marker, 20);
+                let mut faces = [0; 52];
+                let mut ids = [false; 52];
+                for i in 0..52 {
+                    faces[e.shoe[i].id() as usize] += 1;
+                    assert!(!ids[e.physical[i] as usize]);
+                    ids[e.physical[i] as usize] = true;
+                    assert_eq!(
+                        e.zones[e.physical[i] as usize],
+                        if i == 0 { Zone::Discard } else { Zone::Unseen }
+                    );
+                    assert!(!e.exposed[i]);
+                }
+                assert_eq!(faces, [1; 52]);
+                assert!(e.invariant());
+                let mut t = Tracker::default();
+                e.observe_exposed(&mut t);
+                assert_eq!(t.observed_count(), 0);
+                assert!(!e.cut(at));
+            }
+        }
+    }
+
+    #[test]
+    fn reserve_bound_follows_card_inventory_and_covers_all_hand_totals() {
+        // Each of four player hands has low sum <=30 (last draw <=10 from
+        // <=20); the dealer has low sum <=26 (last draw <=10 from <=16).
+        // Taking the cheapest available cards gives an upper bound on their
+        // combined count. This independent list also proves no 33-card round
+        // fits the total low-sum budget146 in a standard one-deck inventory.
+        let mut values: Vec<u16> = (1..=9)
+            .flat_map(|value| [value; 4])
+            .chain([10; 16])
+            .collect();
+        values.sort_unstable();
+        assert_eq!(values[..32].iter().sum::<u16>(), 144);
+        assert_eq!(values[..33].iter().sum::<u16>(), 153);
+        assert_eq!(
+            Rules::default()
+                .with_decks(1)
+                .unwrap()
+                .maximum_round_cards(),
+            32
+        );
+    }
+
+    #[test]
+    fn one_deck_never_recovers_discards_even_if_corrupt_caller_exhausts_it() {
+        let mut e = Engine::new(1, Rules::default().with_decks(1).unwrap()).unwrap();
+        e.buy_in(100_000);
+        e.cut(26);
+        e.deal();
+        // A hostile/private-state caller cannot trigger a mid-round shuffle.
+        // Normal public action sequences are covered independently below.
+        e.phase = Phase::Player;
+        e.draw_cursor = e.draw_len;
+        let before = (e.rng, e.shoe_number, e.emergency_shuffles);
+        assert!(!e.recover_discards());
+        assert!(e.pop().is_none());
+        assert_eq!(before, (e.rng, e.shoe_number, e.emergency_shuffles));
+    }
+
+    #[test]
+    fn repeated_actual_single_deck_rounds_finish_without_recycling_or_identity_loss() {
+        let mut rounds = 0usize;
+        for profile in Profile::ALL {
+            for seed in 1..=40 {
+                let rules = Rules::for_profile(profile).with_decks(1).unwrap();
+                let mut e = Engine::new(seed, rules).unwrap();
+                e.buy_in(10_000_000);
+                e.set_bet(500);
+                for round in 0..200 {
+                    if e.needs_shuffle() {
+                        assert!(e.shuffle());
+                        assert!(e.cut(rules.player_cut_position((round % 17) as u8)));
+                    }
+                    assert!(e.can_draw(rules.maximum_round_cards()));
+                    assert!(e.deal());
+                    let shoe = e.shoe_number;
+                    let mut steps = 0;
+                    while matches!(e.phase, Phase::Player | Phase::Insurance) {
+                        steps += 1;
+                        assert!(steps < 120);
+                        if e.phase == Phase::Insurance {
+                            assert!(e.insure(false));
+                            continue;
+                        }
+                        let mask = e.legal_mask();
+                        // Exercise basic, repeated hitting, maximum splitting,
+                        // and doubling policies using the same public actions.
+                        let action = match round % 4 {
+                            0 => {
+                                strategy::recommend(
+                                    &e.hands[e.active],
+                                    e.dealer.cards()[0],
+                                    mask,
+                                    rules,
+                                )
+                                .unwrap()
+                                .best
+                            }
+                            1 => {
+                                if mask & Action::Hit.bit() != 0 {
+                                    Action::Hit
+                                } else {
+                                    Action::Stand
+                                }
+                            }
+                            2 if mask & Action::Split.bit() != 0 => Action::Split,
+                            2 if mask & Action::Hit.bit() != 0 => Action::Hit,
+                            3 if mask & Action::Double.bit() != 0 => Action::Double,
+                            _ => Action::Stand,
+                        };
+                        assert!(e.act(action));
+                        assert!(e.invariant());
+                        assert_eq!(e.shoe_number, shoe);
+                        assert_eq!(e.emergency_shuffles, 0);
+                    }
+                    while e.phase == Phase::Dealer {
+                        assert!(e.dealer_step());
+                        assert!(e.invariant());
+                        assert_eq!(e.shoe_number, shoe);
+                    }
+                    assert_eq!(e.phase, Phase::Result);
+                    assert!(e.invariant());
+                    assert_eq!(e.emergency_shuffles, 0);
+                    rounds += 1;
+                }
+            }
+        }
+        assert_eq!(rounds, 48_000);
     }
 }

@@ -105,6 +105,10 @@ impl App {
                     return true;
                 }
                 4 => {
+                    if self.game.rules.decks == 1 {
+                        self.notice("Tablemates need 6 or 8 decks", View::Profile);
+                        return true;
+                    }
                     self.pending_extra_seats = self.game.extra_seats;
                     self.pending_player_seat = self.game.player_seat;
                     self.set(View::TableSeats);
@@ -138,6 +142,10 @@ impl App {
             return true;
         }
         if self.view == View::TableSeats {
+            if self.game.rules.decks == 1 {
+                self.notice("Tablemates need 6 or 8 decks", View::Profile);
+                return true;
+            }
             if grey {
                 self.selected = (self.selected + 1) % 5
             } else {

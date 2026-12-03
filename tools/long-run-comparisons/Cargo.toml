@@ -1,0 +1,11 @@
+[package]
+name = "blackjack-01213-long-run"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+stardust-blackjack = { path = "../.." }
+
+[profile.release]
+lto = true
+codegen-units = 1

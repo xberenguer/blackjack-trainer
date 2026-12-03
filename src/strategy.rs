@@ -106,6 +106,9 @@ pub fn recommend(hand: &Hand, upcard: Card, legal: u8, rules: Rules) -> Option<R
     } else {
         0
     };
+    if rules.decks == 1 {
+        return single_deck(total, soft, pair, up, mask, rules);
+    }
     let surrender = !soft
         && ((total == 15 && (up == 10 || (rules.hit_soft_17 && up == 11)))
             || (total == 16 && matches!(up, 9..=11))
@@ -197,6 +200,101 @@ pub fn recommend(hand: &Hand, upcard: Card, legal: u8, rules: Rules) -> Option<R
             mask,
             "Take another card on this low hard total.",
         ),
+    }
+}
+/// Published single-deck total-dependent US-peek policy. Pair sevens retain
+/// their explicit composition exception. This is not a remaining-shoe EV solver.
+fn single_deck(
+    total: u16,
+    soft: bool,
+    pair: u8,
+    up: u8,
+    mask: u8,
+    rules: Rules,
+) -> Option<Recommendation> {
+    use Action::{Hit, Split, Stand, Surrender};
+    if pair == 7 && up == 10 {
+        return constrained(
+            if mask & Surrender.bit() != 0 {
+                Surrender
+            } else {
+                Stand
+            },
+            mask,
+            "Single deck: surrender 7,7 against ten; otherwise stand.",
+        );
+    }
+    if pair == 7 && up == 11 && rules.hit_soft_17 && mask & Surrender.bit() != 0 {
+        return Some(choose(
+            Surrender,
+            "Single deck H17: surrender 7,7 against ace.",
+        ));
+    }
+    let split = match pair {
+        11 | 8 => true,
+        2 => (if rules.double_after_split { 2 } else { 3 }..=7).contains(&up),
+        3 => (if rules.double_after_split { 2 } else { 4 }..=if rules.double_after_split {
+            8
+        } else {
+            7
+        })
+            .contains(&up),
+        4 => rules.double_after_split && (4..=6).contains(&up),
+        6 => (2..=if rules.double_after_split { 7 } else { 6 }).contains(&up),
+        7 => (2..=if rules.double_after_split { 8 } else { 7 }).contains(&up),
+        9 => {
+            (2..=6).contains(&up)
+                || matches!(up, 8 | 9)
+                || (up == 11 && rules.hit_soft_17 && rules.double_after_split)
+        }
+        _ => false,
+    };
+    if split && mask & Split.bit() != 0 {
+        return Some(choose(
+            Split,
+            "Split this pair using the single-deck rule chart.",
+        ));
+    }
+    let surrender = !soft
+        && ((total == 16 && matches!(up, 10 | 11))
+            || (rules.hit_soft_17 && matches!(total, 15 | 17) && up == 11));
+    if surrender && mask & Surrender.bit() != 0 {
+        return Some(choose(
+            Surrender,
+            "Single-deck late surrender limits this hand's loss.",
+        ));
+    }
+    if soft {
+        return match (total, up) {
+            (12, 5 | 6) | (13..=16, 4..=6) | (17, 2..=6) => double_or(
+                mask,
+                Hit,
+                "Single deck: double this soft hand; otherwise hit.",
+            ),
+            (18, 3..=6) | (19, 6) => double_or(
+                mask,
+                Stand,
+                "Single deck: double this soft hand; otherwise stand.",
+            ),
+            (18, 2 | 7 | 8) | (19.., _) => {
+                constrained(Stand, mask, "Single deck: keep this soft total.")
+            }
+            (18, 11) if !rules.hit_soft_17 => {
+                constrained(Stand, mask, "Single deck S17: stand soft 18 against ace.")
+            }
+            _ => constrained(Hit, mask, "Single deck: hit this soft hand."),
+        };
+    }
+    match (total, up) {
+        (8, 5 | 6) | (9, 2..=6) | (10, 2..=9) | (11, _) => double_or(
+            mask,
+            Hit,
+            "Single deck: double this hard total; otherwise hit.",
+        ),
+        (17.., _) | (12, 4..=6) | (13..=16, 2..=6) => {
+            constrained(Stand, mask, "Single deck: stand on this hard total.")
+        }
+        _ => constrained(Hit, mask, "Single deck: hit this hard total."),
     }
 }
 pub const fn recommend_insurance() -> bool {

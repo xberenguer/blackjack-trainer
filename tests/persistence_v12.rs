@@ -53,7 +53,7 @@ fn substitute_public(private: &mut [u8], public: &[u8]) {
 }
 #[test]
 fn v12_three_card_backs_and_all_background_flags_roundtrip_exactly() {
-    assert_eq!((VERSION, SIZE), (14, 2636));
+    assert_eq!((VERSION, SIZE), (15, 2636));
     assert_eq!(Save::default().card_back, 0);
     for background in 0..4 {
         for card_back in 0..3 {
@@ -88,7 +88,7 @@ fn v12_three_card_backs_and_all_background_flags_roundtrip_exactly() {
         assert!(Save::decode(&packet).is_none());
     }
     let mut packet = Save::default().encode().unwrap();
-    packet[4..6].copy_from_slice(&15u16.to_le_bytes());
+    packet[4..6].copy_from_slice(&(VERSION + 1).to_le_bytes());
     resign(&mut packet);
     assert!(Save::decode(&packet).is_none());
 }
@@ -237,7 +237,7 @@ fn old_v11_private_return_cursor3_stays_return_and_requires_a_new_v12_binding() 
     );
     assert_eq!(candidate.save(), app.save());
     let canonical = candidate.save().encode().unwrap();
-    assert_eq!(canonical[4], 14);
+    assert_eq!(canonical[4], VERSION as u8);
     assert_ne!(canonical, old_public);
     // Keep the old epoch fixed once: rejection must depend on the exact changed
     // public packet, rather than merely on a different checkpoint number.

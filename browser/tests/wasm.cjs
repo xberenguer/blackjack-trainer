@@ -52,9 +52,17 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   // Release-time recognition works even with no intermediate held sample.
   for (const duration of [849, 850, 851, 5000]) {
     boot(); buttons(1); buttons(0, duration);
-    assert.equal(w.sb_mode(), Number(duration >= 850));
-    assert.equal(view(), duration >= 850 ? 'Cut' : 'Burn');
+    assert.equal(w.sb_mode(), 0);
+    assert.equal(view(), duration >= 850 ? 'OpeningDecks' : 'Burn');
   }
+  boot();
+  hold(1); assert.equal(view(),'OpeningDecks'); tap(2); tap(2); tap();
+  assert.equal(view(),'Cut'); const oneDeck=save(); assert.equal(oneDeck[334],1);
+  boot(); assert.equal(load(oneDeck),1); assert.equal(save()[334],1);
+  tap(); hold(2); select('Reference'); assert.equal(item(),'Full strategy chart'); tap();
+  assert.equal(view(),'FullStrategyChart');
+  const sheets=new Set(); for(let i=0;i<15;i++){ w.sb_render(); sheets.add(Buffer.from(new Uint8Array(w.memory.buffer,w.sb_frame(),64800)).toString('base64')); tap(); }
+  assert.equal(sheets.size,15); hold(2); assert.equal(view(),'Reference');
   boot();
   // Count question: all game/menu and chord decisions are inside Rust.
   hold(2); select('Training'); select('Practice'); select('Count'); assert.equal(view(), 'CountPractice');

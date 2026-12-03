@@ -30,6 +30,7 @@ fn decision(token: u64, assisted: bool) -> training::Decision {
         round: 1,
         hand_index: 0,
         profile: Profile::SixH17,
+        decks: 6,
         hand: h,
         dealer_up: Card::from_id(4).unwrap(),
         legal_mask: 3,

@@ -84,8 +84,36 @@ impl Rules {
     pub const fn total_cards(self) -> usize {
         self.decks as usize * 52
     }
-    pub const fn cut_marker(self) -> usize {
+    /// Change only the pack size. Profile IDs and all table rules stay stable.
+    pub fn with_decks(mut self, decks: u8) -> Option<Self> {
+        self.decks = decks;
+        self.valid().then_some(self)
+    }
+    pub const fn player_cut_limits(self) -> (usize, usize) {
+        let margin = if self.decks == 1 { 10 } else { 52 };
+        (margin, self.total_cards() - margin)
+    }
+    /// The opening selector has 17 positions, including both endpoints.
+    pub const fn player_cut_position(self, index: u8) -> usize {
+        let (low, high) = self.player_cut_limits();
+        let index = if index > 16 { 16 } else { index };
+        low + (high - low) * index as usize / 16
+    }
+    pub const fn requested_cut_marker(self) -> usize {
         self.total_cards() * self.penetration as usize / 100
+    }
+    pub const fn cut_marker(self) -> usize {
+        let requested = self.requested_cut_marker();
+        let safe = self.total_cards() - self.maximum_round_cards();
+        if self.decks == 1 && requested > safe {
+            safe
+        } else {
+            requested
+        }
+    }
+    /// Integer percentage of the actual cut marker, including the solo 1D reserve.
+    pub const fn effective_penetration(self) -> u8 {
+        (self.cut_marker() * 100 / self.total_cards()) as u8
     }
     pub const fn maximum_round_cards(self) -> usize {
         let mut budget = 4 * 30 + 26;
@@ -106,7 +134,7 @@ impl Rules {
     }
     pub fn valid(self) -> bool {
         let p = Self::for_profile(self.profile);
-        self.decks == p.decks
+        matches!(self.decks, 1 | 6 | 8)
             && self.hit_soft_17 == p.hit_soft_17
             && self.double_after_split == p.double_after_split
             && self.late_surrender == p.late_surrender

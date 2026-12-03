@@ -237,6 +237,7 @@ pub struct Attempt {
     pub round: u32,
     pub hand_index: u8,
     pub profile: Profile,
+    pub decks: u8,
     pub hand: Hand,
     pub dealer_up: Card,
     pub legal_mask: u8,
@@ -362,7 +363,9 @@ impl Model {
         {
             return Grade::empty(Status::Unavailable);
         }
-        let rules = Rules::for_profile(input.profile);
+        let Some(rules) = Rules::for_profile(input.profile).with_decks(input.decks) else {
+            return Grade::empty(Status::Unavailable);
+        };
         if (input.policy == Policy::Basic && input.count.is_some())
             || (input.policy == Policy::HiLo && !input.count.is_some_and(|c| c.valid(rules)))
         {
@@ -419,14 +422,14 @@ impl Model {
                 }
                 let affordable = input.legal_mask & 2 != 0;
                 let best = if input.policy == Policy::HiLo {
-                    deviations::insurance(affordable, rules, input.count.unwrap()).unwrap()
+                    deviations::insurance(affordable, rules, input.count.unwrap()).unwrap_or(false)
                 } else {
                     false
                 };
                 (
                     Choice::Insurance(best),
                     if best { 2 } else { 1 },
-                    if input.policy == Policy::HiLo {
+                    if input.policy == Policy::HiLo && deviations::indices_supported(rules) {
                         "Hi-Lo insurance: take at TC+3 or above when affordable."
                     } else {
                         "Basic strategy declines insurance and even money."
@@ -678,6 +681,7 @@ impl crate::resume_private::Wire for Attempt {
             round: crate::resume_private::Wire::initial(),
             hand_index: crate::resume_private::Wire::initial(),
             profile: crate::resume_private::Wire::initial(),
+            decks: crate::resume_private::Wire::initial(),
             hand: crate::resume_private::Wire::initial(),
             dealer_up: crate::resume_private::Wire::initial(),
             legal_mask: crate::resume_private::Wire::initial(),
@@ -694,6 +698,7 @@ impl crate::resume_private::Wire for Attempt {
             round,
             hand_index,
             profile,
+            decks,
             hand,
             dealer_up,
             legal_mask,
@@ -707,6 +712,7 @@ impl crate::resume_private::Wire for Attempt {
         round.put(w)?;
         hand_index.put(w)?;
         profile.put(w)?;
+        decks.put(w)?;
         hand.put(w)?;
         dealer_up.put(w)?;
         legal_mask.put(w)?;
@@ -726,6 +732,7 @@ impl crate::resume_private::Wire for Attempt {
             round,
             hand_index,
             profile,
+            decks,
             hand,
             dealer_up,
             legal_mask,
@@ -739,6 +746,7 @@ impl crate::resume_private::Wire for Attempt {
         round.read_into(r)?;
         hand_index.read_into(r)?;
         profile.read_into(r)?;
+        decks.read_into(r)?;
         hand.read_into(r)?;
         dealer_up.read_into(r)?;
         legal_mask.read_into(r)?;
@@ -755,6 +763,7 @@ impl crate::resume_private::Wire for Attempt {
             round: crate::resume_private::Wire::get(r)?,
             hand_index: crate::resume_private::Wire::get(r)?,
             profile: crate::resume_private::Wire::get(r)?,
+            decks: crate::resume_private::Wire::get(r)?,
             hand: crate::resume_private::Wire::get(r)?,
             dealer_up: crate::resume_private::Wire::get(r)?,
             legal_mask: crate::resume_private::Wire::get(r)?,

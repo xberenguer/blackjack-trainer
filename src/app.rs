@@ -16,6 +16,39 @@ use crate::{
     training::{self, Choice, Decision, ExpectedValues, Mode, Policy},
 };
 
+pub(crate) const SHOE_DECKS: [u8; 3] = [1, 6, 8];
+pub(crate) const STRATEGY_PRESETS: [Profile; 5] = [
+    Profile::SixH17,
+    Profile::SixS17,
+    Profile::SixNoSurrender,
+    Profile::SixNoDas,
+    Profile::SixSixFive,
+];
+pub(crate) const FULL_CHART_PAGES: usize = STRATEGY_PRESETS.len() * SHOE_DECKS.len();
+
+pub(crate) const TABLE_PRESET_LABELS: [&str; 6] = [
+    "H17 / DAS / LS / 3:2",
+    "S17 / DAS / LS / 3:2",
+    "H17 / DAS / no surrender",
+    "H17 / no DAS / LS / 3:2",
+    "H17 / DAS / LS / 6:5",
+    "Return",
+];
+
+pub(crate) fn rule_preset_index(profile: Profile) -> usize {
+    STRATEGY_PRESETS
+        .iter()
+        .position(|&preset| preset == profile)
+        .unwrap_or(0)
+}
+
+fn deck_index(decks: u8) -> usize {
+    SHOE_DECKS
+        .iter()
+        .position(|&count| count == decks)
+        .unwrap_or(1)
+}
+
 #[derive(Clone, Copy)]
 struct OpeningCutVolume {
     next: u8,
@@ -118,6 +151,11 @@ pub(crate) enum View {
     Reference,
     BasicReference,
     CountReference,
+    FullStrategyChart,
+    OpeningDecks,
+    #[cfg(feature = "dual-boot-preferences")]
+    DualBoot = 90,
+    LongRunEvSetup = 91,
 }
 impl View {
     pub fn name(self) -> &'static str {
@@ -210,6 +248,11 @@ impl View {
             Self::Reference => "Reference",
             Self::BasicReference => "BasicReference",
             Self::CountReference => "CountReference",
+            Self::FullStrategyChart => "FullStrategyChart",
+            Self::OpeningDecks => "OpeningDecks",
+            #[cfg(feature = "dual-boot-preferences")]
+            Self::DualBoot => "DualBoot",
+            Self::LongRunEvSetup => "LongRunEvSetup",
         }
     }
 }
@@ -292,6 +335,9 @@ pub struct App {
     pub audio_volume: u8,
     pub audio_mask: u8,
     opening_cut_volume: Option<OpeningCutVolume>,
+    opening_deck_choice: bool,
+    #[cfg(feature = "dual-boot-preferences")]
+    pub(crate) dual_boot: settings_ui::DualBootPreference,
     pub fast_mode: bool,
     pub resume_enabled: bool,
     checkpoint_revision: u64,
@@ -318,6 +364,7 @@ pub struct App {
     pub(crate) minimum_edit: bool,
     pub(crate) amount: i64,
     pub(crate) page: usize,
+    pub(crate) long_run_scenario: u8,
     pub(crate) card_group: usize,
     pub(crate) card_page: usize,
     pub(crate) pending: Option<Decision>,
@@ -394,6 +441,9 @@ impl App {
         audio_volume: 20,
         audio_mask: 7,
         opening_cut_volume: None,
+        opening_deck_choice: false,
+        #[cfg(feature = "dual-boot-preferences")]
+        dual_boot: settings_ui::DualBootPreference::EMPTY,
         fast_mode: true,
         resume_enabled: false,
         checkpoint_revision: 0,
@@ -419,6 +469,7 @@ impl App {
         minimum_edit: true,
         amount: 500,
         page: 0,
+        long_run_scenario: crate::long_run_ev::DEFAULT_SCENARIO,
         card_group: 0,
         card_page: 0,
         pending: None,
@@ -480,6 +531,7 @@ impl App {
             return false;
         }
         self.game = Engine::new(seed, Rules::default()).unwrap();
+        self.opening_deck_choice = true;
         self.game.buy_in(100_000);
         self.game.set_bet(self.game.rules.minimum);
         self.pending_rules = self.game.rules;
@@ -500,6 +552,22 @@ impl App {
         } else {
             "10%"
         })
+    }
+    pub(crate) fn opening_deck_choice_available(&self) -> bool {
+        self.view == View::Cut
+            && self.game.phase == Phase::Cut
+            && self.opening_deck_choice
+            && self.game.extra_seats == 0
+    }
+    fn current_chart_page(&self) -> usize {
+        let preset = rule_preset_index(self.game.rules.profile);
+        preset * SHOE_DECKS.len() + deck_index(self.game.rules.decks)
+    }
+    pub(crate) fn full_chart_rules(&self) -> Rules {
+        let preset = STRATEGY_PRESETS[self.page / SHOE_DECKS.len()];
+        Rules::for_profile(preset)
+            .with_decks(SHOE_DECKS[self.page % SHOE_DECKS.len()])
+            .unwrap()
     }
     pub fn focus(&self) -> usize {
         self.selected
@@ -574,8 +642,9 @@ impl App {
     }
     fn set(&mut self, v: View) {
         self.checkpoint_changed();
-        if v != View::Cut {
+        if !matches!(v, View::Cut | View::OpeningDecks) {
             self.opening_cut_volume = None;
+            self.opening_deck_choice = false;
         }
         if v == View::Table && self.view != View::Table {
             self.reveal_clock = self.now;
@@ -887,6 +956,7 @@ impl App {
                 round: self.round_id,
                 hand_index: self.game.active as u8,
                 profile: self.game.rules.profile,
+                decks: self.game.rules.decks,
                 hand: self.game.hands[self.game.active],
                 dealer_up: self.game.dealer.cards()[0],
                 legal_mask: match choice {
@@ -1303,6 +1373,13 @@ impl App {
     pub fn event(&mut self, event: Event) {
         self.checkpoint_changed();
         self.load_allowed = false;
+        if event == Event::Hold(Key::Blue) && self.opening_deck_choice_available() {
+            let selected = deck_index(self.game.rules.decks);
+            self.set(View::OpeningDecks);
+            self.selected = selected;
+            self.emit(Cue::MenuSelect);
+            return;
+        }
         if event == Event::Hold(Key::Grey)
             && self.view == View::Cut
             && let Some(shortcut) = &mut self.opening_cut_volume
@@ -1397,7 +1474,10 @@ impl App {
     }
     fn grey(&mut self) {
         match self.view {
+            #[cfg(feature = "dual-boot-preferences")]
+            View::DualBoot => {}
             View::Cut => self.cut_index = (self.cut_index + 1) % 17,
+            View::OpeningDecks => self.selected = (self.selected + 1) % SHOE_DECKS.len(),
             View::Table => {
                 if self.is_busy() {
                     return;
@@ -1416,7 +1496,7 @@ impl App {
             View::Training => self.selected = (self.selected + 1) % 11,
             View::Settings => self.selected = (self.selected + 1) % 7,
             View::Profile => self.selected = (self.selected + 1) % 8,
-            View::ProfilePreset => self.selected = (self.selected + 1) % 7,
+            View::ProfilePreset => self.selected = (self.selected + 1) % TABLE_PRESET_LABELS.len(),
             View::ProfileDepth => self.selected = (self.selected + 1) % 8,
             View::CountPractice => self.selected = (self.selected + 1) % 7,
             View::CoachCheck | View::Leave | View::Summary => {
@@ -1449,9 +1529,21 @@ impl App {
     }
     fn blue(&mut self) {
         match self.view {
+            #[cfg(feature = "dual-boot-preferences")]
+            View::DualBoot => {}
+            View::OpeningDecks => {
+                let decks = SHOE_DECKS[self.selected];
+                if decks != self.game.rules.decks
+                    && let Some(rules) = self.game.rules.with_decks(decks)
+                    && self.game.configure(rules)
+                {
+                    self.pending_rules = self.game.rules;
+                    self.observe();
+                }
+                self.set(View::Cut);
+            }
             View::Cut => {
-                let total = self.game.total_cards();
-                let at = 52 + (total - 104) * self.cut_index as usize / 16;
+                let at = self.game.rules.player_cut_position(self.cut_index);
                 if self.game.cut(at) {
                     self.emit(Cue::Shuffle);
                     self.set(View::Burn)
@@ -1636,7 +1728,7 @@ impl App {
             View::Profile => match self.selected {
                 0 => {
                     self.set(View::ProfilePreset);
-                    self.selected = self.pending_rules.profile as usize
+                    self.selected = rule_preset_index(self.pending_rules.profile)
                 }
                 1 | 2 => {
                     self.minimum_edit = self.selected == 1;
@@ -1661,12 +1753,14 @@ impl App {
                 _ => self.set(View::Menu),
             },
             View::ProfilePreset => {
-                if self.selected < 6 {
-                    let mut r = Rules::for_profile(Profile::ALL[self.selected]);
-                    r.minimum = self.pending_rules.minimum;
-                    r.maximum = self.pending_rules.maximum;
-                    r.penetration = self.pending_rules.penetration;
-                    self.pending_rules = r
+                if let Some(&preset) = STRATEGY_PRESETS.get(self.selected) {
+                    self.pending_rules = Rules {
+                        decks: self.pending_rules.decks,
+                        minimum: self.pending_rules.minimum,
+                        maximum: self.pending_rules.maximum,
+                        penetration: self.pending_rules.penetration,
+                        ..Rules::for_profile(preset)
+                    };
                 }
                 self.set(View::Profile)
             }
@@ -1773,9 +1867,11 @@ impl App {
             | View::DeviationProgress
             | View::CardBackPreview
             | View::LongRunEv
+            | View::LongRunEvSetup
             | View::Reference
             | View::BasicReference
-            | View::CountReference => {}
+            | View::CountReference
+            | View::FullStrategyChart => {}
         }
     }
     fn select_menu(&mut self) {
@@ -1933,6 +2029,7 @@ impl App {
             flipped: self.flipped,
             pause_on_mistake: self.training.pause_on_mistake,
             profile: self.game.rules.profile,
+            decks: self.game.rules.decks,
             penetration: self.game.rules.penetration,
             count_display: self.count_display,
             guide_count_display: self.guide_count_display,

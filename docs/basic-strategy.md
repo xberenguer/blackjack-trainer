@@ -4,6 +4,8 @@
 
 Use these tables to choose a play from your cards and the dealer's face-up card. They match the default table with **six decks, dealer hits soft 17, blackjack pays 3:2, double after split and late surrender**.
 
+For 1, 6, and 8 decks and the other rules presets, see the [full strategy charts](full-strategy-charts.md).
+
 Look for a pair first. If your cards are not a pair, use the soft table when an ace still counts as 11, or the hard table otherwise. Dealer `10` includes 10, jack, queen and king. `A` means ace.
 
 For example, a 10 and a 6 against dealer 10 is hard 16. Find row **16** and column **10** in the hard table. **R/H** means surrender if it is available, otherwise hit. Surrender returns half your wager.

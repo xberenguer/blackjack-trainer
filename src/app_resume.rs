@@ -39,6 +39,8 @@ impl App {
             frame: _,
             training,
             count_practice,
+            #[cfg(feature = "dual-boot-preferences")]
+                dual_boot: _,
             round_display: _,
             background: _,
             card_back: _,
@@ -49,6 +51,7 @@ impl App {
             audio_volume: _,
             audio_mask: _,
             opening_cut_volume: _,
+            opening_deck_choice,
             fast_mode: _,
             resume_enabled,
             checkpoint_revision,
@@ -75,6 +78,7 @@ impl App {
             minimum_edit,
             amount,
             page,
+            long_run_scenario,
             card_group,
             card_page,
             pending,
@@ -146,6 +150,7 @@ impl App {
         now.put(w)?;
         clock.put(w)?;
         cut_index.put(w)?;
+        opening_deck_choice.put(w)?;
         result_hand.put(w)?;
         return_view.put(w)?;
         notice_return.put(w)?;
@@ -154,6 +159,7 @@ impl App {
         minimum_edit.put(w)?;
         amount.put(w)?;
         page.put(w)?;
+        long_run_scenario.put(w)?;
         card_group.put(w)?;
         card_page.put(w)?;
         pending.put(w)?;
@@ -217,6 +223,8 @@ impl App {
             frame: _,
             training,
             count_practice,
+            #[cfg(feature = "dual-boot-preferences")]
+                dual_boot: _,
             round_display: _,
             background: _,
             card_back: _,
@@ -227,6 +235,7 @@ impl App {
             audio_volume: _,
             audio_mask: _,
             opening_cut_volume: _,
+            opening_deck_choice,
             fast_mode: _,
             resume_enabled,
             checkpoint_revision,
@@ -253,6 +262,7 @@ impl App {
             minimum_edit,
             amount,
             page,
+            long_run_scenario,
             card_group,
             card_page,
             pending,
@@ -324,6 +334,7 @@ impl App {
         now.read_into(r)?;
         clock.read_into(r)?;
         cut_index.read_into(r)?;
+        opening_deck_choice.read_into(r)?;
         result_hand.read_into(r)?;
         return_view.read_into(r)?;
         notice_return.read_into(r)?;
@@ -332,6 +343,7 @@ impl App {
         minimum_edit.read_into(r)?;
         amount.read_into(r)?;
         page.read_into(r)?;
+        long_run_scenario.read_into(r)?;
         card_group.read_into(r)?;
         card_page.read_into(r)?;
         pending.read_into(r)?;
@@ -397,6 +409,8 @@ impl App {
             frame: _,
             training,
             count_practice,
+            #[cfg(feature = "dual-boot-preferences")]
+                dual_boot: _,
             round_display,
             background,
             card_back,
@@ -407,6 +421,7 @@ impl App {
             audio_volume,
             audio_mask,
             opening_cut_volume: _,
+            opening_deck_choice,
             fast_mode,
             resume_enabled,
             checkpoint_revision,
@@ -433,6 +448,7 @@ impl App {
             minimum_edit,
             amount,
             page,
+            long_run_scenario,
             card_group,
             card_page,
             pending,
@@ -511,6 +527,7 @@ impl App {
         now.snapshot_copy_to(&mut out.now);
         clock.snapshot_copy_to(&mut out.clock);
         cut_index.snapshot_copy_to(&mut out.cut_index);
+        opening_deck_choice.snapshot_copy_to(&mut out.opening_deck_choice);
         result_hand.snapshot_copy_to(&mut out.result_hand);
         return_view.snapshot_copy_to(&mut out.return_view);
         notice_return.snapshot_copy_to(&mut out.notice_return);
@@ -519,6 +536,7 @@ impl App {
         minimum_edit.snapshot_copy_to(&mut out.minimum_edit);
         amount.snapshot_copy_to(&mut out.amount);
         page.snapshot_copy_to(&mut out.page);
+        long_run_scenario.snapshot_copy_to(&mut out.long_run_scenario);
         card_group.snapshot_copy_to(&mut out.card_group);
         card_page.snapshot_copy_to(&mut out.card_page);
         pending.snapshot_copy_to(&mut out.pending);
@@ -648,6 +666,11 @@ impl Wire for View {
             85 => Ok(Self::Reference),
             86 => Ok(Self::BasicReference),
             87 => Ok(Self::CountReference),
+            88 => Ok(Self::FullStrategyChart),
+            89 => Ok(Self::OpeningDecks),
+            #[cfg(feature = "dual-boot-preferences")]
+            90 => Ok(Self::DualBoot),
+            91 => Ok(Self::LongRunEvSetup),
 
             _ => Err(crate::resume_private::Error::Invalid),
         }
@@ -698,6 +721,7 @@ impl App {
         }
         if self.selected >= 512
             || self.page >= 768
+            || self.long_run_scenario >= crate::long_run_ev::SCENARIO_COUNT
             || self.card_page >= 128
             || self.amount < 0
             || self.amount > i64::MAX / 4
@@ -731,8 +755,16 @@ impl App {
             View::Wager | View::WagerPractice | View::WagerPolicy => 6,
             View::Amount | View::ProfileAmount => 5,
             View::Training => 15,
-            View::Reference => 8,
-            View::Settings => 7,
+            View::Reference => 9,
+            View::Settings => {
+                if cfg!(feature = "dual-boot-preferences") {
+                    8
+                } else {
+                    7
+                }
+            }
+            #[cfg(feature = "dual-boot-preferences")]
+            View::DualBoot => 4,
             View::Sound => 11,
             // Display retains both legacy Back IDs and color entry IDs.
             // Hardware capability
@@ -753,10 +785,14 @@ impl App {
             | View::DeviationProgress => 3,
             View::SessionOverview | View::TrainingModes => 1,
             View::Profile | View::ProfileDepth => 8,
-            View::ProfilePreset | View::CountPractice => 7,
+            View::ProfilePreset => TABLE_PRESET_LABELS.len(),
+            View::CountPractice => 7,
             View::CoachCheck | View::Leave | View::Summary => 2,
             View::Session => 5,
-            View::LongRunEv => crate::long_run_ev::METHODS.len(),
+            View::LongRunEv => crate::long_run_ev::METHOD_COUNT,
+            View::LongRunEvSetup => 3,
+            View::FullStrategyChart => 1,
+            View::OpeningDecks => SHOE_DECKS.len(),
             View::WagerAnswer | View::DeviationPractice => 9,
             View::WagerResult => 5,
             View::DeviationTarget => 32,
@@ -768,10 +804,16 @@ impl App {
         if (self.view == View::SessionOverview && self.page >= 2)
             || (self.view == View::TrainingModes && self.page >= 4)
             || (self.view == View::LongRunEv && self.page >= crate::long_run_ev::HORIZONS.len())
+            || (self.view == View::LongRunEvSetup
+                && self.page
+                    >= crate::long_run_ev::HORIZONS.len() * crate::long_run_ev::METHOD_COUNT)
             || (self.view == View::BasicReference
                 && self.page >= crate::strategy_reference::PAGE_COUNT)
             || (self.view == View::CountReference
                 && self.page >= crate::count_reference::page_count(self.round_display))
+            || (self.view == View::FullStrategyChart && self.page >= FULL_CHART_PAGES)
+            || (self.view == View::OpeningDecks
+                && (self.game.phase != Phase::Cut || self.game.extra_seats != 0))
         {
             return false;
         }
@@ -1029,6 +1071,7 @@ mod resume_full_tests {
                     round: token as u32,
                     hand_index: 0,
                     profile: crate::rules::Profile::SixH17,
+                    decks: 6,
                     hand,
                     dealer_up: Card::from_id(4).unwrap(),
                     legal_mask: 3,

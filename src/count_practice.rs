@@ -34,7 +34,7 @@ impl Snapshot {
         if s.valid() { Some(s) } else { None }
     }
     pub fn valid(self) -> bool {
-        matches!(self.decks, 6 | 8)
+        matches!(self.decks, 1 | 6 | 8)
             && self.shoe != 0
             && self.undealt <= self.decks as u16 * 52
             && self.observed <= self.decks as u16 * 52 - self.undealt

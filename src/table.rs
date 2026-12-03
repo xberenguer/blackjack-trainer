@@ -214,7 +214,9 @@ impl Painter<'_> {
         };
         self.label(
             (left, head),
-            if insurance {
+            if g.rules.decks == 1 && o.policy == Policy::HiLo {
+                "1D BASIC MOVE"
+            } else if insurance {
                 if counted {
                     "HI-LO ADVICE"
                 } else {

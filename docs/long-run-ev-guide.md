@@ -2,6 +2,8 @@
 
 [Blackjack Trainer mini wiki](wiki.md)
 
+For one, six, or eight decks and $5, $10, or $25 starting bets, see the [comparisons across decks and wagers](long-run-comparisons.md).
+
 Open **Session → Reports → Long-run EV** to compare three ways of playing the default Blackjack Trainer table. On StickS3, Grey changes the strategy and Blue changes the round limit. On Waveshare, Right changes the strategy and Left changes the limit.
 
 ![Comparison of bankroll paths, using the same simulation as the device charts](media/reference/long-run-bankroll.png)

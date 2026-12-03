@@ -42,7 +42,7 @@ fn substitute_public(private: &mut [u8], public: &[u8]) {
 }
 #[test]
 fn v14_independent_backgrounds_and_four_card_backs_roundtrip() {
-    assert_eq!((VERSION, SIZE), (14, 2636));
+    assert_eq!((VERSION, SIZE), (15, 2636));
     assert_eq!(Save::default().compact_background, 1);
     for compact_background in 0..4 {
         for background in 0..4 {

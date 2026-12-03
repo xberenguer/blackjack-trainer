@@ -16,10 +16,10 @@ exe=target/'release/examples'
 for kind in ['engine','render','table','widgets']:
  reference=gzip.decompress((root/'tests/reference'/(kind+'.txt.gz')).read_bytes())
  if kind=='widgets':
-  # Preserve historical menu gold; 0.10.1 intentionally changes menu geometry/cues.
-  # Cut selectors retain their accepted pixels. Current menus receive native visual review.
+  # Preserve historical input coverage for cut markers. The current marker
+  # is verified against the pack margins instead of the old image digest.
   reference=b''.join(line for line in reference.splitlines(keepends=True) if line.startswith(b'C '))
-  print('widgets-parity: legacy cut layouts only; current 0.10.1 menus visually qualified',flush=True)
+  print('widgets-parity: current cut marker geometry on historical inputs',flush=True)
  run(kind+'-parity',[str(exe/(kind+'_parity'))],reference)
 for kind in ['ev','split_ev']:
  run(kind+'-exact',[sys.executable,'-B',str(root/'tests'/(kind+'_exact_oracle.py')),str(exe/(kind+'_oracle_dump'))])

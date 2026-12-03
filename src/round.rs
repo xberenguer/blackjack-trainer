@@ -269,7 +269,41 @@ impl RoundRenderer {
         match app.view {
             View::Table => self.table(app, frame),
             View::Cut => self.cut(app, frame),
+            View::OpeningDecks => {
+                self.heading(frame, "DECKS");
+                self.text(
+                    frame,
+                    233,
+                    172,
+                    ["1", "6", "8"][app.selected],
+                    72,
+                    WHITE,
+                    true,
+                    220,
+                );
+                self.footer(frame, "RIGHT: CHANGE   LEFT: SET");
+            }
             View::LongRunEv => self.long_run_ev(app, frame),
+            View::FullStrategyChart => {
+                use crate::full_strategy_chart::{Paint, paint_rules};
+
+                paint_rules(app.full_chart_rules(), true, |command| match command {
+                    Paint::Rect { x, y, w, h, color } => frame.rect(x, y, w, h, color),
+                    Paint::Text {
+                        cx,
+                        y,
+                        text,
+                        size,
+                        color,
+                        bold,
+                        max_width,
+                        clip,
+                    } => {
+                        let width = (2 * (cx - clip.x).min(clip.x + clip.w - cx)).min(max_width);
+                        self.text(frame, cx, y, text, size, color, bold, width);
+                    }
+                });
+            }
             View::BasicReference => {
                 use crate::strategy_reference::{Paint, paint_round};
                 paint_round(app.page, app.game.rules, |command| match command {
@@ -430,12 +464,21 @@ impl RoundRenderer {
     fn long_run_ev(&self, app: &App, f: &mut RoundCanvas) {
         use crate::long_run_ev::{LEGEND, Report};
 
-        let report = Report::new(app.selected, app.page);
+        let report = Report::new(app.long_run_scenario, app.selected, app.page);
         self.text(f, 233, 58, "LONG-RUN EV", 32, GOLD, true, 310);
         let mut context = Text::<64>::new();
-        let _ = write!(context, "Simulated / {}", report.rounds().as_str());
+        let _ = write!(context, "Simulated / {}", report.context().as_str());
         self.text(f, 233, 94, context.as_str(), 16, MUTED, false, 356);
-        self.text(f, 233, 117, report.method_name(), 25, WHITE, true, 356);
+        self.text(
+            f,
+            233,
+            117,
+            report.method_name().as_str(),
+            25,
+            WHITE,
+            true,
+            356,
+        );
         self.text(f, 233, 148, report.median().as_str(), 24, GOLD, true, 356);
         self.text(
             f,
@@ -466,7 +509,17 @@ impl RoundRenderer {
             );
             self.text(f, x + 52, 361, label, 14, WHITE, false, 73);
         }
-        self.footer(f, "RIGHT: STRATEGY   LEFT: ROUNDS");
+        self.text(
+            f,
+            233,
+            386,
+            "RIGHT: PLAN   LEFT: ROUNDS",
+            16,
+            MUTED,
+            false,
+            285,
+        );
+        self.text(f, 233, 409, "HOLD LEFT: SETUP", 15, MUTED, false, 240);
     }
     fn footer(&self, f: &mut RoundCanvas, s: &str) {
         self.text(f, 233, 400, s, 16, MUTED, false, 280);
@@ -811,7 +864,9 @@ impl RoundRenderer {
                 let take = a
                     .best()
                     .is_some_and(|(choice, _)| choice == Choice::Insurance(true));
-                if a.policy == Policy::HiLo {
+                if g.rules.decks == 1 && a.policy == Policy::HiLo {
+                    let _ = write!(s, "1D BASIC: DECLINE");
+                } else if a.policy == Policy::HiLo {
                     if let Some(tc) = a.count_context().integer_true_count(g.rules) {
                         if tc >= 3 && g.bankroll < g.hands[0].bet / 2 {
                             let _ = write!(s, "DECLINE / NEED {}", Cash(g.hands[0].bet / 2, false));
@@ -865,6 +920,9 @@ impl RoundRenderer {
                     let _ = write!(action, "{}/{}  ", hand_index + 1, g.hand_count);
                 }
                 let _ = write!(action, "{}", crate::table::action_name(best));
+                if g.rules.decks == 1 && a.policy == Policy::HiLo {
+                    let _ = write!(action, " / 1D BASIC");
+                }
                 self.info.guide_action_px =
                     self.text(f, 233, 323, action.as_str(), 24, GOLD, true, 360);
                 s.clear();
@@ -999,16 +1057,34 @@ impl RoundRenderer {
     fn cut(&self, a: &App, f: &mut RoundCanvas) {
         self.heading(f, "CUT THE SHOE");
         let mut s = Text::<64>::new();
-        let _ = write!(s, "{} DECKS / PLAYER CUT", a.game.rules.decks);
+        let _ = write!(
+            s,
+            "{} {} / PLAYER CUT",
+            a.game.rules.decks,
+            if a.game.rules.decks == 1 {
+                "DECK"
+            } else {
+                "DECKS"
+            }
+        );
         self.text(f, 233, 119, s.as_str(), 21, WHITE, true, 360);
-        for i in 0..22 {
-            self.sprite(f, 61 + i * 13, 175, 70, 102, 104);
+        let left = 61;
+        let last = left + 21 * 13;
+        for x in (left..=last).step_by(13) {
+            self.sprite(f, x, 175, 70, 102, 104);
         }
-        let x = 70 + a.cut_index.min(16) as i32 * 18;
+        let x = widgets::cut_mark_position(a.game.rules, a.cut_index, left, last + 70);
         f.rect(x, 169, 5, 114, GOLD);
         f.rect(x - 4, 165, 13, 7, GOLD);
         self.text(f, 233, 328, "LEFT: CUT", 26, GOLD, true, 320);
-        self.footer(f, "RIGHT: MOVE CUT");
+        self.footer(
+            f,
+            if a.opening_deck_choice_available() {
+                "RIGHT: MOVE CUT   HOLD LEFT: DECKS"
+            } else {
+                "RIGHT: MOVE CUT"
+            },
+        );
         if let Some(volume) = a.opening_cut_volume_text() {
             self.text(f, 233, 366, volume, 22, GOLD, true, 300);
         } else if let Some(mode) = a.toast {

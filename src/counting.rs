@@ -25,7 +25,7 @@ impl Default for Tracker {
 impl Tracker {
     pub fn reset(&mut self, decks: u8, shoe: u32) -> bool {
         *self = Self::default();
-        if !matches!(decks, 6 | 8) || shoe == 0 {
+        if !matches!(decks, 1 | 6 | 8) || shoe == 0 {
             return false;
         }
         self.decks = decks;

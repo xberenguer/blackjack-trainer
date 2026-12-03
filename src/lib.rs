@@ -12,6 +12,7 @@ mod count_reference;
 pub mod counting;
 pub mod deviations;
 pub mod engine;
+mod full_strategy_chart;
 pub mod rules;
 pub mod strategy;
 pub mod strategy_reference;

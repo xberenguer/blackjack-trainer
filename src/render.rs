@@ -139,6 +139,26 @@ impl Renderer {
         text: &str,
         style: TextStyle,
     ) -> bool {
+        self.text_clipped(canvas, point, text, style, None)
+    }
+    pub(crate) fn text_portrait(
+        &mut self,
+        canvas: &mut Canvas,
+        point: (i32, i32),
+        text: &str,
+        style: TextStyle,
+        clip: (i32, i32, i32, i32),
+    ) -> bool {
+        self.text_clipped(canvas, point, text, style, Some(clip))
+    }
+    fn text_clipped(
+        &mut self,
+        canvas: &mut Canvas,
+        point: (i32, i32),
+        text: &str,
+        style: TextStyle,
+        portrait_clip: Option<(i32, i32, i32, i32)>,
+    ) -> bool {
         let Some(font) = Font::get(style.size, style.bold) else {
             return false;
         };
@@ -151,10 +171,20 @@ impl Renderer {
             Align::Center => full_w / 2,
             Align::Right => full_w,
         });
-        let x0 = x.max(0);
-        let y0 = y.max(0);
-        let x1 = x.saturating_add(full_w).min(WIDTH as i32);
-        let y1 = y.saturating_add(full_h).min(HEIGHT as i32);
+        let (left, top, right, bottom) = if let Some((cx, cy, cw, ch)) = portrait_clip {
+            (
+                cx.max(0),
+                cy.max(0),
+                cx.saturating_add(cw).min(HEIGHT as i32),
+                cy.saturating_add(ch).min(WIDTH as i32),
+            )
+        } else {
+            (0, 0, WIDTH as i32, HEIGHT as i32)
+        };
+        let x0 = x.max(left);
+        let y0 = y.max(top);
+        let x1 = x.saturating_add(full_w).min(right);
+        let y1 = y.saturating_add(full_h).min(bottom);
         let w = x1 - x0;
         let h = y1 - y0;
         if w <= 0 || h <= 0 || h > 32 {
@@ -185,12 +215,14 @@ impl Renderer {
         }
         for j in 0..h {
             for i in 0..w {
-                canvas.blend(
-                    x0 + i as i32,
-                    y0 + j as i32,
-                    style.color,
-                    self.mask[j * w + i],
-                );
+                let px = x0 + i as i32;
+                let py = y0 + j as i32;
+                let (canvas_x, canvas_y) = if portrait_clip.is_some() {
+                    (WIDTH as i32 - 1 - py, px)
+                } else {
+                    (px, py)
+                };
+                canvas.blend(canvas_x, canvas_y, style.color, self.mask[j * w + i]);
             }
         }
         true

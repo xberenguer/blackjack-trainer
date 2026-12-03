@@ -1,11 +1,11 @@
-//! Exact little-endian SBTR V14 packets; V1–V13 migration preserves uint64 scores.
+//! Exact little-endian SBTR V15 packets; V1–V14 migration preserves uint64 scores.
 //! Session/shoe/history are deliberately absent at this stage of the roadmap.
 use crate::{
     count_practice,
     rules::{Profile, Rules},
     training::{self, Counters, Mode, Policy},
 };
-pub const VERSION: u16 = 14;
+pub const VERSION: u16 = 15;
 pub const SIZE: usize = 2636;
 pub const V7_SIZE: usize = 584;
 pub const V5_SIZE: usize = 336;
@@ -35,6 +35,7 @@ pub struct Save {
     pub flipped: bool,
     pub pause_on_mistake: bool,
     pub profile: Profile,
+    pub decks: u8,
     pub penetration: u8,
     pub count_display: u8,
     pub guide_count_display: u8,
@@ -69,6 +70,7 @@ impl Default for Save {
             flipped: false,
             pause_on_mistake: false,
             profile: Profile::SixH17,
+            decks: 6,
             penetration: 75,
             count_display: 0,
             guide_count_display: 2,
@@ -116,6 +118,7 @@ fn write64(b: &mut [u8], p: &mut usize, n: u64) {
 impl Save {
     pub fn rules(self) -> Rules {
         let mut r = Rules::for_profile(self.profile);
+        r.decks = self.decks;
         r.minimum = self.minimum_bet as i64;
         r.maximum = self.maximum_bet as i64;
         r.penetration = self.penetration;
@@ -132,6 +135,7 @@ impl Save {
             && self.drill_stats.valid()
             && self.extra_seats <= 6
             && self.player_seat <= self.extra_seats
+            && (self.decks != 1 || self.extra_seats == 0)
             && self.wager_policy.valid()
             && self.wager_stats.valid()
             && self.brightness >= 20
@@ -200,6 +204,11 @@ impl Save {
             | ((self.compact_background ^ 1) << 4);
         out[332] = u8::from(self.wager_enabled);
         out[333] = self.wager_policy.version as u8;
+        // Zero keeps the historical profile's default pack size. Independent
+        // overrides occupy one reserved byte without changing packet length.
+        if self.decks != Rules::for_profile(self.profile).decks {
+            out[334] = self.decks;
+        }
         for (i, n) in self.wager_policy.units.into_iter().enumerate() {
             out[336 + i * 4..340 + i * 4].copy_from_slice(&n.to_le_bytes());
         }
@@ -237,7 +246,7 @@ impl Save {
             3 | 4 => PREVIOUS_SIZE,
             5 | 6 => V5_SIZE,
             7 => V7_SIZE,
-            8..=14 => SIZE,
+            8..=VERSION => SIZE,
             _ => return None,
         };
         if b.len() != expected
@@ -292,6 +301,7 @@ impl Save {
         };
         if version >= 3 {
             result.profile = Profile::from_id(b[11])?;
+            result.decks = Rules::for_profile(result.profile).decks;
             result.penetration = b[12];
             result.count_display = b[13];
             result.minimum_bet = u32_at(b, 16)?;
@@ -331,8 +341,11 @@ impl Save {
             result.fast_mode = b[203] & 8 != 0;
         }
         if version >= 7 {
-            if b[332] > 1 || b[333] != 0 || b[334..336].iter().any(|&n| n != 0) {
+            if b[332] > 1 || b[333] != 0 || (version < 15 && b[334] != 0) || b[335] != 0 {
                 return None;
+            }
+            if b[334] != 0 {
+                result.decks = b[334];
             }
             result.wager_enabled = b[332] != 0;
             for (i, n) in result.wager_policy.units.iter_mut().enumerate() {

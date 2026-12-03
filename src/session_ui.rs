@@ -28,6 +28,19 @@ impl View {
     }
 }
 impl App {
+    pub(super) fn open_long_run_setup(&mut self) {
+        let report = self.selected * crate::long_run_ev::HORIZONS.len() + self.page;
+        self.set(View::LongRunEvSetup);
+        self.page = report;
+    }
+
+    pub(super) fn close_long_run_setup(&mut self) {
+        let report = self.page;
+        self.set(View::LongRunEv);
+        self.selected = report / crate::long_run_ev::HORIZONS.len();
+        self.page = report % crate::long_run_ev::HORIZONS.len();
+    }
+
     pub(super) fn record_settled_round(&mut self) {
         if self.game.phase != Phase::Result
             || self.reveal.is_some()
@@ -69,7 +82,7 @@ impl App {
         if grey {
             match self.view {
                 View::LongRunEv => {
-                    self.selected = (self.selected + 1) % crate::long_run_ev::METHODS.len()
+                    self.selected = (self.selected + 1) % crate::long_run_ev::METHOD_COUNT
                 }
                 View::AnalysisSummary => self.page = (self.page + 1) % 4,
                 View::AnalysisRounds => {

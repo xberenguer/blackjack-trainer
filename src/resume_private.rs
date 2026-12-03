@@ -4,7 +4,8 @@ use crate::{app::App, persistence};
 mod strings;
 pub const MAX_BYTES: usize = 262_000;
 pub const HEADER: usize = 48;
-pub const SCHEMA: u32 = 0x000a_0001;
+// Deck-bound training history is intentionally incompatible with older private checkpoints.
+pub const SCHEMA: u32 = 0x000a_0002;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
     Truncated,

@@ -1,7 +1,9 @@
 //! Shared compact menu vocabulary and geometry for the 240×135 display.
 use crate::{
+    assets::Sprite,
     canvas::{Canvas, rgb},
     render::{Align, Renderer, TextStyle, text_height, text_width},
+    rules::Rules,
     text::Text,
     training::Mode,
 };
@@ -13,6 +15,11 @@ pub const LINE: u16 = rgb(61, 49, 98);
 pub const GOLD: u16 = rgb(255, 255, 0);
 pub const WHITE: u16 = rgb(255, 255, 255);
 pub const MUTED: u16 = rgb(168, 155, 193);
+pub(crate) fn cut_mark_position(rules: Rules, index: u8, left: i32, right: i32) -> i32 {
+    let total = rules.total_cards() as i32;
+    let cards = rules.player_cut_position(index) as i32;
+    left + ((right - left) * cards + total / 2) / total
+}
 pub const DARK: u16 = rgb(11, 8, 36);
 pub struct Widgets<'a> {
     pub frame: &'a mut Canvas,
@@ -150,10 +157,15 @@ impl Widgets<'_> {
             );
         }
     }
-    pub fn cut(&mut self, decks: u8, index: u8) {
+    pub fn cut(&mut self, rules: Rules, index: u8, choose_decks: bool) {
         self.title("CUT THE SHOE", None, true);
         let mut text = Text::<48>::new();
-        let _ = write!(text, "{} DECKS - PLAYER CUT", decks);
+        let _ = write!(
+            text,
+            "{} {} - PLAYER CUT",
+            rules.decks,
+            if rules.decks == 1 { "DECK" } else { "DECKS" }
+        );
         self.label(
             (120, 20),
             text.as_str(),
@@ -164,10 +176,13 @@ impl Widgets<'_> {
                 align: Align::Center,
             },
         );
-        for i in 0..22 {
-            self.renderer.card(self.frame, (20 + i * 8, 36), None, true);
+        let left = 20;
+        let last = left + 21 * 8;
+        for x in (left..=last).step_by(8) {
+            self.renderer.card(self.frame, (x, 36), None, true);
         }
-        let x = 20 + index.min(16) as i32 * 10;
+        let right = last + Sprite::at(105).map_or(32, |sprite| sprite.width as i32);
+        let x = cut_mark_position(rules, index, left, right);
         self.frame.rect(x, 34, 3, 54, GOLD);
         self.frame.rect(x - 3, 32, 9, 4, GOLD);
         self.label(
@@ -180,6 +195,18 @@ impl Widgets<'_> {
                 align: Align::Center,
             },
         );
+        if choose_decks {
+            self.label(
+                (120, 116),
+                "HOLD BLUE: DECKS",
+                TextStyle {
+                    size: 9,
+                    bold: false,
+                    color: WHITE,
+                    align: Align::Center,
+                },
+            );
+        }
     }
     pub fn mode_footer(&mut self, mode: Mode) {
         self.frame.rect(0, 121, 240, 14, DARK);

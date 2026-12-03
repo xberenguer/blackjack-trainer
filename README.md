@@ -9,9 +9,9 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.12.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.13.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
-The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Reference** from the in-game menu for strategy and counting, or **Session → Reports → Long-run EV** to compare the simulated bankrolls.
+The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Reference → Full strategy chart** for the [complete basic strategy charts](docs/full-strategy-charts.md) and the Reference menu for counting, or **Session → Reports → Long-run EV** to compare the simulated bankrolls.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -391,14 +391,15 @@ Open **Table → Table setup** between rounds. Choose a preset, edit minimum/max
 
 | Menu preset | Difference from the default |
 |---|---|
-| 6 decks H17 / DAS / LS | Default six decks, dealer hits soft 17, double after split, late surrender, 3:2. |
-| 6 decks S17 / DAS / LS | Dealer stands on soft 17. |
-| 8 decks H17 / DAS / LS | Eight decks. |
-| 6 decks H17 / no surrender | No surrender. |
-| 6 decks H17 / no DAS | No doubling after a split. |
-| 6 decks H17 / pays 6:5 | Natural blackjack pays 6:5. |
+| H17 / DAS / LS / 3:2 | Default. Dealer hits soft 17, double after split, late surrender, 3:2. |
+| S17 / DAS / LS / 3:2 | Dealer stands on soft 17. |
+| H17 / DAS / no surrender | No surrender. |
+| H17 / no DAS / LS / 3:2 | No doubling after a split. |
+| H17 / DAS / LS / 6:5 | Natural blackjack pays 6:5. |
 
-All are explicit generic training profiles, not a claim that a named casino currently offers them. They use US hole-card/peek rules, any-two-card doubling, up to four hands, one-card split aces and no resplitting aces. Unsupported variations such as European no-hole-card, early surrender and side bets are not configurable. See [complete table conditions](docs/TABLE_RULES.md).
+These presets keep the deck count you chose. On the opening **Cut the Shoe** screen, hold **Blue** on StickS3 or **Left** on Waveshare. Tap Grey or Right to cycle **1**, **6**, or **8** decks and tap Blue or Left to confirm. The game returns to the cut screen so you can make the cut. The [full chart gallery](docs/full-strategy-charts.md) shows each rules and deck combination.
+
+The presets provide generic practice conditions. They use US hole-card/peek rules, any-two-card doubling, up to four hands, one-card split aces and no resplitting aces. Unsupported variations such as European no-hole-card, early surrender and side bets are not configurable. See [complete table conditions](docs/TABLE_RULES.md).
 
 | Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | --- | :---: | :---: |
@@ -413,7 +414,7 @@ All are explicit generic training profiles, not a claim that a named casino curr
 
 ### Player cut, dealer marker and shoe information
 
-The movable **player cut** rotates the shuffled stack. It does not set penetration or reveal an advantageous cut. The **dealer marker** determines when a new shoe is due: choose 50/60/70/75/80/85/90%, default 75%. Crossing it finishes the current round, then requests a new shuffle/cut. Seeing the cut screen again after play is expected.
+The movable **player cut** rotates the shuffled stack. A six- or eight-deck cut leaves at least 52 cards on either side. A one-deck cut leaves at least 10. The separate **dealer marker** tells the game when to shuffle after a finished round. The six- and eight-deck setting defaults to 75%. One-deck play is solo and caps the marker at 20 of 52 cards to keep a full round’s reserve. In one-deck play, Guide uses the one-deck basic chart and you can still track running and true count.
 
 The **SHOE IS READY** notice follows a cut and an unseen burn. **Shoe information** reports the shoe number, physical dealt/remaining count, marker and shuffle state. Its information can assist count/deck exercises and a live decision.
 
@@ -496,7 +497,7 @@ Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Session → Repo
 
 ![Simulated bankrolls for flat $5 basic strategy, flat $5 Hi-Lo, and a $5–$60 Hi-Lo bet spread](docs/media/reference/long-run-bankroll.png)
 
-With $1,000 to start and up to 10,000 rounds, the $5–$60 spread gained **$536.93 on average**. The **median finish was $1,040**, and **45.23%** of the simulated sessions stopped when their balance fell below the $5 table minimum. See the [simulation rules and results](docs/long-run-ev-guide.md).
+With $1,000 to start and up to 10,000 rounds, the $5–$60 spread gained **$536.93 on average**. The **median finish was $1,040**, and **45.23%** of the simulated sessions stopped when their balance fell below the $5 table minimum. See the [simulation rules and results](docs/long-run-ev-guide.md). Hold Blue or Left on a report to [compare different deck counts and starting bets](docs/long-run-comparisons.md).
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |

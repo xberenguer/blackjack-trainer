@@ -38,11 +38,11 @@ Your cards sit below the dealer’s cards. Number cards use their rank, face car
 | Surrender | Give up an eligible opening hand and lose half the wager. |
 | Insurance | When the dealer shows an ace, you can wager half your bet on dealer blackjack. It pays 2:1 profit when the dealer has it. |
 
-The default table uses six decks, 3:2 blackjack, dealer hits soft 17, double after split, and late surrender. **Table → Current rules** shows what is active. **Table → Shoe info** shows deck count and depth. A different table can change the correct move, so use the in-game basic chart for the table you selected.
+The default table uses six decks, 3:2 blackjack, dealer hits soft 17, double after split, and late surrender. Hold Blue or Left on the opening **Cut the Shoe** screen to choose one, six, or eight decks. Tap Grey or Right to change the deck count and Blue or Left to confirm. **Table → Current rules** shows what is active. **Table → Shoe info** shows deck count and depth. A different table can change the correct move, so use the in-game basic chart for the table you selected.
 
 ## Look up a play
 
-Hold Grey or Right and choose **Reference**. Open **Hard totals**, **Soft totals**, **Pairs**, **Chart key**, **Hi-Lo counts**, **Bet ramp**, or **Hi-Lo deviations** directly. On the charts, Grey or Right moves back a page, Blue or Left moves forward, and holding Grey or Right returns to the Reference menu.
+Hold Grey or Right and choose **Reference**. Open **[Full strategy chart](full-strategy-charts.md)** for the complete chart for the current rules, or choose **Hard totals**, **Soft totals**, **Pairs**, **Chart key**, **Hi-Lo counts**, **Bet ramp**, or **Hi-Lo deviations** directly. On the charts, Grey or Right moves back a page, Blue or Left moves forward, and holding Grey or Right returns to the Reference menu.
 
 Read a [basic strategy chart](basic-strategy.md) by finding your hand on the left and the dealer’s upcard across the top. The chart key explains conditional choices and the backup play if an action is unavailable. An eligible pair gets its own chart row. If splitting is unavailable, use the appropriate total.
 
@@ -79,6 +79,6 @@ Under **Training → Progress**, review accuracy and first answers by skill. Att
 | Training → Advice & EV → Action EV | How do the game’s modelled action values compare in this decision? |
 | Session → Reports → Long-run EV | What happened when the trainer played thousands of sessions under the same default rules? |
 
-The [bankroll graphs](long-run-ev-guide.md) show the middle result, the average gain or loss, a range of outcomes, and how often the money fell below the next minimum bet.
+The [bankroll graphs](long-run-ev-guide.md) show the middle result, the average gain or loss, a range of outcomes, and how often the money fell below the next minimum bet. Hold Blue or Left on the graph to [compare 1, 6 and 8 decks and different starting bets](long-run-comparisons.md).
 
 The screenshots in this guide are native application renders. [Artwork, font and audio provenance](asset-provenance.md) continues to apply to the rendered resources.

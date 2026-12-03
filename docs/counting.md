@@ -30,6 +30,8 @@ Seeing the same +8 with two decks left gives a higher true count than with four 
 
 In **Guide**, RC means running count and TC means true count. To practice without seeing them at the table, change **Training → Live counts**. Under **Training → Practice → Counting**, choose running count, decks remaining, or true count. Grey or Right lowers the answer, Blue or Left raises it, and both together submit.
 
+One-deck Guide uses one-deck basic strategy. The running and true counts are still available, and the published Hi-Lo deviations apply to six- and eight-deck shoes.
+
 ## Choose the wager before the deal
 
 The example under **Reference → Bet ramp** uses these multiples of the table minimum. With a $5 minimum, +2 calls for four units, or $20. The trainer’s bet-sizing reference also checks table limits and available chips.

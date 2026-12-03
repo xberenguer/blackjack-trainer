@@ -30,6 +30,7 @@ pub struct FirstAnswer {
     pub token: u64,
     pub round: u32,
     pub profile: Profile,
+    pub decks: u8,
     pub policy: Policy,
     pub category: training::Category,
     pub choice: Choice,
@@ -229,6 +230,7 @@ impl Metrics {
             token: d.attempt.token,
             round: d.attempt.round,
             profile: d.attempt.profile,
+            decks: d.attempt.decks,
             policy: d.attempt.policy,
             category: d.category,
             choice: d.attempt.choice,
@@ -346,6 +348,7 @@ impl crate::resume_private::Wire for FirstAnswer {
             token: crate::resume_private::Wire::initial(),
             round: crate::resume_private::Wire::initial(),
             profile: crate::resume_private::Wire::initial(),
+            decks: crate::resume_private::Wire::initial(),
             policy: crate::resume_private::Wire::initial(),
             category: crate::resume_private::Wire::initial(),
             choice: crate::resume_private::Wire::initial(),
@@ -365,6 +368,7 @@ impl crate::resume_private::Wire for FirstAnswer {
             token,
             round,
             profile,
+            decks,
             policy,
             category,
             choice,
@@ -381,6 +385,7 @@ impl crate::resume_private::Wire for FirstAnswer {
         token.put(w)?;
         round.put(w)?;
         profile.put(w)?;
+        decks.put(w)?;
         policy.put(w)?;
         category.put(w)?;
         choice.put(w)?;
@@ -403,6 +408,7 @@ impl crate::resume_private::Wire for FirstAnswer {
             token,
             round,
             profile,
+            decks,
             policy,
             category,
             choice,
@@ -419,6 +425,7 @@ impl crate::resume_private::Wire for FirstAnswer {
         token.read_into(r)?;
         round.read_into(r)?;
         profile.read_into(r)?;
+        decks.read_into(r)?;
         policy.read_into(r)?;
         category.read_into(r)?;
         choice.read_into(r)?;
@@ -438,6 +445,7 @@ impl crate::resume_private::Wire for FirstAnswer {
             token: crate::resume_private::Wire::get(r)?,
             round: crate::resume_private::Wire::get(r)?,
             profile: crate::resume_private::Wire::get(r)?,
+            decks: crate::resume_private::Wire::get(r)?,
             policy: crate::resume_private::Wire::get(r)?,
             category: crate::resume_private::Wire::get(r)?,
             choice: crate::resume_private::Wire::get(r)?,
@@ -670,7 +678,10 @@ impl Metrics {
             let Some(a) = self.newest(i) else {
                 return false;
             };
-            if a.token == 0
+            if crate::rules::Rules::for_profile(a.profile)
+                .with_decks(a.decks)
+                .is_none()
+                || a.token == 0
                 || a.token >= token
                 || !a.hand.resume_valid()
                 || a.hand.count() == 0

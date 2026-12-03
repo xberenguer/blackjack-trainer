@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "version": "0.12.9",
+  "version": "0.12.10",
   "wasm": {
     "file": "stardust-rust.wasm",
-    "bytes": 5853546,
-    "sha256": "f67dde908db2335b5710c341afe835323e1685391faf5cd6ea5bfd6c3ca4958c"
+    "bytes": 5847258,
+    "sha256": "dd9bc251cb80ebe6f926a4cf032c554032b07ed8a48aed13342c58e976d6d7c8"
   },
   "inputs": {
-    "Cargo.lock": "3942615b92259378f48d9083c36f6c2fe6449e7a61bf9bb2cf57460b05f95a09",
-    "Cargo.toml": "aab91a9bacbed106251ebc5b6462c642bf384a399a7550d8f2b4ce77b9c3ae51",
+    "Cargo.lock": "1cdfaff6e61ac4358edc6ffc23f6c4a1ade2350cfeb13ed1304a6f8e9c9fe6d1",
+    "Cargo.toml": "dfab549f83b536c3a390eb5f24bed09735245c51ed299138ef484f4cde3d25c9",
     "assets/audio.bin": "88c32cc9c7237505f9e4b862f9af0818e70564d1459693462ddc6991c66ae344",
     "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
     "assets/manifest.json": "012650fd22788a74bee3750193fe866776cba4831d13d102e328a2e5dd910080",
     "assets/sprites.bin": "5a4aefe3ba89e10b419cc55ca24547adcd089a2779405d893823e84d7199c8e6",
     "browser/app.js": "5a56de7e1d5d480b15a8ff2122c5dbd99575c9150c3e809b841a2d20c8774527",
-    "browser/bridge/Cargo.lock": "9cf32d2532ba2f1984f86cfe926a38d1ddfe3fc547e3fdd15235f908d4325292",
-    "browser/bridge/Cargo.toml": "28535ecac8c9a8f30a5e13c8e9f320144e27e2f65d7fc8817a85165de774e245",
+    "browser/bridge/Cargo.lock": "3a74abe5e96d07a6c150ba4b3fb1252e9f1d994472751f02d6c60fe12e6bb911",
+    "browser/bridge/Cargo.toml": "e4e2b37e7b8ef7f2b5660ef6f2799e1e59cda1de211a27c85274f2fb79636e43",
     "browser/bridge/src/lib.rs": "584425945e3f947535590faccea3ce0cb5c22a063bec8c724c8f8da59ae48a0a",
     "browser/bridge/src/store.rs": "0d4c387f9a35ce8bc3fa0e11dd569739f71f771665a39cf33a414399986979c3",
     "browser/build.py": "002f7b8213f70ee3cdb303f58df6b0819cd4f8e6eeb9b7f930ac3cfb564484e8",

@@ -4,7 +4,7 @@
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version. Choose your device in the flasher to download the matching firmware.
 
-**Current version 0.12.9.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.10.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -534,10 +534,10 @@ In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 p
 
 The StickS3 rolls a fresh felt and card-back pairing on each boot.
 
-- **About 75%** — the default blue felt with blue backs.
-- **20%** — one of three equally likely pairs: black and charcoal, red and red, or green and gold.
-- **5%** — a random pair from the other 12 standard combinations.
-- **0.4%** — a mystery color combination.
+- **75%** for blue felt and blue backs.
+- **7% each** for black and charcoal, red and red, and green and gold (**21% total**).
+- **0.3% each** for the other 12 standard pairs (**3.6% total**).
+- **0.4%** for a mystery color combination.
 
 ### Speed
 

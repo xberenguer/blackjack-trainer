@@ -1,8 +1,13 @@
 # Blackjack Trainer
 
-**[Open the flasher](https://xn--sg8hhb.ws/flasher/) · [Install on StickS3](docs/INSTALL.md#sticks3) · [Install on Waveshare 1.75C](docs/WAVESHARE.md#install-or-update) · [Play in your browser](https://xberenguer.github.io/blackjack-trainer/)**
+<p>
+  <a href="https://xn--sg8hhb.ws/flasher/?project=blackjack"><img src="docs/media/links/install.png" alt="Click here to install" width="218" height="48"></a>
+  <a href="https://xberenguer.github.io/blackjack-trainer/"><img src="docs/media/links/play.png" alt="Play in your browser" width="220" height="48"></a>
+</p>
 
-Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version. Choose your device in the flasher to download the matching firmware.
+To install, open the flasher in desktop Chrome or Edge and connect your device over USB. Choose **StickS3** or **Waveshare 1.75C**, then click **Install** on Blackjack Trainer.
+
+Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
 **Current version 0.12.10.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 

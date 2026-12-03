@@ -156,6 +156,7 @@ pub struct PublicStatus {
     pub fast_mode: u32,
 }
 static mut ACK_FRAME: [u16; 32400] = [0; 32400];
+static mut ACK_FRAME_IS_PORTRAIT: bool = false;
 static mut ACK: PublicStatus = PublicStatus {
     phase: 0,
     mode: 0,
@@ -186,8 +187,8 @@ fn acknowledge() {
     };
     unsafe {
         *core::ptr::addr_of_mut!(ACK) = snapshot;
-        (&mut *core::ptr::addr_of_mut!(ACK_FRAME)).copy_from_slice(&a.frame.pixels);
     }
+    acknowledge_frame();
 }
 pub fn acknowledged() -> Option<PublicStatus> {
     if output_pending() {
@@ -1002,7 +1003,11 @@ pub fn acknowledged_packet() -> Option<[u8; persistence::SIZE]> {
     let save = Save::decode(&s.raw[..s.rawlen])?;
     // Preserve same-sized legacy bytes under their acknowledged identity until
     // an explicit canonical migration has actually committed.
-    if s.rawlen == persistence::SIZE { Some(s.raw) } else { save.encode() }
+    if s.rawlen == persistence::SIZE {
+        Some(s.raw)
+    } else {
+        save.encode()
+    }
 }
 
 // Computed before the asynchronous origin-lock wait: never expose a new protected
@@ -1035,6 +1040,23 @@ pub fn frame() -> *const u16 {
         app().frame.pixels.as_ptr()
     }
 }
+fn current_frame_is_portrait() -> bool {
+    !state().output_blocked && state().chooser.is_none() && app().frame_is_portrait()
+}
+fn acknowledge_frame() {
+    let portrait = current_frame_is_portrait();
+    unsafe {
+        (&mut *core::ptr::addr_of_mut!(ACK_FRAME)).copy_from_slice(&app().frame.pixels);
+        *core::ptr::addr_of_mut!(ACK_FRAME_IS_PORTRAIT) = portrait;
+    }
+}
+pub fn frame_is_portrait() -> bool {
+    if output_pending() && !state().output_blocked {
+        unsafe { *core::ptr::addr_of!(ACK_FRAME_IS_PORTRAIT) }
+    } else {
+        current_frame_is_portrait()
+    }
+}
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_store_output_pending() -> u32 {
     u32::from(output_pending())
@@ -1045,9 +1067,7 @@ pub fn rendered_frame() {
         app().render_unsaved_banner();
     }
     if !output_pending() {
-        unsafe {
-            (&mut *core::ptr::addr_of_mut!(ACK_FRAME)).copy_from_slice(&app().frame.pixels);
-        }
+        acknowledge_frame();
     }
 }
 

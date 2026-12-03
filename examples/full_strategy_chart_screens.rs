@@ -61,7 +61,7 @@ fn main() {
             if round {
                 renderer.render(app, &mut round_frame);
                 write_ppm(&path, 466, 466, round_frame.pixels.iter().copied());
-            } else if app.view_name() == "FullStrategyChart" {
+            } else if app.frame_is_portrait() {
                 let pixels = &app.frame.pixels;
                 let portrait = (0..WIDTH)
                     .flat_map(|y| (0..HEIGHT).map(move |x| pixels[x * WIDTH + WIDTH - 1 - y]));
@@ -80,8 +80,8 @@ fn main() {
         assert_eq!(app.view_name(), "Cut");
         app.event(SELECT);
         app.event(BACK);
-        choose(&mut app, "Reference");
-        assert_eq!(app.menu_item(), "Full strategy chart");
+        choose(&mut app, "Charts & guide");
+        assert_eq!(app.menu_item(), "Strategy charts");
         app.event(SELECT);
         assert_eq!(app.view_name(), "FullStrategyChart");
         assert_eq!(app.game.rules.profile, Profile::SixH17);

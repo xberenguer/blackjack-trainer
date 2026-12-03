@@ -9,9 +9,11 @@
   const screenControls = {
     Cut: ['Grey moves the marker · Blue cuts', 'Hold Grey for menu · Hold Blue on the first cut to choose decks'],
     OpeningDecks: ['Grey changes decks · Blue confirms', 'Hold Grey to cancel'],
-    FullStrategyChart: ['Grey shows the previous chart · Blue shows the next chart', 'Hold Grey to return to Reference'],
-    LongRunEv: ['Grey changes plan · Blue changes round limit', 'Hold Grey for Reports · Hold Blue for simulation setup'],
-    LongRunEvSetup: ['Grey moves to the next option · Blue changes it', 'Hold Grey to return to the graph']
+    ChartGuide: ['Grey shows the next lesson · Blue opens the strategy chart', 'Hold Grey for Charts & guide'],
+    FullStrategyChart: ['Grey shows the previous chart or page · Blue shows the next', 'Hold Grey for Charts & guide · Hold Blue for zoom or overview'],
+    LongRunEv: ['Grey changes plan · Blue changes round limit', 'Hold Grey for Charts & guide · Hold Blue for simulation setup'],
+    LongRunEvSetup: ['Grey moves to the next option · Blue selects it', 'Hold Grey to return to the graph'],
+    LongRunEvDetails: ['Grey shows the next guide page · Blue returns to setup', 'Hold Grey to return to setup']
   };
   let shownControls;
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -84,7 +86,7 @@
       holdHint.textContent = hints[1];
       shownControls = hints;
     }
-    const portrait = state.view === 'FullStrategyChart';
+    const portrait = wasm.sb_frame_is_portrait() === 1;
     const image = portrait ? portraitImage : landscapeImage;
     if (canvas.width !== image.width) {
       canvas.width = image.width;

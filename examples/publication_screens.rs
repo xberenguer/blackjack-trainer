@@ -370,8 +370,8 @@ mod gallery {
         g.shot(&mut b, "shoe-info", "ShoeInfo");
         b.route(&["Table", "Current rules"]);
         g.pages(&mut b, "rules", "Rules", 7);
-        b.route(&["Help", "Controls"]);
-        g.pages(&mut b, "controls", "Controls", 4);
+        b.route(&["Charts & guide", "Controls"]);
+        g.pages(&mut b, "controls", "Controls", 6);
         // Full nested settings, keeping actual fresh 20%/Fast defaults in primary shots.
         let mut b = fresh(7);
         b.route(&["Settings"]);

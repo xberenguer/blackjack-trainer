@@ -4,7 +4,7 @@
 
 Use these tables to choose a play from your cards and the dealer's face-up card. They match the default table with **six decks, dealer hits soft 17, blackjack pays 3:2, double after split and late surrender**.
 
-For 1, 6, and 8 decks and the other rules presets, see the [full strategy charts](full-strategy-charts.md).
+On either device, open **Charts & guide → Read a chart** for step-by-step examples. **Strategy charts** covers 1, 6 and 8 decks and all five rules presets. Hold Blue or Left on a chart to see larger rows and the key. [Full strategy charts](full-strategy-charts.md)
 
 Look for a pair first. If your cards are not a pair, use the soft table when an ace still counts as 11, or the hard table otherwise. Dealer `10` includes 10, jack, queen and king. `A` means ace.
 

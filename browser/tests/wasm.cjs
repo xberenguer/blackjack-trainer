@@ -31,9 +31,25 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   const boot = (seed = 2) => { clock = 0; w.sb_boot(seed, 0); };
   const save = () => { const size=w.sb_save_size(); assert.equal(size,SIZE); assert.equal(w.sb_save_export(),size); return Buffer.from(new Uint8Array(w.memory.buffer,w.sb_save_buffer(),size)); };
   const load = bytes => { new Uint8Array(w.memory.buffer).set(bytes, w.sb_save_buffer()); return w.sb_save_import(bytes.length); };
+  const capture = () => {
+    w.sb_render();
+    return Buffer.from(new Uint8Array(w.memory.buffer, w.sb_frame(), w.sb_frame_len() * 2)).toString('base64');
+  };
+  const uniquePages = (count, button, portrait = 0) => {
+    const first = capture();
+    const pages = new Set();
+    for (let page = 0; page < count; page++) {
+      assert.equal(w.sb_frame_is_portrait(), portrait);
+      pages.add(capture());
+      tap(button);
+    }
+    assert.equal(pages.size, count);
+    assert.equal(capture(), first, 'the final tap returns to the first page');
+  };
   boot();
   assert.equal(w.memory.buffer.byteLength, 16 * 1024 * 1024);
   assert.equal(w.sb_frame_len(), 240 * 135);
+  assert.equal(w.sb_frame_is_portrait(), 0);
   assert.equal(view(), 'Cut');
   assert.equal(w.sb_bankroll(), 100000n);
   assert.equal(w.sb_wager(), 500n);
@@ -59,10 +75,13 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   hold(1); assert.equal(view(),'OpeningDecks'); tap(2); tap(2); tap();
   assert.equal(view(),'Cut'); const oneDeck=save(); assert.equal(oneDeck[334],1);
   boot(); assert.equal(load(oneDeck),1); assert.equal(save()[334],1);
-  tap(); hold(2); select('Reference'); assert.equal(item(),'Full strategy chart'); tap();
+  tap(); hold(2); select('Charts & guide'); assert.equal(item(),'Strategy charts'); tap();
   assert.equal(view(),'FullStrategyChart');
-  const sheets=new Set(); for(let i=0;i<15;i++){ w.sb_render(); sheets.add(Buffer.from(new Uint8Array(w.memory.buffer,w.sb_frame(),64800)).toString('base64')); tap(); }
-  assert.equal(sheets.size,15); hold(2); assert.equal(view(),'Reference');
+  uniquePages(15, 1, 1);
+  const overview = capture();
+  hold(1); assert.equal(view(),'FullStrategyChart'); uniquePages(9, 1);
+  hold(1); assert.equal(w.sb_frame_is_portrait(), 1); assert.equal(capture(), overview);
+  hold(2); assert.equal(view(),'Reference'); assert.equal(w.sb_frame_is_portrait(), 0);
   boot();
   // Count question: all game/menu and chord decisions are inside Rust.
   hold(2); select('Training'); select('Practice'); select('Count'); assert.equal(view(), 'CountPractice');
@@ -120,23 +139,37 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     do {assert(items.length<24, `menu does not cycle in ${view()}`);items.push(item());tap(2);}while(w.sb_focus()!==first);
     return items;
   };
-  const rootRows=['Back to game','Bet','Training','Reference','Table','Session','Settings','Help'];
+  const rootRows=['Back to game','Bet','Training','Charts & guide','Table','Session','Settings'];
   boot();home();assert.deepEqual(rows(),rootRows);
   select('Training');assert.deepEqual(rows(),['Mode','Strategy','Live counts','Practice','Progress','Advice & EV','Back']);
   select('Live counts');assert.deepEqual(rows(),['Normal play','Guide mode','Count info','Back']);select('Count info');assert.equal(view(),'CountInfo');tap();assert.equal(view(),'LiveCounts');select('Back');
   select('Practice');assert.deepEqual(rows(),['Counting','Bet sizing','Deviations','Back']);select('Back');
   select('Progress');assert.deepEqual(rows(),['Hand play','Counting','Bet sizing','Deviations','Reset training stats','Back']);select('Hand play');assert.deepEqual(rows(),['Accuracy','History','Back']);
-  home();select('Reference');select('Hard totals');assert.equal(view(),'BasicReference');
-  tap();assert.equal(view(),'BasicReference');hold(2);assert.equal(view(),'Reference');
-  select('Hi-Lo counts');assert.equal(view(),'CountReference');hold(2);assert.equal(view(),'Reference');
+  home();select('Charts & guide');assert.deepEqual(rows(),['Strategy charts','Read a chart','Counting guide','Betting guide','Count deviations','Expected results','Controls','Training modes','Back']);
+  select('Read a chart');assert.equal(view(),'ChartGuide');uniquePages(8, 2);
+  tap();assert.equal(view(),'FullStrategyChart');assert.equal(w.sb_frame_is_portrait(),1);hold(2);assert.equal(view(),'Reference');
+  select('Counting guide');assert.equal(view(),'CountReference');uniquePages(3, 1);hold(2);assert.equal(view(),'Reference');
+  select('Betting guide');assert.equal(view(),'CountReference');uniquePages(3, 1);hold(2);assert.equal(view(),'Reference');
+  select('Count deviations');assert.equal(view(),'CountReference');uniquePages(9, 1);hold(2);assert.equal(view(),'Reference');
   home();select('Settings');assert.deepEqual(rows(),['Display','Sound','Speed','Save/resume','Back']);
   select('Sound');assert.deepEqual(rows(),['Master sound','Volume','Categories','Test sounds','Back']);select('Categories');assert.deepEqual(rows(),['Menus','Cards','Results','Back']);select('Back');select('Test sounds');assert.deepEqual(rows(),['Deal','Win','Menu','Back']);
   home();select('Table');assert.deepEqual(rows(),['Table setup','Current rules','Shoe info','Review cards','Back']);select('Current rules');assert.equal(view(),'Rules');tap();assert.equal(view(),'TableMenu');
   home();select('Session');assert.equal(view(),'SessionMenu');assert.deepEqual(rows(),['Overview','Reports','Bankroll','New session','Back']);
-  select('Reports');select('Long-run EV');assert.equal(view(),'LongRunEv');
-  tap();assert.equal(view(),'LongRunEv');hold(2);assert.equal(view(),'AnalysisMenu');
-  home();select('Help');select('Training modes');assert.equal(view(),'TrainingModes');
-  for(let page=0;page<4;page++)tap(2);tap();assert.equal(view(),'HelpMenu');
+  select('Reports');assert.equal(view(),'AnalysisMenu');
+  assert.deepEqual(rows(),['Session statistics','Net history','Round records','Decision accuracy','Decision EV','Decision history','About these reports','Back']);
+  select('Net history');assert.equal(view(),'AnalysisGraph');tap();assert.equal(view(),'AnalysisMenu');
+  home();select('Charts & guide');select('Expected results');assert.equal(view(),'LongRunEv');
+  const reportTable = [w.sb_rounds(), w.sb_bankroll(), w.sb_wager()];
+  tap();tap();assert.equal(view(),'LongRunEv');
+  hold(1);assert.equal(view(),'LongRunEvSetup');
+  assert.deepEqual(rows(),['Decks','Starting bet','Rules','Guide & details','Back']);
+  select('Rules');select('Guide & details');assert.equal(view(),'LongRunEvDetails');
+  uniquePages(5, 2);tap();assert.equal(view(),'LongRunEvSetup');
+  select('Back');assert.equal(view(),'LongRunEv');
+  assert.deepEqual([w.sb_rounds(), w.sb_bankroll(), w.sb_wager()],reportTable);
+  hold(2);assert.equal(view(),'Reference');assert.equal(item(),'Expected results');
+  select('Controls');assert.equal(view(),'Controls');uniquePages(6, 2);tap();assert.equal(view(),'Reference');
+  select('Training modes');assert.equal(view(),'TrainingModes');uniquePages(4, 2);tap();assert.equal(view(),'Reference');
   home();select('Back to game');assert.equal(view(),'Cut');
   // Real confirmation actions have distinct bankroll/score scopes. Supply only
   // valid synthetic lifetime counters, keeping the fresh table/preferences.

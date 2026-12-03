@@ -1,14 +1,14 @@
-# Menus — 0.12.2
+# Menus
 
-The menu is organized around the task you want to do. Hold **Grey** on Stick, or the **small right button** on Waveshare, to open it. Legal Double/Split/Surrender actions still come first during a hand.
+After accepting the cut, hold **Grey** on StickS3 or **Right** on Waveshare to open the menu. Legal Double, Split and Surrender actions come first during a hand.
 
 **Next:** tap Grey/right. **Select:** tap Blue/large left. **Back one level:** hold Grey/right. The parent selection is remembered. Hold the same button from the main menu to return to play. Hold Blue/left at the table to change teaching modes without opening a menu.
 
-A `>` means another screen opens. A row showing a value, such as **Speed: Fast**, changes that value. Lists retain the faded next-row preview: four complete rows on Stick and six on Waveshare.
+A `>` opens another screen. A row showing a value, such as **Speed: Fast**, changes that value. StickS3 shows up to five complete rows and Waveshare up to seven. Tap through the list to reach later rows.
 
 ![Actual menu walkthrough](media/menus/menu-walk-round.gif)
 
-*Actual Rust frames from a synthetic button-input walkthrough: Main → Settings → Sound → Categories, then back through the same parents. This is not a hardware recording or a player save.*
+*Open Settings → Sound → Categories, then hold Right to step back through the menus.*
 
 ## Main menu
 
@@ -16,11 +16,26 @@ A `>` means another screen opens. A row showing a value, such as **Speed: Fast**
 |---|---|
 | Back to game | Return to the table, cut or review you left. |
 | Bet | Choose a preset or custom bet between rounds. |
-| Training | Teaching mode, policy, count aids, practice, learning progress and advice. |
+| Training | Teaching mode, strategy, count aids, practice, learning progress and advice. |
+| Charts & guide | Charts, lessons, simulated results and controls. |
 | Table | Configure the table or inspect its rules, shoe and revealed cards. |
 | Session | Current financial results, reports, bankroll and starting a new session. |
 | Settings | Device presentation, sound and speed. |
-| Help | Controls and the four teaching-mode explanations. |
+
+## Charts & guide
+
+| Entry | What it opens |
+|---|---|
+| Strategy charts | Complete basic-strategy charts for all 15 deck and rules combinations. Hold Blue or Left to zoom or return to the overview. |
+| Read a chart | Find the right row and read three example hands with the live table rules. Tap Blue or Left to open the chart. |
+| Counting guide | Hi-Lo card tags, true count and a worked conversion. |
+| Betting guide | Wager steps, the example ramp and insurance. |
+| Count deviations | The index key and the Hi-Lo plays it explains. |
+| Expected results | Compare simulated bankrolls. Hold Blue or Left for Simulation Setup. Guide & details explains the selected example and outcomes. |
+| Controls | Six pages of table buttons, menu controls, opening shortcuts and chart navigation. |
+| Training modes | Off, Test, Coach and Guide, including Guide's manual wager suggestions. |
+
+[Strategy charts](full-strategy-charts.md) · [Hi-Lo guide](counting.md) · [Read a bankroll graph](long-run-ev-guide.md)
 
 ## Training
 
@@ -45,14 +60,13 @@ A `>` means another screen opens. A row showing a value, such as **Speed: Fast**
 | Table → Shoe info | Inspect depth, remaining cards and shuffle state; this is a count aid. |
 | Table → Review cards | Inspect already revealed cards. |
 | Session → Overview | Current bankroll, rounds, net and win/loss/push totals. Grey/right changes page. |
-| Session → Reports | Existing session analysis and retained round/decision evidence. |
+| Session → Reports | Session statistics, Net history, Round records, Decision accuracy, Decision EV, Decision history and About these reports. |
 | Session → Bankroll | Balance details and Add $1000. Deposits are separate from winnings. |
 | Session → New session | Confirm a fresh $1000 session and shoe. |
-| Settings → Display | Brightness, screen orientation, saved background color and a live card-back preview on both models. |
+| Settings → Display | Brightness, screen orientation, background color and a live card-back preview on both models. |
 | Settings → Sound | Master sound and volume. Categories and Test sounds each have their own submenu. |
 | Settings → Speed | Fast or Normal; Fast remains the default. |
 | Settings → Save/resume (browser) | Opt-in exact private resume. On both devices, settings and training scores last until restart. |
-| Help → Controls / Training modes | App controls and concise Off/Test/Coach/Guide explanations. Page counters show how many pages remain. |
 
 ## Two different reset actions
 
@@ -63,15 +77,16 @@ A `>` means another screen opens. A row showing a value, such as **Speed: Fast**
 
 Both are available between hands and open with **Cancel selected**. Merely opening a confirmation erases nothing. New-session counting starts from the fresh shoe. There is no cash-out or “Color up & leave” action in normal navigation.
 
-## Every menu, on both displays
+## Menu gallery
 
-These images show synthetic sessions from the shared controller and renderers. Stick previews enlarge the 240×135 display by 3×. Waveshare previews preserve the native 466×466 circle and add a charcoal surround. [Image/source provenance](menu-screens.json).
+Current menus rendered by the game on both display sizes. [Image provenance](menu-screens.json)
 
-### Main menu
+### Main menu and Charts & guide
 
-| StickS3 | Waveshare 1.75C |
-|---|---|
-| [![Main menu on Stick](media/menus/stick/menu-main.png)](media/menus/stick/native/menu-main.png) | [![Main menu on Waveshare](media/menus/round/menu-main.png)](media/menus/round/menu-main.png) |
+| Screen | M5Stack StickS3 | Waveshare 1.75C |
+| --- | :---: | :---: |
+| Main menu | <a href="media/reference/menu-main-sticks3.png"><img src="media/reference/menu-main-sticks3.png" alt="StickS3 Main menu" width="280"></a> | <a href="media/reference/menu-main-waveshare.png"><img src="media/reference/menu-main-waveshare.png" alt="Waveshare Main menu" width="280"></a> |
+| Charts & guide | <a href="media/reference/charts-guide-sticks3.png"><img src="media/reference/charts-guide-sticks3.png" alt="StickS3 Charts & guide" width="280"></a> | <a href="media/reference/charts-guide-waveshare.png"><img src="media/reference/charts-guide-waveshare.png" alt="Waveshare Charts & guide" width="280"></a> |
 
 ### Training
 
@@ -151,6 +166,12 @@ These images show synthetic sessions from the shared controller and renderers. S
 |---|---|
 | [![Bankroll on Stick](media/menus/stick/bankroll.png)](media/menus/stick/native/bankroll.png) | [![Bankroll on Waveshare](media/menus/round/bankroll.png)](media/menus/round/bankroll.png) |
 
+### Session reports
+
+| StickS3 | Waveshare 1.75C |
+|---|---|
+| [![Session Reports on StickS3](media/menus/stick/session-reports.png)](media/menus/stick/native/session-reports.png) | [![Session Reports on Waveshare](media/menus/round/session-reports.png)](media/menus/round/session-reports.png) |
+
 ### Settings
 
 | StickS3 | Waveshare 1.75C |
@@ -188,12 +209,6 @@ Open **Settings → Display → Colors**. Tap Grey/Right to highlight **Card bac
 | StickS3 | Waveshare 1.75C |
 | :---: | :---: |
 | [![Charcoal card back preview on StickS3](media/colors/stick-card-back-charcoal.png)](media/colors/stick-card-back-charcoal.png) | [![Charcoal card back preview on Waveshare](media/colors/waveshare-card-back-charcoal.png)](media/colors/waveshare-card-back-charcoal.png) |
-
-### Help
-
-| StickS3 | Waveshare 1.75C |
-|---|---|
-| [![Help on Stick](media/menus/stick/help.png)](media/menus/stick/native/help.png) | [![Help on Waveshare](media/menus/round/help.png)](media/menus/round/help.png) |
 
 ### Training modes: Off
 

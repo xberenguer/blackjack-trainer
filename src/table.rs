@@ -419,6 +419,11 @@ pub fn draw(
         true,
         Align::Right,
     );
+    let predeal = if o.reveal.is_none() && o.toast.is_none() {
+        crate::guide::predeal_wager(g, tracker, o.mode, o.policy)
+    } else {
+        None
+    };
     if g.hand_count == 0 {
         p.count(g, tracker, o, &mut exposure);
         p.label(
@@ -445,6 +450,14 @@ pub fn draw(
             true,
             Align::Center,
         );
+        if let Some(hint) = predeal.as_ref().filter(|_| g.bankroll >= g.rules.minimum) {
+            let line = hint.line();
+            let mut size = 12;
+            while size > 8 && text_width(line.as_str(), size, true) > 150 {
+                size -= 1;
+            }
+            p.label((80, 94), line.as_str(), size, GOLD, true, Align::Center);
+        }
         p.actions(
             &[if g.bankroll < g.rules.minimum {
                 "REFILL $1000"
@@ -541,12 +554,12 @@ pub fn draw(
     if o.reveal.is_none() && g.phase == Phase::Result {
         text.clear();
         let _ = write!(text, "{}", Cash(g.round_net, true));
-        size = 22;
+        size = if predeal.is_some() { 19 } else { 22 };
         while size > 10 && text_width(text.as_str(), size, true) > 77 {
             size -= 1
         }
         p.label(
-            (237, 82),
+            (237, if predeal.is_some() { 76 } else { 82 }),
             text.as_str(),
             size,
             if g.round_net >= 0 { GREEN } else { RED },
@@ -566,11 +579,35 @@ pub fn draw(
         } else {
             outcome_name(h.outcome)
         };
-        size = 18;
+        size = if predeal.is_some() { 14 } else { 18 };
         while size > 10 && text_width(outcome, size, true) > 77 {
             size -= 1
         }
-        p.label((237, 111), outcome, size, GOLD, true, Align::Right);
+        p.label(
+            (237, if predeal.is_some() { 97 } else { 111 }),
+            outcome,
+            size,
+            GOLD,
+            true,
+            Align::Right,
+        );
+        if let Some(hint) = predeal.as_ref() {
+            if let Some(approach) = hint.approach {
+                p.label((237, 111), approach, 8, MUTED, true, Align::Right);
+            }
+            let mut size = 10;
+            while size > 7 && text_width(hint.action.as_str(), size, true) > 75 {
+                size -= 1;
+            }
+            p.label(
+                (237, 122),
+                hint.action.as_str(),
+                size,
+                GOLD,
+                true,
+                Align::Right,
+            );
+        }
     }
     if o.reveal.is_some() {
         p.label((202, 100), "DEALING", 14, GOLD, true, Align::Center);

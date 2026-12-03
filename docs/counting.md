@@ -6,6 +6,8 @@ Basic strategy starts with your hand, the dealer’s upcard, and the table rules
 
 ## Add the exposed cards
 
+Open **Charts & guide → Counting guide** for card tags, true count and a worked conversion.
+
 | Exposed rank | Add to the running count |
 | --- | ---: |
 | 2, 3, 4, 5, 6 | +1 |
@@ -34,7 +36,11 @@ One-deck Guide uses one-deck basic strategy. The running and true counts are sti
 
 ## Choose the wager before the deal
 
-The example under **Reference → Bet ramp** uses these multiples of the table minimum. With a $5 minimum, +2 calls for four units, or $20. The trainer’s bet-sizing reference also checks table limits and available chips.
+Open **Charts & guide → Betting guide** for the steps, example ramp and insurance. The ramp uses these multiples of the table minimum. With a $5 minimum, +2 calls for four units, or $20. The trainer’s bet-sizing reference also checks table limits and available chips.
+
+| Screen | M5Stack StickS3 | Waveshare 1.75C |
+| --- | :---: | :---: |
+| Bet sizing steps | <a href="media/reference/betting-steps-sticks3.png"><img src="media/reference/betting-steps-sticks3.png" alt="StickS3 Bet sizing steps" width="280"></a> | <a href="media/reference/betting-steps-waveshare.png"><img src="media/reference/betting-steps-waveshare.png" alt="Waveshare Bet sizing steps" width="280"></a> |
 
 | Whole true count | 0 or below | +1 | +2 | +3 | +4 or higher |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -91,7 +97,7 @@ An available basic split takes priority for eligible pairs other than tens. Use 
 | Hard 15 | A | H17 | TC ≥ -1 | Surrender | Hit |
 | Hard 15 | A | S17 | TC ≥ +2 | Surrender | Hit |
 
-Use **Reference → Hi-Lo deviations** to look up these rows. Under **Training → Practice → Deviations**, the trainer deals questions built around the same thresholds.
+Use **Charts & guide → Count deviations** to look up these rows. Under **Training → Practice → Deviations**, the trainer deals questions built around the same thresholds.
 
 | StickS3 deviation chart | Waveshare deviation chart |
 | --- | --- |

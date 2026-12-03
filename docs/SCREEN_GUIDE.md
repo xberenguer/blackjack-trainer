@@ -116,7 +116,7 @@ Large player cards, dealer upcard/back, available chips and current wager occupy
 
 [![Unified menu and legal actions — synthetic native screen](media/screens/menu.png)](media/screens/native/menu.png)
 
-Legal Double, Split and Surrender entries precede the ordinary menu when available. The version appears at the top right. Lists scroll, with a faded next row indicating more choices.
+Legal Double, Split and Surrender entries precede the ordinary menu when available. The version appears at the top right. Lists show up to five complete rows. Tap Grey to scroll when more items are available.
 
 **Buttons:** Grey advances one row; Blue selects. Hold Grey returns to the interrupted game context.
 
@@ -124,7 +124,7 @@ Legal Double, Split and Surrender entries precede the ordinary menu when availab
 
 ### Select wager
 
-**Open:** Menu → Select wager, or Grey between rounds.
+**Open:** Menu → Bet, or Grey between rounds.
 
 [![Select wager — synthetic native screen](media/screens/wager.png)](media/screens/native/wager.png)
 
@@ -136,7 +136,7 @@ Preset $5/$10/$25/$100 rows are enabled according to the current table limits. C
 
 ### Custom live wager
 
-**Open:** Select wager → Custom wager.
+**Open:** Bet → Custom wager.
 
 [![Custom live wager — synthetic native screen](media/screens/amount.png)](media/screens/native/amount.png)
 
@@ -148,7 +148,7 @@ The amount at the top changes in $5 or $25 steps, clamped to the active table li
 
 ### Exposed-card review
 
-**Open:** Menu → Review cards, with no extra seats.
+**Open:** Menu → Table → Review cards, with no extra seats.
 
 [![Exposed-card review — synthetic native screen](media/screens/cards.png)](media/screens/native/cards.png)
 
@@ -160,7 +160,7 @@ The current player-hand group and dealer group can be reviewed in larger cards. 
 
 ### Player/tablemate hand review
 
-**Open:** Menu → Review cards with extra seats, or Tablemates → Review cards.
+**Open:** Menu → Table → Review cards with extra seats, or Tablemates → Review cards.
 
 [![Player/tablemate hand review — synthetic native screen](media/screens/seat-cards.png)](media/screens/native/seat-cards.png)
 
@@ -184,7 +184,7 @@ A short reason explains why an operation was refused. This example requests card
 
 ### Add virtual chips
 
-**Open:** Session totals → Add $1000 chips, or an unfunded next hand.
+**Open:** Session → Bankroll → Add $1000, or an unfunded next hand.
 
 [![Add virtual chips — synthetic native screen](media/screens/refill.png)](media/screens/native/refill.png)
 
@@ -196,7 +196,7 @@ The refill is a deposit in the session ledger. It is not counted as gambling pro
 
 ### Color up confirmation
 
-**Open:** Menu → Color up & leave, or Session totals.
+Earlier releases had this confirmation. To restart a current session, open **Session → New session**.
 
 [![Color up confirmation — synthetic native screen](media/screens/leave.png)](media/screens/native/leave.png)
 
@@ -208,7 +208,7 @@ The confirmation separates staying at the table from cashing out the session bal
 
 ### Completed session
 
-**Open:** Confirm Cash out & leave.
+Earlier releases showed these totals after confirming cash-out.
 
 [![Completed session — synthetic native screen](media/screens/summary.png)](media/screens/native/summary.png)
 
@@ -240,7 +240,7 @@ Mode and strategy are separate choices. Fresh installations select Hi-Lo, but tr
 
 ### Requested decision hint
 
-**Open:** Training → Hint during a fully revealed decision.
+**Open:** Training → Advice & EV → Hint during a fully revealed decision.
 
 [![Requested decision hint — synthetic native screen](media/screens/hint.png)](media/screens/native/hint.png)
 
@@ -283,7 +283,7 @@ The summary separates correct, error and assisted decisions and shows the round 
 
 ### Lifetime play accuracy
 
-**Open:** Training → Accuracy.
+**Open:** Training → Progress → Hand play → Accuracy.
 
 [![Lifetime play accuracy — synthetic native screen](media/screens/training-stats-00.png)](media/screens/native/training-stats-00.png)
 
@@ -305,7 +305,7 @@ Overall, hard-total, soft-total, pair and insurance pages separate first-answer 
 
 ### Original decision history
 
-**Open:** Training → Review decisions.
+**Open:** Training → Progress → Hand play → History.
 
 [![Original decision history — synthetic native screen](media/screens/training-review.png)](media/screens/native/training-review.png)
 
@@ -317,7 +317,7 @@ The review retains the visible decision context, your first action, the policy r
 
 ### Action EV inspection
 
-**Open:** Training → Action EV during a fully revealed legal decision.
+**Open:** Training → Advice & EV → Action EV during a fully revealed legal decision.
 
 [![Action EV inspection — synthetic native screen](media/screens/action-ev-00.png)](media/screens/native/action-ev-00.png)
 
@@ -337,7 +337,7 @@ Each legal action has expected net units per original wager and the correspondin
 
 ### Recorded decision EV review
 
-**Open:** Training → EV review.
+**Open:** Training → Advice & EV → EV review.
 
 [![Recorded decision EV review — synthetic native screen](media/screens/ev-review.png)](media/screens/native/ev-review.png)
 
@@ -351,7 +351,7 @@ Available first-decision model values can be revisited alongside the original ch
 
 ### Count practice menu
 
-**Open:** Training → Count practice.
+**Open:** Training → Practice → Counting.
 
 [![Count practice menu — synthetic native screen](media/screens/count-practice.png)](media/screens/native/count-practice.png)
 
@@ -363,7 +363,7 @@ Running count, deck estimate and true-count conversion are separate exercises. C
 
 ### Count-answer editors
 
-**Open:** Count practice → Running count / Decks left / True count.
+**Open:** Training → Practice → Counting → Running count, Decks remaining or True count.
 
 [![Count-answer editors — synthetic native screen](media/screens/count-answer-running.png)](media/screens/native/count-answer-running.png)
 
@@ -403,7 +403,7 @@ The result compares your first entry with the checkpoint reference. Deck estimat
 
 ### Lifetime count accuracy
 
-**Open:** Count practice → Count accuracy.
+**Open:** Training → Progress → Counting → Accuracy.
 
 [![Lifetime count accuracy — synthetic native screen](media/screens/count-stats-00.png)](media/screens/native/count-stats-00.png)
 
@@ -424,7 +424,7 @@ Overall, RC, deck-estimate and TC pages keep count exercises separate from play-
 
 ### Count first-answer history
 
-**Open:** Count practice → Count history.
+**Open:** Training → Progress → Counting → History.
 
 [![Count first-answer history — synthetic native screen](media/screens/count-history.png)](media/screens/native/count-history.png)
 
@@ -436,7 +436,7 @@ Each page retains the original answer, reference and assistance status. Inspecti
 
 ### Explicit count information
 
-**Open:** Count practice → Show count info.
+**Open:** Training → Live counts → Count info.
 
 [![Explicit count information — synthetic native screen](media/screens/count-info.png)](media/screens/native/count-info.png)
 
@@ -450,7 +450,7 @@ RC, physical TC, decks remaining and observed-card quantities are revealed expli
 
 ### Optional wager-practice menu
 
-**Open:** Training → Wager practice.
+**Open:** Training → Practice → Bet sizing.
 
 [![Optional wager-practice menu — synthetic native screen](media/screens/wager-practice.png)](media/screens/native/wager-practice.png)
 
@@ -462,7 +462,7 @@ Predeal prompts default Off. Start checkpoint launches an exercise without requi
 
 ### Frozen predeal wager answer
 
-**Open:** Wager practice → Start checkpoint, or an enabled predeal prompt.
+**Open:** Training → Practice → Bet sizing → Practice now, or an enabled automatic question.
 
 [![Frozen predeal wager answer — synthetic native screen](media/screens/wager-answer.png)](media/screens/native/wager-answer.png)
 
@@ -506,7 +506,7 @@ The original amount and example answer are retained. Blue can play the submitted
 
 ### Wager accuracy categories
 
-**Open:** Wager practice → Wager accuracy.
+**Open:** Training → Progress → Bet sizing → Accuracy.
 
 [![Wager accuracy categories — synthetic native screen](media/screens/wager-stats-00.png)](media/screens/native/wager-stats-00.png)
 
@@ -530,7 +530,7 @@ Overall and count-band/funding categories retain correct, error and assisted cou
 
 ### Wager evidence history
 
-**Open:** Wager practice → Wager history.
+**Open:** Training → Progress → Bet sizing → History.
 
 [![Wager evidence history — synthetic native screen](media/screens/wager-history.png)](media/screens/native/wager-history.png)
 
@@ -542,7 +542,7 @@ The original predeal context, your amount and example capped answer stay togethe
 
 ### Editable example unit ramp
 
-**Open:** Wager practice → Example unit ramp.
+**Open:** Training → Practice → Bet sizing → Bet ramp.
 
 [![Editable example unit ramp — synthetic native screen](media/screens/wager-policy.png)](media/screens/native/wager-policy.png)
 
@@ -556,7 +556,7 @@ The five band rows expose the example units. The initial spread is 1/2/4/8/12 un
 
 ### Deviation practice setup
 
-**Open:** Training → Deviation drills.
+**Open:** Training → Practice → Deviations.
 
 [![Deviation practice setup — synthetic native screen](media/screens/deviation-practice.png)](media/screens/native/deviation-practice.png)
 
@@ -568,7 +568,7 @@ Target, below/at/above boundary mix and explicit practice rule profile are separ
 
 ### Target selector
 
-**Open:** Deviation drills → Target.
+**Open:** Training → Practice → Deviations → Target.
 
 [![Target selector — synthetic native screen](media/screens/deviation-target.png)](media/screens/native/deviation-target.png)
 
@@ -580,7 +580,7 @@ The selector lists 31 named targets plus Mixed targets. Availability depends on 
 
 ### Public drill question
 
-**Open:** Deviation drills → Start, Next, or missed replay.
+**Open:** Training → Practice → Deviations → Practice now or Replay last mistake.
 
 [![Public drill question — synthetic native screen](media/screens/deviation-question.png)](media/screens/native/deviation-question.png)
 
@@ -659,7 +659,7 @@ Your first choice, best action and assistance classification appear together. Fi
 
 ### First-attempt and replay statistics
 
-**Open:** Deviation drills → Accuracy.
+**Open:** Training → Progress → Deviations → Accuracy.
 
 [![First-attempt and replay statistics — synthetic native screen](media/screens/deviation-stats-00.png)](media/screens/native/deviation-stats-00.png)
 
@@ -710,7 +710,7 @@ Overall and per-target pages distinguish original attempts from replays and assi
 
 ### Original drill evidence pages
 
-**Open:** Deviation drills → History.
+**Open:** Training → Progress → Deviations → History.
 
 [![Original drill evidence pages — synthetic native screen](media/screens/deviation-history-00.png)](media/screens/native/deviation-history-00.png)
 
@@ -733,7 +733,7 @@ Each saved attempt has a six-page evidence cycle: original public context, choic
 
 ### Drill conventions and scope
 
-**Open:** Deviation drills → Policy / conventions.
+**Open:** Training → Practice → Deviations → Policy.
 
 [![Drill conventions and scope — synthetic native screen](media/screens/deviation-policy-00.png)](media/screens/native/deviation-policy-00.png)
 
@@ -756,7 +756,7 @@ Four pages explain the named Hi-Lo policy, integer-TC/RC exceptions, supported r
 
 ### Pending table profile
 
-**Open:** Menu → Table profile between rounds.
+**Open:** Table → Table setup, between rounds.
 
 [![Pending table profile — synthetic native screen](media/screens/profile.png)](media/screens/native/profile.png)
 
@@ -827,7 +827,7 @@ Up to six extra seats and the player’s place in the dealing order are configur
 
 ### Public shoe quantities
 
-**Open:** Menu → Shoe information.
+**Open:** Table → Shoe info.
 
 [![Public shoe quantities — synthetic native screen](media/screens/shoe-info.png)](media/screens/native/shoe-info.png)
 
@@ -839,7 +839,7 @@ Physical remaining, held/discard, marker and exceptional-refill quantities expla
 
 ### In-game rulebook
 
-**Open:** Menu → Table rules.
+**Open:** Table → Current rules.
 
 [![In-game rulebook — synthetic native screen](media/screens/rules-00.png)](media/screens/native/rules-00.png)
 
@@ -867,7 +867,7 @@ Seven pages cover the current profile, split/double, surrender, peek/insurance, 
 
 ### Session totals hub
 
-**Open:** Menu → Session totals.
+**Open:** Session → Overview.
 
 [![Session totals hub — synthetic native screen](media/screens/session.png)](media/screens/native/session.png)
 
@@ -879,7 +879,7 @@ The header shows settled rounds and gambling net. Bankroll details, a deposit, S
 
 ### Session funding and outcomes
 
-**Open:** Session totals → Bankroll details.
+**Open:** Session → Bankroll → Balance details.
 
 [![Session funding and outcomes — synthetic native screen](media/screens/bankroll-00.png)](media/screens/native/bankroll-00.png)
 
@@ -898,7 +898,7 @@ One page shows chips, deposits, cashouts and net; the other shows win/loss/push/
 
 ### Analysis navigation
 
-**Open:** Session totals → Session analysis.
+**Open:** Session → Reports.
 
 [![Analysis navigation — synthetic native screen](media/screens/analysis-menu.png)](media/screens/native/analysis-menu.png)
 
@@ -910,7 +910,7 @@ Summary, net graph, settled rounds, first-answer accuracy, Basic model differenc
 
 ### Mean, dispersion and reference band
 
-**Open:** Session analysis → Summary.
+**Open:** Session → Reports → Session statistics.
 
 [![Mean, dispersion and reference band — synthetic native screen](media/screens/analysis-summary-00.png)](media/screens/native/analysis-summary-00.png)
 
@@ -931,7 +931,7 @@ Four pages separate outcomes, mean/dispersion, drawdown and a sufficiently sampl
 
 ### Session net-history graph
 
-**Open:** Session analysis → Net history.
+**Open:** Session → Reports → Net history.
 
 [![Session net-history graph — synthetic native screen](media/screens/analysis-graph-00.png)](media/screens/native/analysis-graph-00.png)
 
@@ -943,7 +943,7 @@ The line uses settled-round gambling net and the bounded recent history; funding
 
 ### Settled-round ledger
 
-**Open:** Session analysis → Settled rounds.
+**Open:** Session → Reports → Round records.
 
 [![Settled-round ledger — synthetic native screen](media/screens/analysis-rounds-00.png)](media/screens/native/analysis-rounds-00.png)
 
@@ -962,7 +962,7 @@ Each record retains round ID, base wager, total stake/return and chips at settle
 
 ### Session first-answer categories
 
-**Open:** Session analysis → Accuracy / weak areas.
+**Open:** Session → Reports → Decision accuracy.
 
 [![Session first-answer categories — synthetic native screen](media/screens/analysis-accuracy-00.png)](media/screens/native/analysis-accuracy-00.png)
 
@@ -991,7 +991,7 @@ Twelve category pages combine current-session evidence while keeping play, count
 
 ### Basic-model decision differences
 
-**Open:** Session analysis → Basic EV differences.
+**Open:** Session → Reports → Decision EV.
 
 [![Basic-model decision differences — synthetic native screen](media/screens/analysis-costs-00.png)](media/screens/native/analysis-costs-00.png)
 
@@ -1012,7 +1012,7 @@ Three pages distinguish unassisted, assisted and skipped/unavailable evidence. O
 
 ### Session original-answer evidence
 
-**Open:** Session analysis → First-answer history.
+**Open:** Session → Reports → Decision history.
 
 [![Session original-answer evidence — synthetic native screen](media/screens/analysis-decisions-00.png)](media/screens/native/analysis-decisions-00.png)
 
@@ -1031,7 +1031,7 @@ The bounded history retains original first choices, classification and any eligi
 
 ### Analysis assumptions
 
-**Open:** Session analysis → Assumptions.
+**Open:** Session → Reports → About these reports.
 
 [![Analysis assumptions — synthetic native screen](media/screens/analysis-assumptions-00.png)](media/screens/native/analysis-assumptions-00.png)
 
@@ -1128,13 +1128,13 @@ The editor provides one-point steps through 0–10%, then five-point steps up to
 
 ### Built-in control reference
 
-**Open:** Menu → Controls.
+**Open:** Menu → Charts & guide → Controls.
 
 [![Built-in control reference — synthetic native screen](media/screens/controls-00.png)](media/screens/native/controls-00.png)
 
-Four pages cover normal table taps, the unified menu, consumed hold releases and count-only simultaneous submission. Nested brightness/volume editors retain their own stated hold behavior.
+Six pages cover table taps, menu navigation, mode changes, count quizzes, opening shortcuts and chart navigation. Nested brightness/volume editors retain their own stated hold behavior.
 
-**Buttons:** Grey changes page; Blue returns to the menu.
+**Buttons:** Tap Grey for the next page. Tap Blue or hold Grey to return to Charts & guide.
 
 **Use:** Recover app-specific navigation quickly without a separate manual.
 

@@ -671,6 +671,8 @@ impl Wire for View {
             #[cfg(feature = "dual-boot-preferences")]
             90 => Ok(Self::DualBoot),
             91 => Ok(Self::LongRunEvSetup),
+            92 => Ok(Self::LongRunEvDetails),
+            93 => Ok(Self::ChartGuide),
 
             _ => Err(crate::resume_private::Error::Invalid),
         }
@@ -755,7 +757,7 @@ impl App {
             View::Wager | View::WagerPractice | View::WagerPolicy => 6,
             View::Amount | View::ProfileAmount => 5,
             View::Training => 15,
-            View::Reference => 9,
+            View::Reference => 13,
             View::Settings => {
                 if cfg!(feature = "dual-boot-preferences") {
                     8
@@ -790,8 +792,10 @@ impl App {
             View::CoachCheck | View::Leave | View::Summary => 2,
             View::Session => 5,
             View::LongRunEv => crate::long_run_ev::METHOD_COUNT,
-            View::LongRunEvSetup => 3,
+            View::LongRunEvSetup => 5,
+            View::LongRunEvDetails => crate::long_run_ev::DETAIL_PAGES,
             View::FullStrategyChart => 1,
+            View::ChartGuide => 1,
             View::OpeningDecks => SHOE_DECKS.len(),
             View::WagerAnswer | View::DeviationPractice => 9,
             View::WagerResult => 5,
@@ -802,16 +806,20 @@ impl App {
             return false;
         }
         if (self.view == View::SessionOverview && self.page >= 2)
+            || (self.view == View::ChartGuide && self.page >= crate::wiki::CHART_PAGES)
             || (self.view == View::TrainingModes && self.page >= 4)
-            || (self.view == View::LongRunEv && self.page >= crate::long_run_ev::HORIZONS.len())
-            || (self.view == View::LongRunEvSetup
+            || (self.view == View::Controls && self.page >= CONTROLS_HELP_PAGES)
+            || (self.view == View::LongRunEv && self.page >= crate::long_run_ev::HORIZON_COUNT)
+            || (matches!(self.view, View::LongRunEvSetup | View::LongRunEvDetails)
                 && self.page
-                    >= crate::long_run_ev::HORIZONS.len() * crate::long_run_ev::METHOD_COUNT)
+                    >= crate::long_run_ev::HORIZON_COUNT * crate::long_run_ev::METHOD_COUNT)
             || (self.view == View::BasicReference
                 && self.page >= crate::strategy_reference::PAGE_COUNT)
             || (self.view == View::CountReference
                 && self.page >= crate::count_reference::page_count(self.round_display))
-            || (self.view == View::FullStrategyChart && self.page >= FULL_CHART_PAGES)
+            || (self.view == View::FullStrategyChart
+                && self.page
+                    >= FULL_CHART_PAGES * (1 + crate::full_strategy_chart::ZOOM_PAGE_COUNT))
             || (self.view == View::OpeningDecks
                 && (self.game.phase != Phase::Cut || self.game.extra_seats != 0))
         {

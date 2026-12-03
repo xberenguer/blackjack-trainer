@@ -39,6 +39,16 @@ fn ppm(path: &Path, pixels: &[u16], width: usize, height: usize) {
     out.flush().unwrap();
 }
 
+fn capture(app: &mut App, frame: &mut RoundCanvas, renderer: &mut RoundRenderer, path: &Path) {
+    app.render();
+    if app.round_display {
+        renderer.render(app, frame);
+        ppm(path, &frame.pixels, WIDTH, HEIGHT);
+    } else {
+        ppm(path, &app.frame.pixels, 240, 135);
+    }
+}
+
 fn main() {
     let root = std::env::args().nth(1).expect("Screenshot directory");
     let root = Path::new(&root);
@@ -54,7 +64,7 @@ fn main() {
         };
         app.event(SELECT); // Confirm the cut before opening the in-game menu.
         app.event(BACK);
-        for label in ["Session", "Reports", "Long-run EV"] {
+        for label in ["Charts & guide", "Expected results"] {
             choose(&mut app, label);
         }
         assert_eq!(app.view_name(), "LongRunEv");
@@ -65,19 +75,17 @@ fn main() {
             .enumerate()
         {
             assert_eq!(app.focus(), method);
-            app.render();
-            let path = root.join(format!("{target}-{name}.ppm"));
-            if round {
-                renderer.render(&app, &mut frame);
-                ppm(&path, &frame.pixels, WIDTH, HEIGHT);
-            } else {
-                ppm(&path, &app.frame.pixels, 240, 135);
-            }
+            capture(
+                &mut app,
+                &mut frame,
+                &mut renderer,
+                &root.join(format!("{target}-{name}.ppm")),
+            );
             app.event(NEXT);
         }
         app.render();
         let default = app.frame.pixels;
-        for _ in 0..3 {
+        for _ in 0..4 {
             app.event(SELECT);
             app.render();
             assert_ne!(default, app.frame.pixels);
@@ -85,9 +93,38 @@ fn main() {
         app.event(SELECT);
         app.render();
         assert_eq!(default, app.frame.pixels);
+        app.event(NEXT);
+        app.event(NEXT);
+        app.event(Event::Hold(Key::Blue));
+        capture(
+            &mut app,
+            &mut frame,
+            &mut renderer,
+            &root.join(format!("{target}-setup.ppm")),
+        );
+        choose(&mut app, "Guide & details");
+        for name in ["controls", "reading", "example", "outcomes", "assumptions"] {
+            capture(
+                &mut app,
+                &mut frame,
+                &mut renderer,
+                &root.join(format!("{target}-{name}.ppm")),
+            );
+            app.event(NEXT);
+        }
+        app.event(SELECT);
         app.event(BACK);
-        assert_eq!(app.view_name(), "AnalysisMenu");
-        assert_eq!(app.menu_item(), "Long-run EV");
+        app.event(SELECT);
+        app.event(SELECT);
+        capture(
+            &mut app,
+            &mut frame,
+            &mut renderer,
+            &root.join(format!("{target}-one-million.ppm")),
+        );
+        app.event(BACK);
+        assert_eq!(app.view_name(), "Reference");
+        assert_eq!(app.menu_item(), "Expected results");
         assert_eq!(app.game.rounds, saved_rounds);
         assert_eq!(app.game.bankroll, saved_balance);
     }

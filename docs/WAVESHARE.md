@@ -18,11 +18,11 @@ During insurance, select the displayed Yes/Decline choice with the left button a
 
 On a normal fresh session, **left twice** accepts the randomized player cut and confirms the burn notice to deal. The notice waits for the second press. Starting bankroll is $1,000, training is Off, and the table minimum is selected. Each launch uses Hi-Lo, Fast and 20% sound. Settings and progress last until restart.
 
-On the opening cut screen, hold the **small right button** to set **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and a click previews the level when sound is enabled. After the opening cut, holding Right opens the menu.
+On the opening cut screen, hold **Left** to choose 1, 6 or 8 decks. Hold the **small right button** to set **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and a click previews the level when sound is enabled. After the opening cut, holding Right opens the menu.
 
 ## OLED backgrounds
 
-The round device starts with a **pitch-black** background. Open **Settings → Display → Colors**. Tap the small Right button to highlight **Background**, then tap the large Left button to cycle **Black → Blue → Green → Red**. The choice is saved. StickS3 and the browser default to Blue and can switch to Black.
+The round device starts with a **pitch-black** background. Open **Settings → Display → Colors**. Tap the small Right button to highlight **Background**, then tap the large Left button to cycle **Black → Blue → Green → Red**. Waveshare keeps the choice until restart. Blue is the most common StickS3 theme and the browser default.
 
 | Choice | Color |
 |---|---|
@@ -33,7 +33,7 @@ The round device starts with a **pitch-black** background. Open **Settings → D
 
 ## Card backs
 
-Fresh installs use red Stardust card backs. In **Settings → Display → Colors**, tap Right to highlight **Card back** and Left to cycle **Gold → Red → Blue → Charcoal**. The sample card updates immediately and the choice is saved. Hold Right to return to Display.
+Fresh installs use red Stardust card backs. In **Settings → Display → Colors**, tap Right to highlight **Card back** and Left to cycle **Gold → Red → Blue → Charcoal**. The sample card updates immediately. Waveshare keeps the choice until restart. Hold Right to return to Display.
 
 | Gold | Red | Blue | Charcoal (grey/black) |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Fresh installs use red Stardust card backs. In **Settings → Display → Colors
 
 Your cards sit in the center of the display, with the smaller dealer cards above. Results, count aids, bankroll and bet sit below your hand. Guide puts advice below your cards; its own RC/TC default remains separate from other modes. Your hand re-centers horizontally as cards arrive. The cards keep their size and height, and larger hands overlap to fit the circular display. Only horizontal spacing changes as cards arrive; card height and size remain fixed through dealer play and results. Split-hand selection, insurance and results stay inside the circular boundary.
 
-Menus use larger native text, six full rows and a faded preview of the next option. Reaching the last full row scrolls the list up by one row; there is no side scrollbar. Specialist trainer and report screens retain the same choices and page navigation, with their content reflowed into the round display. These are the same rules, strategies, EV calculations, count accounting, drills and session reports as the Stick build.
+Menus show up to seven complete rows in native text. Tap Right to advance and scroll through longer lists. **Charts & guide** groups strategy charts, short lessons, simulated results and controls. Hold Left on a strategy chart for larger rows and the action key. These are the same rules, strategies, EV calculations, count accounting, drills and session reports as the Stick build.
 
 The default table has a black background and red Stardust card backs. This example uses the same deal as the [StickS3 comparison](../README.md).
 

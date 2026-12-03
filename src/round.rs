@@ -4,7 +4,7 @@
 //! to StickS3. Render `App` first, then compose this separate PSRAM framebuffer.
 //! No touchscreen or device I/O exists in this module.
 use crate::{
-    app::{App, View},
+    app::{App, CONTROLS_HELP_PAGES, View},
     assets::{Font, Sprite},
     canvas::{FELT, rgb},
     cards::{Card, Hand, Outcome},
@@ -119,6 +119,10 @@ fn chord(y: i32, h: i32) -> i32 {
         square_root(466 * 466 - dy * dy) - 12
     }
 }
+
+const EV_CAPTIONS: [(i32, u8); 2] = [(93, 16), (112, 16)];
+const EV_PLOT: (i32, i32, i32, i32) = (53, 206, 307, 129);
+const EV_ROUNDS_Y: i32 = 338;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LayoutInfo {
     pub native_table: bool,
@@ -136,6 +140,7 @@ pub struct LayoutInfo {
     pub menu_top: u8,
     pub peek_row: bool,
     pub guide_action_px: u8,
+    pub guide_wager_rect: (i16, i16, u16, u16),
     pub player_step: u16,
     pub dealer_step: u16,
     pub player_omitted: u8,
@@ -173,6 +178,7 @@ impl RoundRenderer {
             menu_top: 0,
             peek_row: false,
             guide_action_px: 0,
+            guide_wager_rect: (0, 0, 0, 0),
             player_step: 0,
             dealer_step: 0,
             player_omitted: 0,
@@ -283,10 +289,52 @@ impl RoundRenderer {
                 );
                 self.footer(frame, "RIGHT: CHANGE   LEFT: SET");
             }
-            View::LongRunEv => self.long_run_ev(app, frame),
+            View::LongRunEv | View::LongRunEvDetails => self.long_run_ev(app, frame),
+            View::ChartGuide => {
+                crate::wiki::paint_chart(app.page, app.game.rules, true, |command| match command {
+                    crate::full_strategy_chart::Paint::Rect { x, y, w, h, color } => {
+                        frame.rect(x, y, w, h, color)
+                    }
+                    crate::full_strategy_chart::Paint::Text {
+                        cx,
+                        y,
+                        text,
+                        size,
+                        color,
+                        bold,
+                        max_width,
+                        ..
+                    } => {
+                        self.text(frame, cx, y, text, size, color, bold, max_width);
+                    }
+                });
+            }
             View::FullStrategyChart => {
                 use crate::full_strategy_chart::{Paint, paint_rules};
 
+                if let Some(page) = app.full_chart_zoom_page() {
+                    crate::full_strategy_chart::paint_zoom(
+                        page,
+                        app.full_chart_rules(),
+                        true,
+                        |command| match command {
+                            Paint::Rect { x, y, w, h, color } => frame.rect(x, y, w, h, color),
+                            Paint::Text {
+                                cx,
+                                y,
+                                text,
+                                size,
+                                color,
+                                bold,
+                                max_width,
+                                ..
+                            } => {
+                                self.text(frame, cx, y, text, size, color, bold, max_width);
+                            }
+                        },
+                    );
+                    return;
+                }
                 paint_rules(app.full_chart_rules(), true, |command| match command {
                     Paint::Rect { x, y, w, h, color } => frame.rect(x, y, w, h, color),
                     Paint::Text {
@@ -378,7 +426,19 @@ impl RoundRenderer {
                     380,
                 );
                 self.text(frame, 233, 330, "LEFT: DEAL", 24, GOLD, true, 320);
-                self.footer(frame, "HOLD RIGHT: MENU");
+                if let Some(hint) = crate::guide::predeal_wager(
+                    &app.game,
+                    &app.tracker,
+                    app.training.mode,
+                    app.policy,
+                ) {
+                    let line = hint.line();
+                    let px = self.text(frame, 233, 280, line.as_str(), 21, GOLD, true, 330);
+                    self.info.guide_wager_rect = rendered_rect(233, 280, line.as_str(), px, true);
+                    self.footer(frame, "RIGHT: CHANGE BET");
+                } else {
+                    self.footer(frame, "HOLD RIGHT: MENU");
+                }
             }
             _ => self.compose_screen(app, frame),
         }
@@ -462,42 +522,139 @@ impl RoundRenderer {
         self.text(f, 233, 65, s, 32, GOLD, true, 330);
     }
     fn long_run_ev(&self, app: &App, f: &mut RoundCanvas) {
-        use crate::long_run_ev::{LEGEND, Report};
+        use crate::long_run_ev::{LEGEND, Report, decode_selection};
 
-        let report = Report::new(app.long_run_scenario, app.selected, app.page);
-        self.text(f, 233, 58, "LONG-RUN EV", 32, GOLD, true, 310);
-        let mut context = Text::<64>::new();
-        let _ = write!(context, "Simulated / {}", report.context().as_str());
-        self.text(f, 233, 94, context.as_str(), 16, MUTED, false, 356);
+        let details = app.view == View::LongRunEvDetails;
+        let assumptions = details && app.selected == 4;
+        let (plan, horizon) = if details {
+            decode_selection(app.page)
+        } else {
+            (app.selected, app.page)
+        };
+        let title = if details && app.selected == 0 {
+            "USE THIS GRAPH  1/5"
+        } else if details && app.selected == 1 {
+            "READ THE LINES  2/5"
+        } else if details && app.selected == 2 {
+            "WORKED EXAMPLE  3/5"
+        } else if assumptions {
+            "ASSUMPTIONS  5/5"
+        } else if details {
+            "OUTCOMES  4/5"
+        } else {
+            "SIMULATION"
+        };
+        self.text(f, 233, 58, title, 32, GOLD, true, 310);
+        let Some(report) = Report::new(app.long_run_scenario, plan, horizon) else {
+            self.text(
+                f,
+                233,
+                142,
+                "Simulation data unavailable",
+                20,
+                WHITE,
+                false,
+                350,
+            );
+            return;
+        };
+        let sessions = report.sessions();
+        let limit = report.limit();
+        for ((y, size), caption) in EV_CAPTIONS
+            .into_iter()
+            .zip([sessions.as_str(), limit.as_str()])
+        {
+            self.text(f, 233, y, caption, size, MUTED, false, 340);
+        }
         self.text(
             f,
             233,
-            117,
+            130,
             report.method_name().as_str(),
             25,
             WHITE,
             true,
             356,
         );
-        self.text(f, 233, 148, report.median().as_str(), 24, GOLD, true, 356);
+        if details {
+            self.text(
+                f,
+                233,
+                165,
+                report.context().as_str(),
+                17,
+                MUTED,
+                false,
+                350,
+            );
+            if app.selected < 3 {
+                for (row, line) in report.reading_help(app.selected).iter().enumerate() {
+                    let text = physical_hint(line.as_str());
+                    self.text(
+                        f,
+                        233,
+                        202 + row as i32 * 33,
+                        text.as_str(),
+                        21,
+                        if row == 0 && app.selected == 2 {
+                            GOLD
+                        } else {
+                            WHITE
+                        },
+                        row == 0 && app.selected == 2,
+                        379,
+                    );
+                }
+                self.footer(f, "RIGHT: PAGE   LEFT: SETUP");
+                return;
+            }
+            for (row, line) in report.details(assumptions).iter().enumerate() {
+                self.text(
+                    f,
+                    233,
+                    204 + row as i32 * 40,
+                    line.as_str(),
+                    21,
+                    if row == 0 { GOLD } else { WHITE },
+                    row == 0,
+                    379,
+                );
+            }
+            self.footer(f, "RIGHT: PAGE   LEFT: SETUP");
+            return;
+        }
+        self.text(f, 233, 158, report.median().as_str(), 24, GOLD, true, 356);
         self.text(
             f,
             233,
-            178,
-            report.summary().as_str(),
+            185,
+            report.context().as_str(),
             17,
             MUTED,
             false,
             356,
         );
 
-        let (top, height) = (206, 139);
-        report.plot((54, top, 310, height), |x, y, width, height, color| {
+        let (left, top, width, height) = EV_PLOT;
+        report.plot(EV_PLOT, |x, y, width, height, color| {
             f.rect(x, y, width, height, color);
         });
         report.axes(top, height, 15, |y, tick| {
-            self.text(f, 390, y, tick, 14, MUTED, false, 49);
+            self.text(f, 397, y, tick, 14, MUTED, false, 68);
         });
+        let end = report.endpoint();
+        let end_width = text_width(end.as_str(), 14, false);
+        self.text(f, left + 5, EV_ROUNDS_Y, "0", 14, MUTED, false, 16);
+        self.text(
+            f,
+            left + width - end_width / 2,
+            EV_ROUNDS_Y,
+            end.as_str(),
+            14,
+            MUTED,
+            false,
+            130,
+        );
         for (index, (label, color, line)) in LEGEND.into_iter().enumerate() {
             let x = 55 + index as i32 * 93;
             f.rect(
@@ -646,6 +803,11 @@ impl RoundRenderer {
             }
             self.text(f, 233, 368, s.as_str(), 17, MUTED, true, 330);
         }
+        let predeal = if a.reveal.is_none() && queued.is_none() {
+            crate::guide::predeal_wager(g, &a.tracker, a.training.mode, a.policy)
+        } else {
+            None
+        };
         if g.hand_count == 0 {
             self.text(
                 f,
@@ -675,6 +837,11 @@ impl RoundRenderer {
                 true,
                 360,
             );
+            if let Some(hint) = predeal.as_ref().filter(|_| bank >= g.rules.minimum) {
+                let line = hint.line();
+                let px = self.text(f, 233, 298, line.as_str(), 20, GOLD, true, 330);
+                self.info.guide_wager_rect = rendered_rect(233, 298, line.as_str(), px, true);
+            }
             let hint = "RIGHT: CHANGE BET";
             let px = self.text(f, 233, 323, hint, 18, MUTED, false, 330);
             self.info.ready_hint_rect = rendered_rect(233, 323, hint, px, false);
@@ -851,7 +1018,17 @@ impl RoundRenderer {
                 }
                 let _ = write!(s, "+{} DEALER", dealer_skipped);
             }
-            self.text(f, 233, 347, s.as_str(), 15, MUTED, false, 350);
+            let guided_result = g.phase == Phase::Result && predeal.is_some();
+            self.text(
+                f,
+                233,
+                if guided_result { 338 } else { 347 },
+                s.as_str(),
+                if guided_result { 12 } else { 15 },
+                MUTED,
+                false,
+                350,
+            );
         }
         if insurance {
             let yes = a.selected == 1;
@@ -866,7 +1043,8 @@ impl RoundRenderer {
                     .is_some_and(|(choice, _)| choice == Choice::Insurance(true));
                 if g.rules.decks == 1 && a.policy == Policy::HiLo {
                     let _ = write!(s, "1D BASIC: DECLINE");
-                } else if a.policy == Policy::HiLo {
+                } else if a.policy == Policy::HiLo && crate::deviations::indices_supported(g.rules)
+                {
                     if let Some(tc) = a.count_context().integer_true_count(g.rules) {
                         if tc >= 3 && g.bankroll < g.hands[0].bet / 2 {
                             let _ = write!(s, "DECLINE / NEED {}", Cash(g.hands[0].bet / 2, false));
@@ -984,13 +1162,18 @@ impl RoundRenderer {
             self.text(
                 f,
                 233,
-                323,
+                if predeal.is_some() { 316 } else { 323 },
                 s.as_str(),
-                27,
+                if predeal.is_some() { 20 } else { 27 },
                 if g.round_net >= 0 { GREEN } else { RED },
                 true,
                 350,
             );
+            if let Some(hint) = predeal.as_ref() {
+                let line = hint.line();
+                let px = self.text(f, 233, 351, line.as_str(), 16, GOLD, true, 338);
+                self.info.guide_wager_rect = rendered_rect(233, 351, line.as_str(), px, true);
+            }
         } else if g.phase == Phase::Dealer {
             self.text(f, 233, 323, "DEALER PLAYS", 18, GOLD, true, 330);
         } else if g.phase == Phase::OtherPlayers && seat_view.is_none() {
@@ -1104,10 +1287,13 @@ impl RoundRenderer {
             self.text(f, 233, 104, s, 15, MUTED, false, 350);
         }
         let focus = focus.min(items.len().saturating_sub(1));
-        let top = focus.saturating_sub(5).min(items.len().saturating_sub(6));
+        let visible = 7;
+        let top = focus
+            .saturating_sub(visible - 1)
+            .min(items.len().saturating_sub(visible));
         self.info.menu_top = top as u8;
-        for (row, i) in (top..items.len()).take(6).enumerate() {
-            let y = 131 + row as i32 * 38;
+        for (row, i) in (top..items.len()).take(visible).enumerate() {
+            let y = 131 + row as i32 * 34;
             let active = i == focus;
             let width = 390.min(chord(y, 32));
             let x = 233 - width / 2;
@@ -1127,21 +1313,12 @@ impl RoundRenderer {
             );
             self.info.visible_rows += 1;
         }
-        if let Some(next) = items.get(top + 6) {
-            self.info.peek_row = true;
-            let width = 390.min(chord(359, 24));
-            let x = 233 - width / 2;
-            f.rect(x, 359, width, 18, PANEL);
-            self.text(f, 233, 365, next, 21, WHITE, true, width - 22);
-            // Crop then fade the next row into the selected OLED background.
-            // The continuation cue needs neither a side rail nor extra words.
-            f.rect(0, 377, 466, 16, f.background);
-            for y in 359..377 {
-                let alpha = (60 + (y - 359) * 11).min(255) as u8;
-                for xx in x..x + width {
-                    f.blend(xx, y, f.background, alpha);
-                }
-            }
+        if items.len() > visible {
+            let height = 180;
+            let thumb = (height * visible as i32 / items.len() as i32).max(12);
+            let offset = (height - thumb) * top as i32 / (items.len() - visible) as i32;
+            f.rect(435, 150, 2, height, widgets::LINE);
+            f.rect(435, 150 + offset, 2, thumb, MUTED);
         }
         self.footer(f, "RIGHT: NEXT   LEFT: SELECT");
     }
@@ -1227,23 +1404,40 @@ impl RoundRenderer {
         self.footer(f, "HOLD RIGHT: BACK");
     }
     fn controls(&self, a: &App, f: &mut RoundCanvas) {
-        self.heading(f, "TWO BUTTONS");
-        let s = match a.page.min(3) {
+        let page = a.page.min(CONTROLS_HELP_PAGES - 1);
+        let title = if page == 4 {
+            "OPENING SHORTCUTS"
+        } else if page == 5 {
+            "CHART CONTROLS"
+        } else {
+            "TWO BUTTONS"
+        };
+        self.heading(f, title);
+        let mut page_label = Text::<16>::new();
+        let _ = write!(page_label, "{} / {}", page + 1, CONTROLS_HELP_PAGES);
+        self.text(f, 233, 104, page_label.as_str(), 15, MUTED, false, 160);
+        let s = match page {
             0 => {
                 "RIGHT: hit during your turn. LEFT: stand. Between rounds, RIGHT selects the wager and LEFT deals."
             }
             1 => {
-                "Hold RIGHT for the unified menu. Legal double, split and surrender appear first. RIGHT moves; LEFT selects."
+                "At the table, hold RIGHT for the menu. In menus, hold RIGHT to go back. RIGHT moves, LEFT selects. Double, split and surrender come first."
             }
             2 => {
-                "Hold LEFT to cycle Off, Test, Coach and Guide. Releasing a held button never plays a card."
+                "At the table, hold LEFT to cycle Off, Test, Coach and Guide. Releasing a held button leaves the cards alone."
+            }
+            3 => {
+                "Count quiz: RIGHT minus, LEFT plus; BOTH submit once. Hold RIGHT to cancel. Hold LEFT cycles training modes."
+            }
+            4 => {
+                "At Cut the Shoe, hold LEFT for deck count. Hold RIGHT for 100% or 10% sound. Release before continuing."
             }
             _ => {
-                "Count quiz: RIGHT minus, LEFT plus; BOTH submit once. Hold RIGHT to cancel. Hold LEFT cycles training modes."
+                "Charts: RIGHT goes back a page; LEFT goes forward. Hold LEFT for larger sections and the key, or the full overview. Hold RIGHT to exit."
             }
         };
         self.wrap(f, 233, s, 150, 23, 7, 360, WHITE);
-        self.footer(f, "RIGHT: PAGE   LEFT: MENU");
+        self.footer(f, "RIGHT: PAGE   LEFT: BACK");
     }
     fn compose_screen(&mut self, a: &App, f: &mut RoundCanvas) {
         // A decision's context sits closer to the title in the compact layout.
@@ -1418,4 +1612,38 @@ fn physical_hint(source: &str) -> Text<512> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod long_run_layout_tests {
+    use super::*;
+    use crate::long_run_ev::{DEFAULT_SCENARIO, HORIZON_COUNT, Report};
+
+    #[test]
+    fn cohort_and_round_endpoints_fit_their_entire_circular_chord() {
+        for horizon in 0..HORIZON_COUNT {
+            let report = Report::new(DEFAULT_SCENARIO, 2, horizon).unwrap();
+            let sessions = report.sessions();
+            let limit = report.limit();
+            for ((y, px), label) in EV_CAPTIONS
+                .into_iter()
+                .zip([sessions.as_str(), limit.as_str()])
+            {
+                assert!(text_width(label, px, false) <= chord(y, text_height(label, px, false)));
+            }
+            let (left, top, width, height) = EV_PLOT;
+            let end = report.endpoint();
+            let end_width = text_width(end.as_str(), 14, false);
+            let end_cx = left + width - end_width / 2;
+            for (dx, label) in [(left + 5, "0"), (end_cx, end.as_str())] {
+                let label_height = text_height(label, 14, false);
+                assert!(
+                    text_width(label, 14, false)
+                        <= chord(EV_ROUNDS_Y, label_height) - 2 * (dx - 233).abs()
+                );
+                assert!(EV_ROUNDS_Y + label_height < 361);
+            }
+            assert!(top + height <= EV_ROUNDS_Y);
+        }
+    }
 }

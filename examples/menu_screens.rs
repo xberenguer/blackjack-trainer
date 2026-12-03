@@ -68,14 +68,15 @@ fn main() {
         ("table", &["Table"]),
         ("session", &["Session"]),
         ("session-overview", &["Session", "Overview"]),
+        ("session-reports", &["Session", "Reports"]),
         ("bankroll", &["Session", "Bankroll"]),
         ("settings", &["Settings"]),
         ("sound", &["Settings", "Sound"]),
         ("categories", &["Settings", "Sound", "Categories"]),
         ("test-sounds", &["Settings", "Sound", "Test sounds"]),
         ("display", &["Settings", "Display"]),
-        ("help", &["Help"]),
-        ("modes", &["Help", "Training modes"]),
+        ("charts-guide", &["Charts & guide"]),
+        ("modes", &["Charts & guide", "Training modes"]),
         ("new-session-confirm", &["Session", "New session"]),
         (
             "reset-training-confirm",
@@ -93,6 +94,7 @@ fn main() {
             } else {
                 App::new_sticks3(334)
             });
+            press(&mut a, Event::Tap(Key::Blue));
             press(&mut a, Event::Hold(Key::Grey));
             for label in *path {
                 choose(&mut a, label);
@@ -126,6 +128,7 @@ fn main() {
         } else {
             App::new_sticks3(334)
         });
+        press(&mut walk, Event::Tap(Key::Blue));
         press(&mut walk, Event::Hold(Key::Grey));
         save(&out, "walk-0-main", &mut walk, &mut renderer, &mut frame);
         for (i, label) in ["Settings", "Sound", "Categories"].iter().enumerate() {

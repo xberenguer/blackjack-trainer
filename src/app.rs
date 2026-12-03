@@ -25,6 +25,7 @@ pub(crate) const STRATEGY_PRESETS: [Profile; 5] = [
     Profile::SixSixFive,
 ];
 pub(crate) const FULL_CHART_PAGES: usize = STRATEGY_PRESETS.len() * SHOE_DECKS.len();
+pub(crate) const CONTROLS_HELP_PAGES: usize = 6;
 
 pub(crate) const TABLE_PRESET_LABELS: [&str; 6] = [
     "H17 / DAS / LS / 3:2",
@@ -156,6 +157,8 @@ pub(crate) enum View {
     #[cfg(feature = "dual-boot-preferences")]
     DualBoot = 90,
     LongRunEvSetup = 91,
+    LongRunEvDetails = 92,
+    ChartGuide = 93,
 }
 impl View {
     pub fn name(self) -> &'static str {
@@ -253,6 +256,8 @@ impl View {
             #[cfg(feature = "dual-boot-preferences")]
             Self::DualBoot => "DualBoot",
             Self::LongRunEvSetup => "LongRunEvSetup",
+            Self::LongRunEvDetails => "LongRunEvDetails",
+            Self::ChartGuide => "ChartGuide",
         }
     }
 }
@@ -564,13 +569,26 @@ impl App {
         preset * SHOE_DECKS.len() + deck_index(self.game.rules.decks)
     }
     pub(crate) fn full_chart_rules(&self) -> Rules {
-        let preset = STRATEGY_PRESETS[self.page / SHOE_DECKS.len()];
+        let page = self.page % FULL_CHART_PAGES;
+        let preset = STRATEGY_PRESETS[page / SHOE_DECKS.len()];
         Rules::for_profile(preset)
-            .with_decks(SHOE_DECKS[self.page % SHOE_DECKS.len()])
+            .with_decks(SHOE_DECKS[page % SHOE_DECKS.len()])
             .unwrap()
+    }
+    /// Keep the selected rules independent from the detail page. The existing
+    /// read-only page field stores both without expanding the firmware state.
+    pub(crate) fn full_chart_zoom_page(&self) -> Option<usize> {
+        (self.page / FULL_CHART_PAGES)
+            .checked_sub(1)
+            .map(|page| page % crate::full_strategy_chart::ZOOM_PAGE_COUNT)
     }
     pub fn focus(&self) -> usize {
         self.selected
+    }
+    /// The whole strategy sheet is read upright with the Stick held vertically.
+    /// Enlarged windows and every other screen retain the normal raster layout.
+    pub fn frame_is_portrait(&self) -> bool {
+        self.view == View::FullStrategyChart && self.full_chart_zoom_page().is_none()
     }
     pub fn menu_item(&self) -> &str {
         if let Some(label) = menu_ui::focused_label(self) {
@@ -808,20 +826,27 @@ impl App {
     }
     pub(crate) fn best(&self) -> Option<(Choice, &'static str)> {
         if self.game.phase == Phase::Insurance {
-            let yes = self.policy == Policy::HiLo
-                && deviations::insurance(
-                    self.game.bankroll >= self.game.hands[0].bet / 2,
-                    self.game.rules,
-                    self.count_context(),
-                )
-                .unwrap_or(false);
+            if self.policy == Policy::HiLo {
+                return Some(
+                    match deviations::insurance(
+                        self.game.bankroll >= self.game.hands[0].bet / 2,
+                        self.game.rules,
+                        self.count_context(),
+                    ) {
+                        Some(yes) => (
+                            Choice::Insurance(yes),
+                            "Hi-Lo insurance: take at TC+3 or above when affordable.",
+                        ),
+                        None => (
+                            Choice::Insurance(false),
+                            "Hi-Lo insurance index unavailable. Basic strategy declines.",
+                        ),
+                    },
+                );
+            }
             return Some((
-                Choice::Insurance(yes),
-                if self.policy == Policy::HiLo {
-                    "Hi-Lo insurance: take at TC+3 or above when affordable."
-                } else {
-                    "Basic strategy declines insurance and even money."
-                },
+                Choice::Insurance(false),
+                "Basic strategy declines insurance and even money.",
             ));
         }
         if self.game.phase != Phase::Player {
@@ -1078,6 +1103,7 @@ impl App {
             }
         }
         if self.wager_enabled
+            && self.training.mode != Mode::Guide
             && !self.wager_skip_once
             && matches!(self.game.phase, Phase::Ready | Phase::Result)
             && !self.game.needs_shuffle()
@@ -1476,6 +1502,7 @@ impl App {
         match self.view {
             #[cfg(feature = "dual-boot-preferences")]
             View::DualBoot => {}
+            View::Burn if self.training.mode == Mode::Guide => self.set(View::Wager),
             View::Cut => self.cut_index = (self.cut_index + 1) % 17,
             View::OpeningDecks => self.selected = (self.selected + 1) % SHOE_DECKS.len(),
             View::Table => {
@@ -1521,7 +1548,7 @@ impl App {
                 self.page = (self.page + 1) % n.max(1)
             }
             View::Rules => self.page = (self.page + 1) % 7,
-            View::Controls => self.page = (self.page + 1) % 4,
+            View::Controls => self.page = (self.page + 1) % CONTROLS_HELP_PAGES,
             View::Bankroll => self.page = (self.page + 1) % 2,
             View::Cards => self.next_cards(),
             _ => {}
@@ -1868,10 +1895,12 @@ impl App {
             | View::CardBackPreview
             | View::LongRunEv
             | View::LongRunEvSetup
+            | View::LongRunEvDetails
             | View::Reference
             | View::BasicReference
             | View::CountReference
             | View::FullStrategyChart => {}
+            View::ChartGuide => {}
         }
     }
     fn select_menu(&mut self) {
@@ -2120,6 +2149,7 @@ pub(crate) mod deviation_ui;
 #[cfg(test)]
 mod npc_visibility_tests {
     use super::*;
+    use crate::cards::Card;
     #[test]
     fn terminal_queue_defers_dealer_count_exposure_and_review() {
         let mut found = false;
@@ -2235,6 +2265,34 @@ mod npc_visibility_tests {
             return;
         }
         panic!("no ordinary double");
+    }
+
+    #[test]
+    fn insurance_guide_explains_why_one_deck_declines_even_at_a_high_count() {
+        let mut app = App::new_sticks3(17);
+        app.training.mode = Mode::Guide;
+        app.policy = Policy::HiLo;
+        for (decks, position) in [(1, 18), (6, 156)] {
+            app.game = Engine::new(17, Rules::default().with_decks(decks).unwrap()).unwrap();
+            app.game.phase = Phase::Insurance;
+            app.game.position = position;
+            app.game.bankroll = 10_000;
+            app.game.hands[0].bet = 500;
+            app.tracker.ensure_shoe(decks, app.game.shoe_number);
+            for i in 1..=12 {
+                assert!(app.tracker.observe(i, Card::from_id(1).unwrap()));
+            }
+            assert!(
+                app.count_context()
+                    .integer_true_count(app.game.rules)
+                    .unwrap()
+                    >= 3
+            );
+            let (choice, explanation) = app.best().unwrap();
+            assert_eq!(choice, Choice::Insurance(decks == 6));
+            assert_eq!(explanation.contains("index unavailable"), decks == 1);
+            assert_eq!(explanation.contains("TC+3"), decks == 6);
+        }
     }
 }
 

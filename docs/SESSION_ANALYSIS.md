@@ -1,10 +1,10 @@
 # Session analysis
 
-Rust 0.10 includes menu-only descriptive session reports and immutable first-answer metrics. Normal play keeps the approved minimal table.
+Session reports summarize results and first answers from the rounds you played.
 
 ## Using analysis
 
-Hold Grey → Session totals → **Session analysis**. The menu offers session totals/dispersion, a net-history graph, settled round records, first-answer accuracy/weak areas, Basic-policy model EV differences, first-answer history and assumptions. Grey changes pages/categories/history; Blue returns. The normal table and two-button play controls are unchanged.
+Hold Grey or Right and open **Session → Reports**. Choose **Session statistics**, **Net history**, **Round records**, **Decision accuracy**, **Decision EV**, **Decision history** or **About these reports**. Tap Grey or Right to page within a report and Blue or Left to return. For simulated results, see [Expected results](long-run-ev-guide.md).
 
 Every settled controlled-player round is captured once, after pending card visibility finishes. The original base wager is frozen at deal; total stake and return include actual double/split/insurance effects. Deposits and cashouts are ledger movements, not gambling wins or losses. Optional tablemates retain their independent chips and do not contaminate the controlled player's money report. Failed ledger validation stops additional round analysis and visibly labels prior retained reports partial; gameplay continues.
 

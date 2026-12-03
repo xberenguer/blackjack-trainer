@@ -55,6 +55,18 @@ async function roundTrip(a,label){
  await b.neutral();cases++;return b;
 }
 {
+ const a=await machine();await a.enable();await a.menu();await a.select('Charts & guide');await a.select('Strategy charts');
+ assert.equal(a.view(),'FullStrategyChart');assert.equal(a.w.sb_frame_is_portrait(),1);
+ const overview=a.hash();const clock=a.getClock();
+ a.w.sb_buttons(1,clock+1);a.setClock(clock+851);a.w.sb_buttons(0,a.getClock());a.w.sb_render();
+ assert.equal(a.view(),'Saving');assert.equal(a.hash(),overview);
+ assert.equal(a.w.sb_frame_is_portrait(),1,'pending zoom retains the acknowledged portrait frame');
+ await a.flush();assert.equal(a.view(),'FullStrategyChart');assert.equal(a.w.sb_frame_is_portrait(),0);
+ const b=await roundTrip(a,'chart zoom retains the exact landscape frame');
+ assert.equal(b.w.sb_frame_is_portrait(),0);
+ await b.hold(1);assert.equal(b.w.sb_frame_is_portrait(),1);assert.equal(b.hash(),overview);
+}
+{
  const a=await machine();await a.enable();await a.hold(1);await a.hold(1);await a.hold(1);assert.equal(a.w.sb_mode(),3);const b=await roundTrip(a,'Guide Cut exact state');assert.equal(b.w.sb_mode(),3);
  // Deliberate fresh session preserves public progress but always boots Off.
  await b.pump();const c=await machine(b.storage.copy());await c.neutral();await c.tap(2);await c.tap();assert.equal(c.w.sb_mode(),0);assert.equal(c.view(),'Cut');await c.pump();cases++;

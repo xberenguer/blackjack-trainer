@@ -49,17 +49,127 @@
     {
       "file": "long-run-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "347831c13dfb5651b438da2c62b3b924801d5b66792640a1a1da5e14becff710"
+      "sha256": "29426c54562b90a9b42dbe92fce11e63063dbca11f2eb0012eb481fa411dad04"
     },
     {
       "file": "long-run-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "5fd014d33a36900726411076b3dcfec35854b3d97a4d912cc1e1c8a66f9607e3"
+      "sha256": "68a232f1b7f63a908b62568ab24dc0ab511d8ac2b24568f71515eee103d32390"
     },
     {
       "file": "bet-ramp.png",
       "kind": "native_application_render",
       "sha256": "9ff300d60f971aa93d24286c1b66c54477bb44aef81b2ea40c205ab80674ea4c"
+    },
+    {
+      "file": "guide-wager-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "71ac3fe976bd27eaf7a2ba4648af4f89ebea2031b6175e3f3bcd4e2ffc097249"
+    },
+    {
+      "file": "guide-wager-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "d5ed1190b8a51dcc50c70fabe68b223b55759602b0d3cc49702c8ce81f2d5175"
+    },
+    {
+      "file": "long-run-sticks3-details.png",
+      "kind": "native_application_render",
+      "sha256": "c7610c19ebd59380682bdfb6aaa20bdb39bf7fcfc19f20fbea2a5d75cf5c15bb"
+    },
+    {
+      "file": "long-run-waveshare-details.png",
+      "kind": "native_application_render",
+      "sha256": "fc1eaf8ea24b7d191902699ce6adbdb784db2056c43060d4b8ce91d9dc9a1cbc"
+    },
+    {
+      "file": "menu-main-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "5e061da9901295fb9a68918f887a7dff0052edb0217a209e56b095b83053521c"
+    },
+    {
+      "file": "charts-guide-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "9b8cf22943e85113423e69a11ca67def3b1222c4da3e1556a90ddd6263f6c7ca"
+    },
+    {
+      "file": "chart-reading-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "e6805309d84b86af679dd38a1c6de169ebf7c59b81ebad0bcf3a55b3873c7b07"
+    },
+    {
+      "file": "chart-worked-hand-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "16e79716e628a4f9db8f918ae071dd2977b09da5a47ee8c0f63911438ca90b2c"
+    },
+    {
+      "file": "strategy-zoom-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "c0df4d7e2dfd60a48d273a961f078aaa6f1fd91327d5544a5a2f29a8dd04a861"
+    },
+    {
+      "file": "betting-steps-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "4fef1ad1c1afc75e0546f5e119c1f8effa1952ff46a8363070aed56df2627df9"
+    },
+    {
+      "file": "simulation-reading-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "be8cef8ed974ec87d76b05b5708cd40264df05e1f5c726dac3f49de6164c06ba"
+    },
+    {
+      "file": "simulation-example-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "7be8d24f8dbc1eb060ac225db2e03081614be718ad7d156e2df61e4458450b7d"
+    },
+    {
+      "file": "simulation-setup-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "f57527b7b4971506cad48ec06d00d8bb9eb3a40c62f54b3a449f8ed6c226ef35"
+    },
+    {
+      "file": "menu-main-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "25a6394587dd13c2e45822ec6073d502cb9028dbf53ac4f4385cf6d6bc57f37e"
+    },
+    {
+      "file": "charts-guide-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "440748a3ced800461b7d3e7110902e9458a22db8dc716c1426b53d300a31820e"
+    },
+    {
+      "file": "chart-reading-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "b27e53ab28757000d2b4aa026c847dba41dbf9d74cc4bb4aa28bbe4c1de0ee5b"
+    },
+    {
+      "file": "chart-worked-hand-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "b74d6fc77c1954dc69ff4effc450fc6af1430af2f6a2a40c4164a9ef74bf9737"
+    },
+    {
+      "file": "strategy-zoom-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "5bdd1d282cc41a441affd57a2dedea3f950ce5e0027a01f8381a3b1eea87ba52"
+    },
+    {
+      "file": "betting-steps-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "6cd4dc94bde3d1565d63eba0704b42a8c5661aff49db62743b414faff83210fd"
+    },
+    {
+      "file": "simulation-reading-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "8842547aa638f7938e1ec0dbaa0f83cd27b59d804b5a7ff57b88da6a050468d5"
+    },
+    {
+      "file": "simulation-example-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "36fa5ea21aebc0979dd22251f50a25aeaf9ef9f5042f9cf46438547d88360ce3"
+    },
+    {
+      "file": "simulation-setup-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "a71727ae887e9d74534257f42b8a0049ee0d140ba3eccc1c16aa5ba728eb7c76"
     }
   ],
   "simulation_data": {
@@ -67,5 +177,9 @@
     "sha256": "5469c3b918ef81834ff4abc3be05bb7bcb6178d024a6988e4057bfad4973b7e5",
     "sample_size": 10000,
     "fixed_simulation_master_seed": 20261202
+  },
+  "render_sources": {
+    "examples/menu_refresh_screens.rs": "fedc93f1b67e3b32bf8370cb5203d2245a6c6ee9429209ea3e57d7cdf2c640f3",
+    "examples/long_run_ev_screens.rs": "e8aa88603482b8d8a77659583f96819ea54fef0f9bdb5885163bed7a2a1a7721"
   }
 }

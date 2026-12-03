@@ -19,6 +19,7 @@ impl View {
                 | Self::AnalysisSummary
                 | Self::AnalysisGraph
                 | Self::LongRunEv
+                | Self::LongRunEvDetails
                 | Self::AnalysisRounds
                 | Self::AnalysisAccuracy
                 | Self::AnalysisCosts
@@ -29,7 +30,7 @@ impl View {
 }
 impl App {
     pub(super) fn open_long_run_setup(&mut self) {
-        let report = self.selected * crate::long_run_ev::HORIZONS.len() + self.page;
+        let report = crate::long_run_ev::encode_selection(self.selected, self.page);
         self.set(View::LongRunEvSetup);
         self.page = report;
     }
@@ -37,8 +38,20 @@ impl App {
     pub(super) fn close_long_run_setup(&mut self) {
         let report = self.page;
         self.set(View::LongRunEv);
-        self.selected = report / crate::long_run_ev::HORIZONS.len();
-        self.page = report % crate::long_run_ev::HORIZONS.len();
+        (self.selected, self.page) = crate::long_run_ev::decode_selection(report);
+    }
+
+    pub(super) fn open_long_run_details(&mut self) {
+        let report = self.page;
+        self.set(View::LongRunEvDetails);
+        self.page = report;
+    }
+
+    pub(super) fn close_long_run_details(&mut self) {
+        let report = self.page;
+        self.set(View::LongRunEvSetup);
+        self.selected = 4;
+        self.page = report;
     }
 
     pub(super) fn record_settled_round(&mut self) {
@@ -84,6 +97,9 @@ impl App {
                 View::LongRunEv => {
                     self.selected = (self.selected + 1) % crate::long_run_ev::METHOD_COUNT
                 }
+                View::LongRunEvDetails => {
+                    self.selected = (self.selected + 1) % crate::long_run_ev::DETAIL_PAGES
+                }
                 View::AnalysisSummary => self.page = (self.page + 1) % 4,
                 View::AnalysisRounds => {
                     self.page = (self.page + 1)
@@ -118,7 +134,8 @@ impl App {
                 8 => self.set(View::LongRunEv),
                 _ => self.set(View::Session),
             },
-            View::LongRunEv => self.page = (self.page + 1) % crate::long_run_ev::HORIZONS.len(),
+            View::LongRunEv => self.page = (self.page + 1) % crate::long_run_ev::HORIZON_COUNT,
+            View::LongRunEvDetails => self.close_long_run_details(),
             _ => self.set(View::AnalysisMenu),
         }
         true
@@ -260,7 +277,7 @@ pub(crate) fn draw(a: &mut App) -> bool {
     if !a.view.is_analysis() {
         return false;
     }
-    if a.view == View::LongRunEv {
+    if matches!(a.view, View::LongRunEv | View::LongRunEvDetails) {
         crate::long_run_ev::draw_compact(a);
         return true;
     }

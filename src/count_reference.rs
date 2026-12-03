@@ -14,8 +14,8 @@ use core::fmt::Write;
 
 pub const COUNTS_START: usize = 0;
 pub const BET_RAMP_START: usize = 3;
-pub const DEVIATIONS_START: usize = 5;
-const FOUNDATION_PAGES: usize = 6;
+pub const DEVIATIONS_START: usize = 6;
+const FOUNDATION_PAGES: usize = 7;
 pub const PAGES: usize = FOUNDATION_PAGES + deviations::INDICES.len().div_ceil(4);
 pub const fn page_count(round: bool) -> usize {
     FOUNDATION_PAGES
@@ -31,9 +31,10 @@ fn heading(page: usize) -> &'static str {
         0 => "HI-LO CARD TAGS",
         1 => "TRUE COUNT",
         2 => "COUNT CONVERSION",
-        3 => "EXAMPLE BET RAMP",
-        4 => "INSURANCE",
-        5 => "HI-LO INDEX KEY",
+        3 => "BET SIZING STEPS",
+        4 => "EXAMPLE BET RAMP",
+        5 => "INSURANCE",
+        6 => "HI-LO INDEX KEY",
         _ => "HI-LO PLAY INDICES",
     }
 }
@@ -42,12 +43,23 @@ fn hint(page: usize) -> &'static str {
         0 => "High RC: more high cards remain",
         1 => "Game indices use actual undealt cards",
         2 => "RC counts cards; TC adjusts for depth",
-        3 => "Example only; not an optimal bet policy",
-        4 => "Guide uses the same index as this page",
-        5 => "BJA 2018 H17/S17 index policy",
+        3 => "Example ramp; you choose the wager",
+        4 => "Example only; not an optimal bet policy",
+        5 => "6/8 decks: +3 index; 1 deck: Basic",
+        6 => "BJA 2018 H17/S17 index policy",
         _ => "Apply surrender before hard-total indices",
     }
 }
+pub(crate) fn topic_bounds(page: usize, round: bool) -> (usize, usize) {
+    if page < BET_RAMP_START {
+        (COUNTS_START, BET_RAMP_START)
+    } else if page < DEVIATIONS_START {
+        (BET_RAMP_START, DEVIATIONS_START - BET_RAMP_START)
+    } else {
+        (DEVIATIONS_START, page_count(round) - DEVIATIONS_START)
+    }
+}
+
 fn foundation_row(page: usize, row: usize) -> (Text<80>, Text<40>, u16) {
     let mut left = Text::new();
     let mut right = Text::new();
@@ -94,12 +106,22 @@ fn foundation_row(page: usize, row: usize) -> (Text<80>, Text<40>, u16) {
             let _ = write!(right, "{b}");
         }
         3 => {
+            let line = [
+                "Before each deal: read whole TC.",
+                "Get units from the next page.",
+                "Bet = table minimum x units.",
+                "+2 with a $5 minimum = $20.",
+                "Cap at table limit and your funds.",
+            ][row];
+            let _ = left.write_str(line);
+        }
+        4 => {
             let label = ["TC <= 0", "TC +1", "TC +2", "TC +3", "TC >= +4"][row];
             let units = Policy::EXAMPLE.units[row];
             let _ = write!(left, "{label}  {units}u");
             let _ = write!(right, "{}", Cash(i64::from(units) * 500, false));
         }
-        4 => match row {
+        5 => match row {
             0 => {
                 let _ = write!(left, "Take if TC >= {:+}", deviations::INSURANCE_INDEX);
             }

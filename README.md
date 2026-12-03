@@ -9,9 +9,9 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.13.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.14.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
-The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Reference → Full strategy chart** for the [complete basic strategy charts](docs/full-strategy-charts.md) and the Reference menu for counting, or **Session → Reports → Long-run EV** to compare the simulated bankrolls.
+The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -40,12 +40,12 @@ A normal boot starts a new game with **$1,000**, the table minimum selected, tra
 
 New-install preferences are Hi-Lo strategy, Fast speed, sound on at 20%, all three sound categories enabled, full brightness, no screen flip, no tablemates, no automatic wager-practice prompts and resume off. The default table is six decks, H17, DAS, late surrender, 3:2 blackjack, $5–$500 limits and a 75% dealer marker. Normal count display is off; Guide has its own RC+TC display default.
 
-Existing saved choices are respected: selecting Basic is not overwritten by the new-install Hi-Lo default. Older V1–V4 saves retain Basic. Normal preference loading always starts training Off; **explicitly resuming a saved session** can restore another live mode.
+The browser keeps your preferences and training scores between visits. On StickS3 and Waveshare each restart begins a fresh session with the device defaults. See [Save and resume](#save-and-resume) for browser checkpoints.
 
 | Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | --- | :---: | :---: |
 | 1. Accept or move the player cut | <a href="docs/media/screens/cut.png"><img src="docs/media/screens/cut.png" alt="StickS3 — 1. Accept or move the player cut" width="240" /></a> | <a href="docs/media/screens/waveshare/cut.png"><img src="docs/media/screens/waveshare/cut.png" alt="Waveshare — 1. Accept or move the player cut" width="240" /></a> |
-| 2. Skip the ready notice with Blue or Left | <a href="docs/media/screens/burn.png"><img src="docs/media/screens/burn.png" alt="StickS3 — 2. Skip the ready notice with Blue" width="240" /></a> | <a href="docs/media/screens/waveshare/burn.png"><img src="docs/media/screens/waveshare/burn.png" alt="Waveshare — 2. Skip the ready notice with Left" width="240" /></a> |
+| 2. Confirm the burn notice with Blue or Left | <a href="docs/media/screens/burn.png"><img src="docs/media/screens/burn.png" alt="StickS3 — 2. Confirm the burn notice with Blue" width="240" /></a> | <a href="docs/media/screens/waveshare/burn.png"><img src="docs/media/screens/waveshare/burn.png" alt="Waveshare — 2. Confirm the burn notice with Left" width="240" /></a> |
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -80,7 +80,7 @@ On StickS3, **Grey** moves and **Blue** selects. On Waveshare, **Right** is Grey
 | Where you are | Grey tap | Blue tap |
 |---|---|---|
 | Player cut | Move cut position | Accept cut |
-| Shoe-ready/burn notice | No ordinary action | Confirm and deal |
+| Shoe-ready/burn notice | Open wager choices in Guide | Confirm and deal |
 | Your ordinary playing turn | Hit | Stand |
 | Insurance offer | Change the highlighted choice | Submit the highlighted insurance choice |
 | Ready/result table | Select wager | Deal next hand |
@@ -89,17 +89,17 @@ On StickS3, **Grey** moves and **Blue** selects. On Waveshare, **Right** is Grey
 | Count answer | Decrease the number | Increase the number |
 | Volume or brightness editor | Lower level | Raise level |
 
-On **Cut the Shoe** at startup, hold **Grey** on StickS3 or the **small right button** on Waveshare. The first hold selects **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and you hear a preview click when sound is enabled. A tap moves the cut marker.
+On **Cut the Shoe** at startup, hold **Blue** on StickS3 or **Left** on Waveshare to select 1, 6 or 8 decks. Hold **Grey** on StickS3 or **Right** on Waveshare to change the volume. The first hold selects **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and you hear a preview click when sound is enabled. A tap moves the cut marker.
 
 After the opening cut, **hold Grey** to open the unified menu. Holding it again while that menu is open returns to its saved context. In Sound/Display it returns to Settings; in Volume/Brightness it returns to the parent editor menu. Opening the unified menu from an unfinished exercise cancels that pending exercise; reopening does not recover a scored first answer as an unanswered question.
 
-**Hold Blue** cycles **Off → Test → Coach → Guide → Off**, including from most menus. The exception is the Volume editor, where it auditions a deal sound. Changing mode does not execute a deferred Coach choice.
+At the table, **hold Blue** or **Left** to cycle **Off → Test → Coach → Guide → Off**. In the Volume editor, the same hold auditions a deal sound. Changing mode leaves any deferred Coach choice unplayed.
 
 **Both buttons together submit only a count-answer quiz.** Wager and deviation exercises use menu choices and Blue. Outside a count quiz the chord has no play action, and both release tails are consumed.
 
 The browser also supports **Left Arrow = Grey**, **Right Arrow = Blue**. Hold an arrow for the same shortcut. Focused buttons support Enter/Space. The canvas is the same 240×135 Rust interface; browser controls surround it.
 
-The in-game **Controls** entry has four short pages. It teaches buttons and the mode-cycle shortcut; it does **not** contain the full Off/Test/Coach/Guide explanations below. Use this guide for those explanations.
+Open **Charts & guide → Controls** for six pages on taps, holds, count quizzes, opening shortcuts and chart navigation. **Charts & guide → Training modes** explains Off, Test, Coach and Guide.
 
 | Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | --- | :---: | :---: |
@@ -128,19 +128,19 @@ Hold Grey. Legal **DOUBLE**, **SPLIT** and **SURRENDER** actions still appear fi
 |---|---|
 | Back to game | Return to the previous table/cut/review context. |
 | Bet | Fixed or custom wager, between rounds. |
-| Training | Mode, strategy, live counts, practice, progress and advice/EV. |
+| Training | Teaching mode, strategy, practice, scores and advice on the live hand. |
+| Charts & guide | Strategy charts, short lessons, simulated results and controls. |
 | Table | Table setup, current rules, shoe information and card review. |
 | Session | Current results, reports, bankroll and starting a new session. |
-| Settings | Display, Sound and Speed. |
-| Help | Controls and explanations of Off, Test, Coach and Guide. |
+| Settings | Display, sound and speed. |
 
-A **>** opens another screen; toggles show their current value. Grey advances and wraps, Blue selects, and **hold Grey goes back one level** to the parent selection. Hold Grey from the main menu returns to play. Stick shows four full rows plus a faded next row; Waveshare shows six plus a preview. Neither uses “more below” text or a side scrollbar. Unavailable actions explain the restriction without changing the game.
+A **>** opens another screen. Toggles show their current value. Tap Grey to advance and wrap, tap Blue to select, or hold Grey to go back with the parent row still selected. Hold Grey from the main menu to return to play. StickS3 shows up to five complete rows and Waveshare up to seven.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
-| <a href="docs/media/menus/stick/native/menu-main.png"><img src="docs/media/menus/stick/menu-main.png" alt="StickS3 — Current grouped main menu" width="240" /></a> | <a href="docs/media/menus/round/menu-main.png"><img src="docs/media/menus/round/menu-main.png" alt="Waveshare — Current grouped main menu" width="240" /></a> |
+| <a href="docs/media/reference/menu-main-sticks3.png"><img src="docs/media/reference/menu-main-sticks3.png" alt="StickS3 — Current grouped main menu" width="240" /></a> | <a href="docs/media/reference/menu-main-waveshare.png"><img src="docs/media/reference/menu-main-waveshare.png" alt="Waveshare — Current grouped main menu" width="240" /></a> |
 
-[See every current menu on both devices](docs/MENUS.md). Older detailed feature screenshots below retain their historical version; use the current menu map for navigation.
+[Menu map and galleries](docs/MENUS.md). Detailed galleries also include earlier versions.
 
 ## Choose teaching, policy and aids separately
 
@@ -193,6 +193,12 @@ Using the correction does not replace the original grade. This lets you learn wi
 
 Guide shows the recommended legal move and a short explanation on the table. Its default count aid is RC+TC. It records decisions as assisted when advice is visible, so it is a teaching mode rather than a way to raise unassisted accuracy.
 
+Before the deal, Guide also shows a wager suggestion. Basic suggests the table minimum. Hi-Lo shows the amount from the example bet ramp for the current visible count, capped by the table limits and your available chips. Guide shows **Raise to**, **Keep**, or **Lower to** with the amount. Use **Grey** or **Right** to change the wager, or deal with your current amount.
+
+| StickS3 wager hint | Waveshare wager hint |
+| :---: | :---: |
+| <a href="docs/media/reference/guide-wager-sticks3.png"><img src="docs/media/reference/guide-wager-sticks3.png" alt="On StickS3, Guide suggests lowering the current $10 bet to $5" width="300" /></a> | <a href="docs/media/reference/guide-wager-waveshare.png"><img src="docs/media/reference/guide-wager-waveshare.png" alt="On Waveshare, Guide suggests lowering the current $10 bet to $5" width="300" /></a> |
+
 Example: use Guide to learn how the current policy treats a soft hand, then switch to Test and hide normal count aids when you want an independent attempt.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
@@ -235,11 +241,11 @@ Assistance is sticky for the relevant decision/checkpoint. Visible Guide advice/
 
 ### Accuracy and first-answer rules
 
-**Training → Accuracy** shows overall, hard totals, soft totals, pairs and insurance. Grey changes category; Blue returns. The display's **Correct X / Y** uses **Y = unassisted correct + unassisted errors**. Assisted attempts are a separate count, excluded from that denominator. With no unassisted answers, there is no measured unassisted accuracy yet.
+**Training → Progress → Hand play → Accuracy** shows overall, hard totals, soft totals, pairs and insurance. Grey changes category; Blue returns. The display's **Correct X / Y** uses **Y = unassisted correct + unassisted errors**. Assisted attempts are a separate count, excluded from that denominator. With no unassisted answers, there is no measured unassisted accuracy yet.
 
 The first accepted submission is retained with its original hand, rules, policy, count context, action, assistance and available EV snapshot. Invalid inputs do not consume a valid first answer. A correction, replay, mode change or later reference cannot overwrite it. Training Off does not invent graded card choices. Results and scores measure different things.
 
-**Review decisions** shows retained choices, recommendations, explanations and assistance/correctness. **Hint** supplies advice during a fully revealed turn in a training mode and marks that decision assisted. Both return to Training with Blue. Histories retain the most recent 128 attempts per exercise model; cumulative saved counters continue beyond the retained history. The normal menus do not offer a lifetime-score reset.
+**Training → Progress → Hand play → History** shows retained choices, recommendations and assistance. **Training → Advice & EV → Hint** gives advice during a fully revealed turn in a training mode and marks that decision assisted. Tap Blue or Left to return to the parent menu. Histories retain the most recent 128 attempts per exercise. Cumulative counters include older attempts. To clear training scores, use **Training → Progress → Reset training stats**.
 
 | Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | --- | :---: | :---: |
@@ -248,7 +254,7 @@ The first accepted submission is retained with its original hand, rules, policy,
 
 ## Count practice: three separate skills
 
-Open **Training → Count practice** after the visible deal/draw sequence finishes. The questions freeze the current public checkpoint, rather than allowing the shoe to move while you answer. They do not reveal hidden faces.
+Open **Training → Practice → Counting** after the visible deal/draw sequence finishes. The questions freeze the current public checkpoint, rather than allowing the shoe to move while you answer. They do not reveal hidden faces.
 
 | Entry | Task and scoring |
 |---|---|
@@ -281,7 +287,7 @@ Example: if the question gives 2.5 decks and you have kept RC +6, enter +2 becau
 
 ## Wager practice: example ramp arithmetic
 
-Open **Training → Wager practice** between rounds. This exercise is independent of the card-strategy mode and starts with **Predeal prompts: OFF**. Turn them on to receive a wager exercise before deals, or choose **Start checkpoint** for one attempt. **Manual play / no score** always remains available.
+Open **Training → Practice → Bet sizing** between rounds. This exercise is independent of the card-strategy mode and starts with **Automatic questions: OFF**. Turn them on to receive a wager exercise before deals, or choose **Practice now** for one attempt. **Manual play / no score** always remains available.
 
 The default **EXAMPLE PRACTICE POLICY** uses the table minimum as one unit:
 
@@ -310,7 +316,7 @@ The result freezes your first submitted amount and the reference, including coun
 
 ## Deviation drills: focused synthetic decisions
 
-Open **Training → Deviation drills**. These are synthetic practice questions with an independent generator. They do not draw from or advance the live shoe. They always teach the named Hi-Lo index policy, even if live play is set to Basic or Off.
+Open **Training → Practice → Deviations**. These are synthetic practice questions with an independent generator. They do not draw from or advance the live shoe. They always teach the named Hi-Lo index policy, even if live play is set to Basic or Off.
 
 | Entry | Purpose |
 |---|---|
@@ -348,7 +354,7 @@ The reference compares Basic and policy actions, threshold direction, and legali
 
 ## Action EV and EV review
 
-**Training → Action EV** is available during a fully revealed player/insurance decision. It lists legal actions; Grey advances actions and Blue returns. Opening it reveals a current-decision aid. **EV review** browses frozen snapshots from recorded decisions; Grey advances history.
+**Training → Advice & EV → Action EV** is available during a fully revealed player/insurance decision. It lists legal actions; Grey advances actions and Blue returns. Opening it reveals a current-decision aid. **EV review** browses frozen snapshots from recorded decisions; Grey advances history.
 
 The screen's **Infinite-deck replacement** model estimates expected **net** return per original wager, including its stated action/funding assumptions. It also converts units to an expected chip amount using that original wager. A value of −0.10 units at $5 means an average modeled net of −$0.50 for that action, not a guaranteed loss of fifty cents on this hand. Higher net EV is better within this model, even when all available values are negative.
 
@@ -456,14 +462,14 @@ Initial faces and later draws are presented before a dependent player decision/c
 
 | Analysis entry | What the pages mean |
 |---|---|
-| Session summary / dispersion | Summary money and stakes; round wins/losses/pushes and best/worst outcomes; observed mean/sample SD/streaks; a labeled IID-normal reference when enough observations exist. |
-| Net history graph | Cumulative settled gambling net, excluding deposits and cashouts. |
-| Settled round records | Recent immutable base wager, total stake/return and net/bankroll evidence. Double, split and insurance funding is included in round stake. |
-| First-answer accuracy | Session-only live hard/soft/pair/insurance scores plus separate wager categories. Synthetic drills have their own totals. |
-| Basic model EV differences | Frozen replacement-model differences for eligible **Basic-policy** first answers, separating assisted/unassisted samples and listing skips/unavailable evidence. |
-| First-answer history | Original live decision evidence, policy, count, chosen/best action, assistance and available model comparison. Corrections do not rewrite it. |
-| Assumptions / limits | Scope of money, policy grades, model comparisons and descriptive uncertainty. |
-| Return to session | Back to Session totals. |
+| Session statistics | Summary money and stakes; round wins/losses/pushes and best/worst outcomes; observed mean/sample SD/streaks; a labeled IID-normal reference when enough observations exist. |
+| Net history | Cumulative settled gambling net, excluding deposits and cashouts. |
+| Round records | Recent immutable base wager, total stake/return and net/bankroll evidence. Double, split and insurance funding is included in round stake. |
+| Decision accuracy | Session-only live hard/soft/pair/insurance scores plus separate wager categories. Synthetic drills have their own totals. |
+| Decision EV | Frozen replacement-model differences for eligible **Basic-policy** first answers, separating assisted/unassisted samples and listing skips/unavailable evidence. |
+| Decision history | Original live decision evidence, policy, count, chosen/best action, assistance and available model comparison. Corrections do not rewrite it. |
+| About these reports | Scope of money, policy grades, model comparisons and descriptive uncertainty. |
+| Back | Back to Session totals. |
 
 A new session clears session reports, not lifetime trainer counters. Recent round/first-answer rings retain 128 entries; cumulative session aggregates continue past those rings. Tablemates' chips and deposits/cashouts do not inflate gambling net. Negative realized net/mean is red, positive is green, zero is gold.
 
@@ -493,15 +499,15 @@ The displayed normal-reference band is available from 30 settled observations an
 
 ### Long-run bankroll
 
-Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Session → Reports → Long-run EV**. Tap Grey or Right to change strategies. Tap Blue or Left to switch among **1,000, 2,000, 5,000 and 10,000 rounds**.
+Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Charts & guide → Expected results**. Tap Grey or Right to change the strategy. Tap Blue or Left to change the limit among **100, 1,000, 10,000, 100,000 and 1,000,000 rounds per session**. Choose from 1, 6 or 8 decks, a $5, $10 or $25 starting bet and five rules presets in Simulation Setup.
 
 ![Simulated bankrolls for flat $5 basic strategy, flat $5 Hi-Lo, and a $5–$60 Hi-Lo bet spread](docs/media/reference/long-run-bankroll.png)
 
-With $1,000 to start and up to 10,000 rounds, the $5–$60 spread gained **$536.93 on average**. The **median finish was $1,040**, and **45.23%** of the simulated sessions stopped when their balance fell below the $5 table minimum. See the [simulation rules and results](docs/long-run-ev-guide.md). Hold Blue or Left on a report to [compare different deck counts and starting bets](docs/long-run-comparisons.md).
+With $1,000 to start and up to 10,000 rounds, the $5–$60 spread gained **$536.93 on average**. The **median finish was $1,040**, and **45.23%** of the simulated sessions stopped when their balance fell below the $5 table minimum. Hold Blue or Left on the chart to open **Simulation Setup**. Open **Guide & details** and tap Grey or Right to read the graph, work through the selected example, and check outcomes and assumptions. [Simulation rules and results](docs/long-run-ev-guide.md)
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
-| <a href="docs/media/reference/long-run-sticks3.png"><img src="docs/media/reference/long-run-sticks3.png" alt="Three Long-run EV reports rendered on StickS3" width="360" /></a> | <a href="docs/media/reference/long-run-waveshare.png"><img src="docs/media/reference/long-run-waveshare.png" alt="Three Long-run EV reports rendered on Waveshare" width="360" /></a> |
+| <a href="docs/media/reference/long-run-sticks3.png"><img src="docs/media/reference/long-run-sticks3.png" alt="Hi-Lo spread simulation on StickS3" width="360" /></a> | <a href="docs/media/reference/long-run-waveshare.png"><img src="docs/media/reference/long-run-waveshare.png" alt="Hi-Lo spread simulation on Waveshare" width="360" /></a> |
 
 ## Settings: sound, display and speed
 
@@ -628,9 +634,9 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.12.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.14.md) and [release history](docs/ROADMAP.md).
 
-Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. Fresh StickS3 installs use a blue table with blue card backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
+Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 
 ## Project and publication notes
 

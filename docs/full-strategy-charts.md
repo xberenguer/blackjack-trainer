@@ -2,17 +2,21 @@
 
 [Player wiki](wiki.md)
 
-Open **Reference → Full strategy chart**. Each screen contains hard totals, soft totals, and pairs for one table. The first chart uses the active deck count and rules. **Grey** on StickS3 or **Right** on Waveshare goes back one chart. **Blue** or **Left** goes forward. Hold Grey or Right to return to Reference. Browsing these charts leaves the table rules and the current round alone.
+Open **Charts & guide → Strategy charts**. Each overview shows hard totals, soft totals and pairs for one set of rules. The first chart uses the active table. Tap **Grey** or **Right** for the previous chart and **Blue** or **Left** for the next. Hold Grey or Right to go back. Browsing leaves your game in place.
 
-Turn the StickS3 so its Blue button is at the top while reading. On Waveshare, hold the device with both buttons at the top as usual.
+Turn StickS3 so the Blue button is at the top for the full chart. Hold Blue or Left to zoom into the current chart. On StickS3, turn back to landscape for zoom. Zoom shows six pages of up to six rows, followed by three action-key pages. Tap the same buttons to move between those pages. Hold Blue or Left again to return to the same overview. On Waveshare, keep both buttons at the top.
 
 | StickS3 | Waveshare 1.75C |
 | :---: | :---: |
 | <a href="media/full-charts/stick-6d-h17.png"><img src="media/full-charts/stick-6d-h17.png" alt="Full six-deck H17 basic strategy chart in native StickS3 portrait" width="260"></a> | <a href="media/full-charts/round-6d-h17.png"><img src="media/full-charts/round-6d-h17.png" alt="Full six-deck H17 basic strategy chart on the native Waveshare circle" width="260"></a> |
 
-Read pairs first. For other hands, use a soft row when an ace counts as 11 and a hard row otherwise. The headings list the dealer’s upcard. **H** means hit, **S** stand, **P** split, **D** double, and **R** surrender. The extra lowercase letter gives the fallback if the main move is unavailable. For example, **Dh** means double if allowed, otherwise hit. **Rp** means surrender first, then split if allowed, otherwise hit. **A,A*** is the soft total to use if a pair of aces cannot be split. **Reference → Chart key** explains each code.
+Read pairs first. For other hands, use a soft row when an ace counts as 11 and a hard row otherwise. The headings list the dealer’s upcard. **H** means hit, **S** stand, **P** split, **D** double, and **R** surrender. The extra lowercase letter gives the fallback if the main move is unavailable. For example, **Dh** means double if allowed, otherwise hit. **Rp** means surrender first, then split if allowed, otherwise hit. **A,A*** is the soft total to use if a pair of aces cannot be split. The zoom key explains each code. **Charts & guide → Read a chart** walks through a hard total, soft total and pair using the table’s rules.
 
 Check the rules along the top before using a chart. **H17** means the dealer hits soft 17, **S17** means the dealer stands, **DAS** means double after split and **LS** means late surrender. The final ratio is the payout for a natural blackjack.
+
+| Screen | M5Stack StickS3 | Waveshare 1.75C |
+| --- | :---: | :---: |
+| Strategy chart zoom | <a href="media/reference/strategy-zoom-sticks3.png"><img src="media/reference/strategy-zoom-sticks3.png" alt="StickS3 Strategy chart zoom" width="280"></a> | <a href="media/reference/strategy-zoom-waveshare.png"><img src="media/reference/strategy-zoom-waveshare.png" alt="Waveshare Strategy chart zoom" width="280"></a> |
 
 ## Choose the deck count
 

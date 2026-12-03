@@ -1,0 +1,16 @@
+{
+  "status": "PASS final independent Rust decoder and endpoint verification",
+  "curves": 135,
+  "graphs": 675,
+  "unique_encoded_records": 120,
+  "payload_bytes": 146850,
+  "production_sessions": 135000,
+  "short_augmentation_sessions": 270000,
+  "decoded_graphs_verified": 675,
+  "decoded_cent_values_verified": 172125,
+  "sha256": {
+    "long-run-extended-summary.csv": "710b2f16c63f696f2d7d63b6f87ab9c444329dd6f4a7120a4ba48337a739d50d",
+    "packed_ev_data.bin": "fedda0bd92a7489397fd148250e1547e305a5d4ec7fb8cbbe24c19ca5847e6f2",
+    "packed_ev_data.rs": "f46aff774618e34f430bfa40da1fcb00179bca43d853c67cb6c2f03234f8372e"
+  }
+}

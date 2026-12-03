@@ -57,14 +57,14 @@ impl App {
 fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
     Some(match view {
         View::Reference => &[
-            (8, "Full strategy chart"),
-            (0, "Hard totals"),
-            (1, "Soft totals"),
-            (2, "Pairs"),
-            (3, "Chart key"),
-            (4, "Hi-Lo counts"),
-            (5, "Bet ramp"),
-            (6, "Hi-Lo deviations"),
+            (8, "Strategy charts"),
+            (12, "Read a chart"),
+            (4, "Counting guide"),
+            (5, "Betting guide"),
+            (6, "Count deviations"),
+            (9, "Expected results"),
+            (10, "Controls"),
+            (11, "Training modes"),
             (7, "Back"),
         ],
         View::Training => &[
@@ -93,7 +93,13 @@ fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
             (2, "Start Phoenix Link"),
             (3, "Back"),
         ],
-        View::LongRunEvSetup => &[(0, "Decks"), (1, "Starting bet"), (2, "Back")],
+        View::LongRunEvSetup => &[
+            (0, "Decks"),
+            (1, "Starting bet"),
+            (3, "Rules"),
+            (4, "Guide & details"),
+            (2, "Back"),
+        ],
         View::Sound => &[
             (0, "Master sound"),
             (1, "Volume"),
@@ -116,15 +122,14 @@ fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
             (5, "Back"),
         ],
         View::AnalysisMenu => &[
-            (0, "Session summary / dispersion"),
-            (1, "Net history graph"),
-            (8, "Long-run EV"),
-            (2, "Settled round records"),
-            (3, "First-answer accuracy"),
-            (4, "Basic model EV differences"),
-            (5, "First-answer history"),
-            (6, "Assumptions / limits"),
-            (7, "Return to session"),
+            (0, "Session statistics"),
+            (1, "Net history"),
+            (2, "Round records"),
+            (3, "Decision accuracy"),
+            (4, "Decision EV"),
+            (5, "Decision history"),
+            (6, "About these reports"),
+            (7, "Back"),
         ],
         View::BankrollMenu => &[(0, "Balance details"), (1, "Add $1000"), (2, "Back")],
         View::HelpMenu => &[(0, "Controls"), (1, "Training modes"), (2, "Back")],
@@ -184,7 +189,7 @@ fn title(view: View) -> &'static str {
     match view {
         View::Menu => "MENU",
         View::Training => "TRAINING",
-        View::Reference => "REFERENCE",
+        View::Reference => "CHARTS & GUIDE",
         View::Settings => "SETTINGS",
         #[cfg(feature = "dual-boot-preferences")]
         View::DualBoot => "DUAL BOOT",
@@ -222,6 +227,7 @@ fn root_label(id: usize) -> &'static str {
         1 => "Bet",
         2 => "Training",
         3 => "Settings",
+        14 => "Charts & guide",
         11 => "Table",
         12 => "Session",
         13 => "Help",
@@ -230,6 +236,10 @@ fn root_label(id: usize) -> &'static str {
 }
 fn legacy_label(view: View, id: usize) -> Option<&'static str> {
     match view {
+        View::Reference => ["Hard totals", "Soft totals", "Pairs", "Chart key"]
+            .get(id)
+            .copied(),
+        View::AnalysisMenu if id == 8 => Some("Expected results"),
         View::Training => [
             "Mode",
             "Strategy",
@@ -351,6 +361,7 @@ fn submenu(a: &App, id: usize) -> bool {
             .checked_sub(a.extras().1)
             .is_some_and(|id| matches!(id, 1 | 2 | 3 | 11 | 12 | 13 | 14)),
         View::Reference => id != 7,
+        View::AnalysisMenu => id != 7,
         View::Training => matches!(id, 11..=14),
         View::Settings => matches!(id, 0 | 1) || cfg!(feature = "dual-boot-preferences") && id == 7,
         View::Sound => matches!(id, 1 | 9 | 10),
@@ -382,6 +393,24 @@ fn spec(a: &App) -> Option<MenuSpec> {
             let _ = out.items[row].write_str(" >");
         }
     }
+    if out.footer == "GREY: NEXT   BLUE: SELECT" {
+        let inline = match a.view {
+            View::Training | View::LiveCounts => a.selected < 2,
+            View::Settings => a.selected == 2,
+            View::Sound => a.selected == 0,
+            View::SoundCategories => a.selected < 3,
+            View::Display => a.selected == 1,
+            View::DeviationPractice => matches!(a.selected, 2 | 3),
+            View::WagerPractice => a.selected == 0,
+            View::LongRunEvSetup => matches!(a.selected, 0 | 1 | 3),
+            _ => false,
+        };
+        if inline {
+            out.footer = "GREY: NEXT   BLUE: CHANGE";
+        } else if a.view == View::SoundTests && a.selected < 3 {
+            out.footer = "GREY: NEXT   BLUE: TEST";
+        }
+    }
     Some(out)
 }
 fn spec_inner(a: &App) -> Option<MenuSpec> {
@@ -391,7 +420,7 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
         for (id, action) in actions.iter().take(n).enumerate() {
             out.row(id, table::action_name(*action), a.selected);
         }
-        for id in [0, 1, 2, 14, 11, 12, 3, 13] {
+        for id in [0, 1, 2, 14, 11, 12, 3] {
             out.row(n + id, root_label(id), a.selected);
         }
         if !out.ids[..out.len].contains(&a.selected)
@@ -454,6 +483,9 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
         }
         out.body = if a.view == View::TrainingModes {
             Some(match a.page % 4 {
+                0 if a.round_display => {
+                    "Off: regular blackjack with no coaching. Hold LEFT at the table to change training mode."
+                }
                 0 => {
                     "Off: regular blackjack with no coaching. Hold BLUE at the table to change training mode."
                 }
@@ -464,7 +496,7 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
                     "Coach: mistakes pause before the play. Review the recommendation, then keep your choice or use the best move."
                 }
                 _ => {
-                    "Guide: live best-move advice and reasons, with RC and TC shown by default. Advice follows your selected Basic or Hi-Lo strategy."
+                    "Guide: a suggested wager before the deal and advice during play. You choose your bet. Move advice follows Basic or Hi-Lo, with RC and TC shown by default."
                 }
             })
         } else {
@@ -493,11 +525,9 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
     let rows = labels(a.view)?;
     if a.view == View::AnalysisMenu {
         out.subtitle = Some(if !a.analysis_valid {
-            "Round analysis stopped / prior data retained"
-        } else if a.resume_enabled {
-            "Saved session / descriptive reports"
+            "Earlier results retained; recording stopped"
         } else {
-            "Current RAM session / descriptive reports"
+            "Completed rounds in your session"
         });
     }
     #[cfg(feature = "dual-boot-preferences")]
@@ -507,7 +537,11 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
         } else {
             "On the next restart"
         });
-        out.footer = "GREY: NEXT   BLUE: SAVE";
+        out.footer = if a.selected == 3 {
+            "GREY: NEXT   BLUE: BACK"
+        } else {
+            "GREY: NEXT   BLUE: SAVE"
+        };
     }
     for &(id, label) in rows {
         #[cfg(feature = "dual-boot-preferences")]
@@ -520,10 +554,13 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
             (View::DualBoot, _) if a.dual_boot.current == Some(id as u8) => {
                 let _ = write!(b, "{label}  [current]");
             }
-            (View::LongRunEvSetup, 0 | 1) => {
-                let (deck, base) = crate::long_run_ev::scenario_choices(a.long_run_scenario);
+            (View::LongRunEvSetup, 0 | 1 | 3) => {
+                let (shape, deck, base) = crate::long_run_ev::scenario_choices(a.long_run_scenario);
                 if id == 0 {
                     let _ = write!(b, "Decks: {}", crate::long_run_ev::DECKS[deck]);
+                } else if id == 3 {
+                    let rules = crate::long_run_ev::rule_label(shape);
+                    let _ = write!(b, "Rules: {}", rules.as_str());
                 } else {
                     let _ = write!(
                         b,
@@ -653,20 +690,13 @@ fn parent(a: &App) -> Option<(View, usize)> {
         View::HelpMenu => (View::Menu, a.extras().1 + 13),
         View::Reference => (View::Menu, a.extras().1 + 14),
         View::FullStrategyChart => (View::Reference, 8),
-        View::BasicReference => (
-            View::Reference,
-            match a.page {
-                0..=3 => 0,
-                4..=5 => 1,
-                6..=7 => 2,
-                _ => 3,
-            },
-        ),
+        View::ChartGuide => (View::Reference, 12),
+        View::BasicReference => (View::Reference, 8),
         View::CountReference => (
             View::Reference,
             match a.page {
-                0..=2 => 4,
-                3 => 5,
+                page if page < crate::count_reference::BET_RAMP_START => 4,
+                page if page < crate::count_reference::DEVIATIONS_START => 5,
                 _ => 6,
             },
         ),
@@ -686,8 +716,8 @@ fn parent(a: &App) -> Option<(View, usize)> {
         View::Bankroll => (View::BankrollMenu, 0),
         View::NewSessionConfirm => (View::SessionMenu, 3),
         View::ResetStatsConfirm => (View::ProgressMenu, 5),
-        View::TrainingModes => (View::HelpMenu, 1),
-        View::Controls => (View::HelpMenu, 0),
+        View::TrainingModes => (View::Reference, 11),
+        View::Controls => (View::Reference, 10),
         View::Profile => (View::TableMenu, 0),
         View::ProfilePreset => (View::Profile, 0),
         View::ProfileAmount => (View::Profile, if a.minimum_edit { 1 } else { 2 }),
@@ -728,7 +758,7 @@ fn parent(a: &App) -> Option<(View, usize)> {
         View::AnalysisMenu => (View::SessionMenu, 1),
         View::AnalysisSummary => (View::AnalysisMenu, 0),
         View::AnalysisGraph => (View::AnalysisMenu, 1),
-        View::LongRunEv => (View::AnalysisMenu, 8),
+        View::LongRunEv => (View::Reference, 9),
         View::AnalysisRounds => (View::AnalysisMenu, 2),
         View::AnalysisAccuracy => (View::AnalysisMenu, 3),
         View::AnalysisCosts => (View::AnalysisMenu, 4),
@@ -824,6 +854,10 @@ fn reset_training(a: &mut App) {
 /// fall through to their original controller for private-checkpoint compatibility.
 pub(crate) fn handle(a: &mut App, event: Event) -> bool {
     if event == Event::Hold(Key::Grey) {
+        if a.view == View::LongRunEvDetails {
+            a.close_long_run_details();
+            return true;
+        }
         if a.view == View::LongRunEvSetup {
             a.close_long_run_setup();
             return true;
@@ -834,12 +868,30 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
         a.open_long_run_setup();
         return true;
     }
-    if a.view == View::LongRunEvSetup && event == Event::Hold(Key::Blue) {
+    if a.view == View::ChartGuide {
+        if event == Event::Tap(Key::Grey) {
+            a.page = (a.page + 1) % crate::wiki::CHART_PAGES;
+        } else if matches!(event, Event::Tap(Key::Blue) | Event::Hold(Key::Blue)) {
+            let page = a.current_chart_page();
+            a.set(View::FullStrategyChart);
+            a.page = page;
+        }
         return true;
     }
-    if matches!(a.view, View::FullStrategyChart | View::OpeningDecks)
+    if matches!(a.view, View::LongRunEvSetup | View::LongRunEvDetails)
         && event == Event::Hold(Key::Blue)
     {
+        return true;
+    }
+    if a.view == View::FullStrategyChart && event == Event::Hold(Key::Blue) {
+        a.page = if a.full_chart_zoom_page().is_some() {
+            a.page % FULL_CHART_PAGES
+        } else {
+            a.page + FULL_CHART_PAGES
+        };
+        return true;
+    }
+    if a.view == View::OpeningDecks && event == Event::Hold(Key::Blue) {
         return true;
     }
     let grey = event == Event::Tap(Key::Grey);
@@ -859,6 +911,20 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
         _ => 0,
     };
     if chart_pages != 0 {
+        if a.view == View::CountReference {
+            let (start, count) = crate::count_reference::topic_bounds(a.page, a.round_display);
+            let step = if grey { count - 1 } else { 1 };
+            a.page = start + (a.page - start + step) % count;
+            return true;
+        }
+        if a.view == View::FullStrategyChart
+            && let Some(zoom) = a.full_chart_zoom_page()
+        {
+            let count = crate::full_strategy_chart::ZOOM_PAGE_COUNT;
+            let step = if grey { count - 1 } else { 1 };
+            a.page = a.page % FULL_CHART_PAGES + (1 + (zoom + step) % count) * FULL_CHART_PAGES;
+            return true;
+        }
         let step = if grey { chart_pages - 1 } else { 1 };
         a.page = (a.page + step) % chart_pages;
         return true;
@@ -945,6 +1011,14 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
                 let page = a.current_chart_page();
                 a.set(View::FullStrategyChart);
                 a.page = page;
+            } else if item == 9 {
+                a.set(View::LongRunEv);
+            } else if item == 10 {
+                a.set(View::Controls);
+            } else if item == 11 {
+                a.set(View::TrainingModes);
+            } else if item == 12 {
+                a.set(View::ChartGuide);
             } else if item < 7 {
                 a.mark_assisted();
                 if item < 4 {
@@ -999,14 +1073,13 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
                 go(a, View::Settings, 7);
             }
         }
-        View::LongRunEvSetup => {
-            if a.selected == 2 {
-                a.close_long_run_setup();
-            } else {
-                a.long_run_scenario =
-                    crate::long_run_ev::change_scenario(a.long_run_scenario, a.selected == 0);
+        View::LongRunEvSetup => match a.selected {
+            2 => a.close_long_run_setup(),
+            4 => a.open_long_run_details(),
+            row => {
+                a.long_run_scenario = crate::long_run_ev::change_scenario(a.long_run_scenario, row)
             }
-        }
+        },
         View::Sound => match a.selected {
             9 => a.set(View::SoundCategories),
             10 => a.set(View::SoundTests),
@@ -1319,7 +1392,12 @@ pub(crate) fn draw(a: &mut App) -> bool {
             },
         );
     }
-    if menu.confirmation {
+    if a.view == View::LongRunEvSetup {
+        for (i, item) in menu.items.iter().take(menu.len).enumerate() {
+            w.row(25 + i as i32 * 19, item.as_str(), menu.selected == i, true);
+        }
+        w.footer(menu.footer);
+    } else if menu.confirmation {
         if let Some(body) = menu.body {
             paragraph(&mut w, body, 27, 10, 4);
         }
@@ -1346,6 +1424,7 @@ pub(crate) fn draw(a: &mut App) -> bool {
             items[i] = item.as_str();
         }
         w.list(&items[..menu.len], menu.selected, None);
+        w.footer(menu.footer);
     }
     true
 }
@@ -1414,7 +1493,7 @@ mod tests {
         let mut a = Box::new(App::new(7));
         main(&mut a);
         let menu = a.menu_spec().unwrap();
-        assert_eq!(menu.len, 8);
+        assert_eq!(menu.len, 7);
         let labels: std::vec::Vec<_> = menu.items[..menu.len].iter().map(Text::as_str).collect();
         assert_eq!(
             labels,
@@ -1422,11 +1501,10 @@ mod tests {
                 "Back to game",
                 "Bet >",
                 "Training >",
-                "Reference >",
+                "Charts & guide >",
                 "Table >",
                 "Session >",
-                "Settings >",
-                "Help >"
+                "Settings >"
             ]
         );
         path(&mut a, &["Training"]);

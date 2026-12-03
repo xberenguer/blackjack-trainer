@@ -920,4 +920,5 @@ pub const STRINGS: &[&str] = &[
     "Single-deck late surrender limits this hand's loss.",
     "Split this pair using the single-deck rule chart.",
     "Tablemates need 6 or 8 decks",
+    "Hi-Lo insurance index unavailable. Basic strategy declines.",
 ];

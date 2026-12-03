@@ -1,12 +1,14 @@
-# Compare decks, wagers and session lengths
+# Compare rules, decks, wagers and session lengths
 
 [Blackjack Trainer mini wiki](wiki.md)
 
-Each comparison starts with **$1,000**, uses the actual trainer engine and follows **10,000 simulated sessions per plan**. Compare 1, 6 or 8 decks, a $5, $10 or $25 base bet, and up to 1,000, 2,000, 5,000 or 10,000 rounds. Open **Session → Reports → Long-run EV** to browse the device charts. Tap Grey or Right to change the plan and Blue or Left to change the round limit. Hold Blue or Left to open Simulation Setup, where you can change decks and starting bet. Hold Grey or Right to return to the graph.
+Each comparison starts with **$1,000** and uses the trainer engine. Open **Charts & guide → Expected results**. Tap Grey or Right to change the plan, and Blue or Left to change the maximum rounds per session. The choices are **100, 1,000, 10,000, 100,000 and 1,000,000 rounds**. Hold Blue or Left to open **Simulation Setup** and choose **1, 6 or 8 decks**, a **$5, $10 or $25** starting bet, and one of the five rules presets. These choices apply to the simulation. Hold Grey or Right to return to the graph.
+
+The H17, DAS, late surrender, 3:2 preset uses 10,000 sessions per plan at the three shortest round limits and 1,000 at the two longest. Every other preset uses 1,000 per plan at all five limits. Each chart uses one cohort throughout. [All 675 outcomes](data/long-run-extended-summary.csv)
 
 The base bet is also the table minimum in these simulations. A $25-base session stops when it cannot make another $25 bet. An ending balance of $15 is therefore below the base bet, while still containing $15. There are no reloads and stopped balances remain in every later checkpoint.
 
-**Average net** is the average gain or loss from the $1,000 start. **Median finish** is the middle ending balance. **Below base** is the share unable to fund the selected base bet. The inner chart band contains the middle 50 percent of balances and the outer band the middle 80 percent at each checkpoint. These are simulated outcome distributions, not guarantees or confidence bands for an entire path.
+**Median finish** is the middle ending balance. The inner chart band contains the middle 50 percent of balances and the outer band the middle 80 percent at each checkpoint. Open **Guide & details** and page to **Outcomes** for **Average net**, the average gain or loss from the $1,000 start, and the shares that finished above the start or could no longer fund the selected base bet.
 
 ## Three plans
 
@@ -18,7 +20,7 @@ All bets are limited by the bankroll and the $500 table maximum, in whole base u
 
 ## Read the deck comparison carefully
 
-All tables use H17, double after split, late surrender, 3:2 blackjack, US peek and no tablemates. Six- and eight-deck shoes use a 75 percent marker. The single deck uses its separate published basic strategy and the actual solo safety policy, with a marker at card 20 of 52, about 38 percent. It reserves enough cards to finish a round without recycling discards. The differences therefore include the implemented shuffle depths and the named play policies as well as the number of decks.
+The 10,000-round tables below use H17, double after split, late surrender, 3:2 blackjack, US peek and solo play. Six- and eight-deck shoes use a 75 percent marker. The single deck uses its separate published basic strategy and a marker at card 20 of 52, about 38 percent. That reserves enough cards to finish a round without recycling discards. The differences include shuffle depths and the named play policies as well as the number of decks.
 
 A larger base changes both the bankroll risk and which sessions survive to later rounds. The $25 results are separate native replays, rather than multiplying the $5 results. One-deck count-spread results describe this particular early-shuffle simulator and do not validate any single-deck playing index.
 
@@ -70,12 +72,12 @@ For example, six-deck Basic flat at $5 finished at a median $720 and fell below 
 
 ## Data and reproducibility
 
-[All 27 scenarios and four session lengths](data/long-run-summary.csv) include average results, empirical standard errors, normal-reference 95 percent intervals for the mean, median and other percentiles, actual rounds played and stopping counts. [Balance checkpoints](data/long-run-quantiles.csv) contain all five fan percentiles. [Complete JSON and source hashes](data/long-run-comparisons.json) and the [validation report](data/long-run-comparisons-verification.json) retain the model definitions and provenance.
+[Current simulation endpoint data](data/long-run-extended-summary.csv) includes 675 combinations of rules, decks, starting bets, plans and round limits. The published firmware stores the chart values to the nearest cent. An independent decoder verified all 675 charts and 172,125 balance values against the simulation. [Verification report](data/long-run-extended-verification.json)
 
-The original [audited six-deck $5 dataset](data/results-fan.json) is preserved byte for byte. The new engine replay matched all three original plans exactly at the 51 retained fan points and all four requested endpoint summaries. The one-deck Basic flat and counted-flat paths matched in every paired session.
+The [earlier 27-plan dataset](data/long-run-summary.csv), [checkpoints](data/long-run-quantiles.csv), [source hashes](data/long-run-comparisons.json) and [verification report](data/long-run-comparisons-verification.json) include the original 2,000- and 5,000-round benchmarks. The extended replay verified the earlier session endings and balance checkpoints for the default rules before packing the current charts. [Original six-deck $5 simulation](data/results-fan.json)
 
 <details>
-<summary>Reproduce the native sessions and numerical exports</summary>
+<summary>Reproduce the earlier 27-plan benchmark</summary>
 
 Build and run the separate tool from the repository root. The run writes individual session endings and exact aggregate CSVs under its own results folder. It does not play a device, alter a saved game or supply hidden-card input to advice.
 
@@ -85,6 +87,6 @@ python3 tools/long-run-comparisons/run_all.py
 python3 tools/long-run-comparisons/summarize.py
 ```
 
-The recorded run took 191.9 seconds on the stated native host. It used 270,000 session replays with the same fixed starting-seed list across plans. Validation recomputed endpoint aggregates, standard errors, stopping counts and percentiles from individual session endings. The generated firmware arrays retain 51 balance checkpoints per plan, covering 0 through 10,000 opportunities in steps of 200, for approximately 29 KiB of numerical data. Source hashes identify the actual numerical engine files independently of a release tag.
+The recorded run took 191.9 seconds on the stated native host. It used 270,000 session replays with paired starting seeds across plans. Validation recomputed endpoint aggregates, standard errors, stopping counts and percentiles from individual session endings. Source hashes identify the numerical engine files used for the benchmark.
 
 </details>

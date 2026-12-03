@@ -52,48 +52,37 @@ fn main() {
             a.game.shoe_number,
         );
         a.event(Event::Hold(Key::Grey));
-        choose(&mut a, "Reference");
-        choose(&mut a, "Hi-Lo counts");
-        assert_eq!(a.view_name(), "CountReference");
-        let pages = if round { 10 } else { 14 };
-        a.render();
-        let first = a.frame.pixels;
-        for page in 0..pages {
+        choose(&mut a, "Charts & guide");
+        let mut page = 0;
+        for (topic, pages) in [
+            ("Counting guide", 3),
+            ("Betting guide", 3),
+            ("Count deviations", if round { 5 } else { 9 }),
+        ] {
+            choose(&mut a, topic);
+            assert_eq!(a.view_name(), "CountReference");
             a.render();
-            if round {
-                renderer.render(&a, &mut frame);
-                ppm(
-                    &root.join(format!("{name}-{page:02}.ppm")),
-                    &frame.pixels,
-                    WIDTH,
-                    HEIGHT,
-                )
-            } else {
-                ppm(
-                    &root.join(format!("{name}-{page:02}.ppm")),
-                    &a.frame.pixels,
-                    240,
-                    135,
-                )
+            let first = a.frame.pixels;
+            for _ in 0..pages {
+                a.render();
+                let path = root.join(format!("{name}-{page:02}.ppm"));
+                if round {
+                    renderer.render(&a, &mut frame);
+                    ppm(&path, &frame.pixels, WIDTH, HEIGHT);
+                } else {
+                    ppm(&path, &a.frame.pixels, 240, 135);
+                }
+                page += 1;
+                a.event(Event::Tap(Key::Blue));
             }
-            assert_eq!(
-                before,
-                (
-                    a.game.bankroll,
-                    a.game.rounds,
-                    a.game.position,
-                    a.game.shoe_number
-                )
-            );
-            a.event(Event::Tap(Key::Blue));
+            a.render();
+            assert_eq!(a.frame.pixels, first);
+            a.event(Event::Tap(Key::Grey));
+            a.render();
+            assert_ne!(a.frame.pixels, first);
+            a.event(Event::Hold(Key::Grey));
+            assert_eq!((a.view_name(), a.menu_item()), ("Reference", topic));
         }
-        a.render();
-        assert_eq!(a.frame.pixels, first);
-        a.event(Event::Tap(Key::Grey));
-        a.render();
-        assert_ne!(a.frame.pixels, first);
-        a.event(Event::Hold(Key::Grey));
-        assert_eq!(a.view_name(), "Reference");
         assert_eq!(
             before,
             (
@@ -104,5 +93,5 @@ fn main() {
             )
         );
     }
-    println!("PASS: all24native referencepages; forward/back/wrap/exit; no live play mutation")
+    println!("PASS: all 26 native counting, betting and deviation pages with topic-local wrap")
 }

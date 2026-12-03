@@ -191,7 +191,7 @@ impl Sheet {
     }
 }
 
-fn color(cell: Cell) -> u16 {
+pub(crate) const fn color(cell: Cell) -> u16 {
     match cell {
         Cell::Hit => rgb(107, 193, 151),
         Cell::Stand => rgb(205, 89, 83),
@@ -330,6 +330,11 @@ pub fn paint_rules<F: for<'a> FnMut(Paint<'a>)>(rules: Rules, round: bool, emit:
             rules.blackjack_denominator
         );
     }
+    let _ = context.write_str(if round {
+        "   HOLD LEFT: ZOOM"
+    } else {
+        "  HOLD B:ZOOM"
+    });
     p.text(
         cx,
         if round { 45 } else { 12 },
@@ -493,6 +498,306 @@ pub fn paint_rules<F: for<'a> FnMut(Paint<'a>)>(rules: Rules, round: bool, emit:
         };
         p.text(cx, yy, text, size, BRIGHT, true, clip);
     }
+}
+
+/// Both devices use the same six-row windows and three key pages. The round
+/// display spends its extra pixels on larger type rather than different paging.
+pub const ZOOM_PAGE_COUNT: usize = 9;
+fn zoom_topic(page: usize) -> (Option<Category>, usize) {
+    let page = page % ZOOM_PAGE_COUNT;
+    if page >= 6 {
+        return (None, page - 6);
+    }
+    (
+        Some([Category::Hard, Category::Soft, Category::Pair][page / 2]),
+        page % 2 * 6,
+    )
+}
+
+pub fn paint_zoom<F: for<'a> FnMut(Paint<'a>)>(page: usize, rules: Rules, round: bool, emit: F) {
+    let page = page % ZOOM_PAGE_COUNT;
+    let bounds = Clip {
+        x: 0,
+        y: 0,
+        w: if round { 466 } else { 240 },
+        h: if round { 466 } else { 135 },
+    };
+    let mut p = Painter { emit, bounds };
+    p.rect(bounds, BG);
+    let cx = bounds.w / 2;
+    let (category, first) = zoom_topic(page);
+    let name = match category {
+        Some(Category::Hard) => "HARD TOTALS",
+        Some(Category::Soft) => "SOFT TOTALS",
+        Some(Category::Pair) => "PAIRS",
+        None => ["KEY: HIT / DOUBLE", "KEY: SPLITTING", "KEY: SURRENDER"][first],
+    };
+    let mut heading = Text::<64>::new();
+    let _ = write!(heading, "{name}  {}/{}", page + 1, ZOOM_PAGE_COUNT);
+    let title_y = if round { 52 } else { 1 };
+    p.text(
+        cx,
+        title_y,
+        heading.as_str(),
+        if round { 24 } else { 14 },
+        GOLD,
+        true,
+        if round {
+            round_clip(title_y, 29)
+        } else {
+            Clip {
+                x: 3,
+                y: title_y,
+                w: 234,
+                h: 17,
+            }
+        },
+    );
+    let mut context = Text::<64>::new();
+    let _ = write!(
+        context,
+        "{}D {} {} {} {}:{}",
+        rules.decks,
+        if rules.hit_soft_17 { "H17" } else { "S17" },
+        if rules.double_after_split {
+            "DAS"
+        } else {
+            "NO DAS"
+        },
+        if rules.late_surrender { "LS" } else { "NO LS" },
+        rules.blackjack_numerator,
+        rules.blackjack_denominator
+    );
+    let context_y = if round { 87 } else { 19 };
+    p.text(
+        cx,
+        context_y,
+        context.as_str(),
+        if round { 14 } else { 9 },
+        MUTED,
+        false,
+        if round {
+            round_clip(context_y, 18)
+        } else {
+            Clip {
+                x: 3,
+                y: context_y,
+                w: 234,
+                h: 11,
+            }
+        },
+    );
+    if let Some(category) = category {
+        if let Some(sheet) = Sheet::new(rules) {
+            let all = sheet.rows();
+            let begin = all
+                .iter()
+                .position(|row| row.category == category)
+                .unwrap_or(all.len());
+            let end = all[begin..]
+                .iter()
+                .take_while(|row| row.category == category)
+                .count()
+                + begin;
+            // A six-row zoom window overlaps the preceding page when needed,
+            // keeping the type size and grid density consistent on the Stick.
+            let first = first.min((end - begin).saturating_sub(6));
+            let start = (begin + first).min(end);
+            let end = (start + 6).min(end);
+            let rows = &all[start..end];
+            if !rows.is_empty() {
+                let (x, cw, top, body_height, header_y, left) = if round {
+                    (109, 31, 145, 220, 120, 106)
+                } else {
+                    (36, 20, 42, 72, 31, 33)
+                };
+                let rh = body_height / rows.len() as i32;
+                let size = if round {
+                    24.min(rh - 3) as u8
+                } else if rh >= 17 {
+                    13
+                } else {
+                    11
+                };
+                p.right_text(
+                    left - 3,
+                    header_y,
+                    "YOU",
+                    if round { 14 } else { 8 },
+                    Clip {
+                        x: if round { 40 } else { 1 },
+                        y: header_y,
+                        w: if round { left - 43 } else { left - 3 },
+                        h: if round { 19 } else { 10 },
+                    },
+                );
+                for (column, up) in DEALER_VALUES.into_iter().enumerate() {
+                    let mut label = Text::<4>::new();
+                    if up == 11 {
+                        let _ = label.write_str("A");
+                    } else {
+                        let _ = write!(label, "{up}");
+                    }
+                    let bx = x + column as i32 * cw;
+                    p.text(
+                        bx + (cw - 1) / 2,
+                        header_y,
+                        label.as_str(),
+                        if round { 17 } else { 10 },
+                        WHITE,
+                        false,
+                        Clip {
+                            x: bx,
+                            y: header_y,
+                            w: cw - 1,
+                            h: if round { 20 } else { 11 },
+                        },
+                    );
+                }
+                for (index, row) in rows.iter().enumerate() {
+                    let y = top + index as i32 * rh;
+                    let row_label = row.label();
+                    p.right_text(
+                        left - 3,
+                        y + (rh - i32::from(size)) / 2,
+                        row_label.as_str(),
+                        size,
+                        Clip {
+                            x: if round { 40 } else { 1 },
+                            y,
+                            w: if round { left - 43 } else { left - 3 },
+                            h: rh - 1,
+                        },
+                    );
+                    for (column, cell) in row.cells.into_iter().enumerate() {
+                        let bx = x + column as i32 * cw;
+                        p.rect(
+                            Clip {
+                                x: bx,
+                                y,
+                                w: cw - 1,
+                                h: rh - 1,
+                            },
+                            color(cell),
+                        );
+                        p.text(
+                            bx + (cw - 1) / 2,
+                            y + (rh - i32::from(size)) / 2,
+                            cell.compact(),
+                            size,
+                            INK,
+                            false,
+                            Clip {
+                                x: bx,
+                                y,
+                                w: cw - 1,
+                                h: rh - 1,
+                            },
+                        );
+                    }
+                }
+            }
+        }
+    } else {
+        for (index, line) in strategy_reference::legend(first + 8, rules)
+            .into_iter()
+            .enumerate()
+        {
+            let y = if round {
+                145 + index as i32 * 37
+            } else {
+                34 + index as i32 * 13
+            };
+            p.text(
+                cx,
+                y,
+                line,
+                if round { 18 } else { 11 },
+                WHITE,
+                false,
+                if round {
+                    round_clip(y, 25)
+                } else {
+                    Clip {
+                        x: 4,
+                        y,
+                        w: 232,
+                        h: 13,
+                    }
+                },
+            );
+        }
+    }
+    for (index, line) in if round {
+        [
+            "RIGHT: PREV   LEFT: NEXT",
+            "HOLD LEFT: FULL   HOLD RIGHT: BACK",
+        ]
+    } else {
+        [
+            "GREY: PREV   BLUE: NEXT",
+            "HOLD BLUE: FULL   HOLD GREY: BACK",
+        ]
+    }
+    .into_iter()
+    .enumerate()
+    {
+        let y = if round {
+            400 + index as i32 * 25
+        } else {
+            118 + index as i32 * 9
+        };
+        p.text(
+            cx,
+            y,
+            line,
+            if round { 13 } else { 8 },
+            MUTED,
+            false,
+            if round {
+                round_clip(y, 17)
+            } else {
+                Clip {
+                    x: 4,
+                    y,
+                    w: 232,
+                    h: 8,
+                }
+            },
+        );
+    }
+}
+pub fn draw_zoom(
+    page: usize,
+    rules: Rules,
+    frame: &mut crate::canvas::Canvas,
+    renderer: &mut crate::render::Renderer,
+) {
+    use crate::render::{Align, TextStyle};
+    paint_zoom(page, rules, false, |command| match command {
+        Paint::Rect { x, y, w, h, color } => frame.rect(x, y, w, h, color),
+        Paint::Text {
+            cx,
+            y,
+            text,
+            size,
+            color,
+            bold,
+            ..
+        } => {
+            renderer.text(
+                frame,
+                (cx, y),
+                text,
+                TextStyle {
+                    size,
+                    color,
+                    bold,
+                    align: Align::Center,
+                },
+            );
+        }
+    });
 }
 
 #[cfg(test)]
@@ -680,6 +985,95 @@ mod tests {
                 });
                 assert_eq!(legend, 3);
                 assert_eq!(codes, Sheet::new(rules).unwrap().rows().len() * 10);
+            }
+        }
+    }
+
+    #[test]
+    fn zoom_keeps_all_overview_rows_codes_colors_and_native_bounds() {
+        for (_, rules) in every_combination() {
+            for round in [false, true] {
+                let mut seen = std::vec::Vec::new();
+                for page in 0..ZOOM_PAGE_COUNT {
+                    let (category, _) = zoom_topic(page);
+                    let mut codes = 0;
+                    paint_zoom(page, rules, round, |command| match command {
+                        Paint::Rect { x, y, w, h, .. } => {
+                            assert!(x >= 0 && y >= 0 && w > 0 && h > 0);
+                            assert!(x + w <= if round { 466 } else { 240 });
+                            assert!(y + h <= if round { 466 } else { 135 });
+                        }
+                        Paint::Text {
+                            cx,
+                            y,
+                            text,
+                            size,
+                            color,
+                            bold,
+                            clip,
+                            ..
+                        } => {
+                            let width = text_width(text, size, bold);
+                            let height = text_height(text, size, bold);
+                            let x = cx - width / 2;
+                            assert!(
+                                width <= clip.w && height <= clip.h,
+                                "{round} {page}: {text}"
+                            );
+                            assert!(
+                                x >= clip.x && x + width <= clip.x + clip.w,
+                                "{round} {page}: {text} x{x} clip{clip:?}"
+                            );
+                            assert!(
+                                y >= clip.y && y + height <= clip.y + clip.h,
+                                "{round} {page}: {text} y{y} h{height} clip{clip:?}"
+                            );
+                            if round {
+                                for yy in y..y + height {
+                                    for xx in x..x + width {
+                                        assert!(
+                                            crate::round::inside_circle(xx, yy),
+                                            "{text} {xx},{yy}"
+                                        );
+                                    }
+                                }
+                            }
+                            if color == INK {
+                                codes += 1;
+                                assert!(size >= if round { 17 } else { 11 });
+                            }
+                            if let Some(category) = category {
+                                if color == WHITE
+                                    && y >= if round { 145 } else { 42 }
+                                    && clip.x == if round { 40 } else { 1 }
+                                {
+                                    seen.push((category, std::string::String::from(text)));
+                                }
+                            }
+                        }
+                    });
+                    if category.is_some() {
+                        assert!(codes >= 60 && codes % 10 == 0);
+                        if !round {
+                            assert_eq!(codes, 60);
+                        }
+                    } else {
+                        assert_eq!(codes, 0);
+                    }
+                }
+                for row in Sheet::new(rules).unwrap().rows() {
+                    assert!(
+                        seen.iter()
+                            .any(|(category, label)| *category == row.category
+                                && label == row.label().as_str()),
+                        "missing {:?} {} ({round})",
+                        row.category,
+                        row.label().as_str()
+                    );
+                    for cell in row.cells {
+                        assert_eq!(color(cell), cell.color());
+                    }
+                }
             }
         }
     }

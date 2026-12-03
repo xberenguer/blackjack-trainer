@@ -1,6 +1,6 @@
 //! Readable 240×135 screens built with the accepted renderer/menu geometry.
 use crate::{
-    app::{App, MENU, TABLE_PRESET_LABELS, View, rule_preset_index},
+    app::{App, CONTROLS_HELP_PAGES, MENU, TABLE_PRESET_LABELS, View, rule_preset_index},
     count_practice::{self, Answer, Kind},
     engine::{Action, Phase},
     render::{Align, TextStyle, text_width},
@@ -440,9 +440,22 @@ pub fn draw(a: &mut App) {
     };
     a.renderer.set_appearance(background, a.card_back);
     match a.view {
+        View::ChartGuide => {
+            crate::wiki::draw_chart(a.page, a.game.rules, &mut a.frame, &mut a.renderer);
+            return;
+        }
         View::FullStrategyChart => {
             use crate::full_strategy_chart::{Paint, paint_rules};
 
+            if let Some(page) = a.full_chart_zoom_page() {
+                crate::full_strategy_chart::draw_zoom(
+                    page,
+                    a.full_chart_rules(),
+                    &mut a.frame,
+                    &mut a.renderer,
+                );
+                return;
+            }
             paint_rules(a.full_chart_rules(), false, |command| match command {
                 Paint::Rect { x, y, w, h, color } => a.frame.portrait_rect(x, y, w, h, color),
                 Paint::Text {
@@ -602,6 +615,12 @@ pub fn draw(a: &mut App) {
     } else {
         None
     };
+    let predeal = if matches!(a.view, View::Burn | View::Wager | View::Amount) {
+        crate::guide::predeal_wager(&a.game, &a.tracker, a.training.mode, a.policy)
+            .map(|hint| hint.line())
+    } else {
+        None
+    };
     let mut w = Widgets {
         frame: &mut a.frame,
         renderer: &mut a.renderer,
@@ -612,7 +631,12 @@ pub fn draw(a: &mut App) {
             w.title("SHOE IS READY", None, true);
             line(&mut w, 39, "Dealer burns one unseen card");
             line(&mut w, 65, "Your cut is in place");
-            w.footer("BLUE: DEAL   HOLD GREY: MENU")
+            if let Some(hint) = predeal.as_ref() {
+                label(&mut w, 8, 90, hint.as_str(), 15, GOLD, true);
+                w.footer("GREY: CHANGE BET   BLUE: DEAL");
+            } else {
+                w.footer("BLUE: DEAL   HOLD GREY: MENU");
+            }
         }
         View::Menu => {
             w.title("MENU", None, false);
@@ -649,7 +673,11 @@ pub fn draw(a: &mut App) {
         View::Wager => {
             w.title(
                 "SELECT WAGER",
-                Some("Virtual chips / $5 table steps"),
+                Some(
+                    predeal
+                        .as_ref()
+                        .map_or("Virtual chips / $5 table steps", Text::as_str),
+                ),
                 false,
             );
             let items = [
@@ -1405,16 +1433,28 @@ pub fn draw(a: &mut App) {
             w.footer("GREY: CARDS   BLUE: BACK")
         }
         View::Controls => {
-            w.title("TWO BUTTONS", None, false);
+            let page = a.page.min(CONTROLS_HELP_PAGES - 1);
+            let title = if page == 4 {
+                "OPENING SHORTCUTS"
+            } else if page == 5 {
+                "CHART CONTROLS"
+            } else {
+                "TWO BUTTONS"
+            };
+            let mut page_label = Text::<16>::new();
+            let _ = write!(page_label, "{} / {}", page + 1, CONTROLS_HELP_PAGES);
+            w.title(title, Some(page_label.as_str()), false);
             paragraph(
                 &mut w,
                 32,
                 [
                     "GREY tap: hit during your turn. BLUE tap: stand. Between rounds, GREY selects wager and BLUE deals.",
-                    "Hold GREY: open the menu; inside menus, go back one level. GREY moves; BLUE selects. Double, split and surrender come first.",
-                    "Hold BLUE: cycle Off, Test, Coach, Guide. Holds consume their release; releasing does not play a card.",
+                    "At the table, hold GREY for the menu. In menus, hold GREY to go back. GREY moves, BLUE selects. Double, split and surrender come first.",
+                    "At the table, hold BLUE to cycle Off, Test, Coach and Guide. Releasing a held button leaves the cards alone.",
                     "Count quizzes: GREY minus, BLUE plus; both submit once. Hold GREY cancels the question and goes back.",
-                ][a.page.min(3)],
+                    "At Cut the Shoe, hold BLUE for deck count. On StickS3, hold GREY for 100% or 10% sound. Release before continuing.",
+                    "Charts: GREY goes back a page; BLUE goes forward. Hold BLUE for larger sections and the key, or the full overview. Hold GREY to exit.",
+                ][page],
                 13,
                 5,
             );
@@ -1461,10 +1501,12 @@ pub fn draw(a: &mut App) {
         | View::AnalysisGraph
         | View::LongRunEv
         | View::LongRunEvSetup
+        | View::LongRunEvDetails
         | View::Reference
         | View::BasicReference
         | View::CountReference
         | View::FullStrategyChart
+        | View::ChartGuide
         | View::OpeningDecks
         | View::AnalysisRounds
         | View::AnalysisAccuracy

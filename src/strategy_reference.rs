@@ -54,13 +54,7 @@ impl Cell {
         }
     }
     pub const fn color(self) -> u16 {
-        match self {
-            Self::Hit => crate::canvas::rgb(87, 212, 255),
-            Self::Stand => crate::canvas::rgb(114, 239, 151),
-            Self::DoubleHit | Self::DoubleStand => GOLD,
-            Self::Split => crate::canvas::rgb(229, 164, 255),
-            _ => crate::canvas::rgb(255, 153, 136),
-        }
+        crate::full_strategy_chart::color(self)
     }
 }
 pub fn card(value: u8) -> Card {
@@ -297,7 +291,7 @@ pub fn row_label(category: Category, row: u8) -> Text<12> {
     };
     s
 }
-fn legend(page: usize, rules: Rules) -> [&'static str; 6] {
+pub(crate) fn legend(page: usize, rules: Rules) -> [&'static str; 6] {
     match page % PAGE_COUNT {
         8 => [
             "H = Hit: take another card",

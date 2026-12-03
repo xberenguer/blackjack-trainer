@@ -12,6 +12,73 @@ const PREVIOUS_PAGE: Event = Event::Tap(Key::Grey);
 const NEXT_PAGE: Event = Event::Tap(Key::Blue);
 
 #[test]
+fn controls_pages_wrap_and_return_to_help_on_both_displays() {
+    use stardust_blackjack::round::{RoundCanvas, RoundRenderer};
+
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(|| {
+            let mut round_canvas = Box::new(RoundCanvas::EMPTY);
+            let mut round_renderer = RoundRenderer::new();
+            for mut app in [App::new_sticks3(334), App::new_waveshare175c(334)] {
+                app.event(NEXT_PAGE);
+                let before = (
+                    app.game.rules,
+                    app.game.rng,
+                    app.game.position,
+                    app.game.bankroll,
+                    app.training.mode,
+                    app.audio_volume,
+                );
+                navigation::path(&mut app, &["Charts & guide", "Controls"]);
+                let mut pages = Vec::new();
+                for _ in 0..=6 {
+                    assert_eq!(app.view_name(), "Controls");
+                    app.render();
+                    let pixels = if app.round_display {
+                        round_renderer.render(&app, &mut round_canvas);
+                        &round_canvas.pixels[..]
+                    } else {
+                        &app.frame.pixels[..]
+                    };
+                    if pages.len() == 6 {
+                        assert_eq!(pixels, pages[0]);
+                    } else {
+                        assert!(pages.iter().all(|prior| pixels != prior));
+                        pages.push(pixels.to_vec());
+                    }
+                    app.event(PREVIOUS_PAGE);
+                }
+                app.event(NEXT_PAGE);
+                assert_eq!(
+                    (app.view_name(), app.menu_item()),
+                    ("Reference", "Controls")
+                );
+                app.event(NEXT_PAGE);
+                app.event(BACK);
+                assert_eq!(
+                    (app.view_name(), app.menu_item()),
+                    ("Reference", "Controls")
+                );
+                assert_eq!(
+                    before,
+                    (
+                        app.game.rules,
+                        app.game.rng,
+                        app.game.position,
+                        app.game.bankroll,
+                        app.training.mode,
+                        app.audio_volume,
+                    ),
+                );
+            }
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
 fn whole_chart_starts_at_current_rules_and_browses_fifteen_read_only_charts() {
     std::thread::Builder::new()
         .stack_size(16 * 1024 * 1024)
@@ -37,8 +104,8 @@ fn whole_chart_starts_at_current_rules_and_browses_fifteen_read_only_charts() {
                     app.game.rounds,
                 );
                 let mode = app.training.mode;
-                navigation::path(&mut app, &["Reference"]);
-                assert_eq!(app.menu_item(), "Full strategy chart");
+                navigation::path(&mut app, &["Charts & guide"]);
+                assert_eq!(app.menu_item(), "Strategy charts");
                 app.event(NEXT_PAGE);
                 assert_eq!(app.view_name(), "FullStrategyChart");
                 app.render();
@@ -61,7 +128,7 @@ fn whole_chart_starts_at_current_rules_and_browses_fifteen_read_only_charts() {
                 app.event(BACK);
                 assert_eq!(
                     (app.view_name(), app.menu_item()),
-                    ("Reference", "Full strategy chart")
+                    ("Reference", "Strategy charts")
                 );
                 assert_eq!(
                     original,
@@ -152,16 +219,8 @@ fn reference_shortcuts_page_in_both_directions_without_advancing_the_shoe() {
                 };
                 app.event(NEXT_PAGE);
                 let origin = (app.game.position, app.game.rounds, app.game.bankroll);
-                navigation::path(&mut app, &["Reference"]);
-                for topic in [
-                    "Hard totals",
-                    "Soft totals",
-                    "Pairs",
-                    "Chart key",
-                    "Hi-Lo counts",
-                    "Bet ramp",
-                    "Hi-Lo deviations",
-                ] {
+                navigation::path(&mut app, &["Charts & guide"]);
+                for topic in ["Counting guide", "Betting guide", "Count deviations"] {
                     navigation::choose(&mut app, topic);
                     assert!(matches!(
                         app.view_name(),
@@ -179,7 +238,10 @@ fn reference_shortcuts_page_in_both_directions_without_advancing_the_shoe() {
                     assert_eq!((app.view_name(), app.menu_item()), ("Reference", topic));
                 }
                 app.event(BACK);
-                assert_eq!((app.view_name(), app.menu_item()), ("Menu", "Reference"));
+                assert_eq!(
+                    (app.view_name(), app.menu_item()),
+                    ("Menu", "Charts & guide")
+                );
                 assert_eq!(
                     origin,
                     (app.game.position, app.game.rounds, app.game.bankroll)
@@ -324,7 +386,7 @@ fn long_run_scenario_settings_preserve_live_play_and_report_focus() {
         app.game.position,
         app.game.bankroll,
     );
-    navigation::path(&mut app, &["Session", "Reports", "Long-run EV"]);
+    navigation::path(&mut app, &["Charts & guide", "Expected results"]);
     app.event(PREVIOUS_PAGE);
     app.event(PREVIOUS_PAGE);
     app.event(NEXT_PAGE);
@@ -345,12 +407,34 @@ fn long_run_scenario_settings_preserve_live_play_and_report_focus() {
     app.render();
     assert_ne!(app.frame.pixels, original);
     app.event(Event::Hold(Key::Blue));
+    navigation::choose(&mut app, "Rules");
+    app.event(PREVIOUS_PAGE);
+    assert_eq!(app.menu_item(), "Guide & details");
+    app.event(NEXT_PAGE);
+    assert_eq!(app.view_name(), "LongRunEvDetails");
+    app.render();
+    let outcomes = app.frame.pixels;
+    app.event(PREVIOUS_PAGE);
+    app.render();
+    assert_ne!(app.frame.pixels, outcomes);
+    app.event(BACK);
+    assert_eq!(app.view_name(), "LongRunEvSetup");
+    assert_eq!(app.menu_item(), "Guide & details");
+    navigation::choose(&mut app, "Rules");
+    for _ in 0..3 {
+        app.event(NEXT_PAGE);
+    }
+    app.event(BACK);
+    app.event(Event::Hold(Key::Blue));
     app.event(NEXT_PAGE);
     app.event(PREVIOUS_PAGE);
     app.event(NEXT_PAGE);
     navigation::choose(&mut app, "Back");
     app.render();
-    assert_eq!(app.frame.pixels, original);
+    assert!(
+        app.frame.pixels == original,
+        "original scenario was not restored"
+    );
     assert_eq!(
         live,
         (
@@ -360,4 +444,278 @@ fn long_run_scenario_settings_preserve_live_play_and_report_focus() {
             app.game.bankroll
         )
     );
+}
+
+#[test]
+fn zoom_windows_keep_the_selected_rules_shoe_and_training_mode() {
+    use stardust_blackjack::round::{RoundCanvas, RoundRenderer};
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(|| {
+            for round in [false, true] {
+                let mut app = Box::new(if round {
+                    App::new_waveshare175c(334)
+                } else {
+                    App::new_sticks3(334)
+                });
+                let mut frame = Box::new(RoundCanvas::EMPTY);
+                let mut renderer = RoundRenderer::new();
+                app.event(NEXT_PAGE);
+                navigation::path(&mut app, &["Charts & guide", "Strategy charts"]);
+                for _ in 0..15 {
+                    let before = (
+                        app.game.rules,
+                        app.game.position,
+                        app.game.rng,
+                        app.game.bankroll,
+                        app.training.mode,
+                    );
+                    app.render();
+                    let overview = app.frame.pixels;
+                    app.event(Event::Hold(Key::Blue));
+                    let mut detail = Vec::new();
+                    for _ in 0..9 {
+                        app.render();
+                        let pixels = if round {
+                            renderer.render(&app, &mut frame);
+                            frame.pixels.to_vec()
+                        } else {
+                            app.frame.pixels.to_vec()
+                        };
+                        assert!(!detail.contains(&pixels));
+                        detail.push(pixels);
+                        app.event(NEXT_PAGE);
+                    }
+                    app.render();
+                    let pixels = if round {
+                        renderer.render(&app, &mut frame);
+                        frame.pixels.to_vec()
+                    } else {
+                        app.frame.pixels.to_vec()
+                    };
+                    assert_eq!(pixels, detail[0]);
+                    app.event(PREVIOUS_PAGE);
+                    app.render();
+                    let pixels = if round {
+                        renderer.render(&app, &mut frame);
+                        frame.pixels.to_vec()
+                    } else {
+                        app.frame.pixels.to_vec()
+                    };
+                    assert_eq!(pixels, detail[8]);
+                    app.event(Event::Hold(Key::Blue));
+                    app.render();
+                    assert_eq!(app.frame.pixels, overview);
+                    assert_eq!(
+                        before,
+                        (
+                            app.game.rules,
+                            app.game.position,
+                            app.game.rng,
+                            app.game.bankroll,
+                            app.training.mode
+                        )
+                    );
+                    app.event(NEXT_PAGE);
+                }
+                app.event(BACK);
+                assert_eq!(
+                    (app.view_name(), app.menu_item()),
+                    ("Reference", "Strategy charts")
+                );
+            }
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn guide_topics_wrap_locally_and_return_to_the_opened_topic() {
+    for round in [false, true] {
+        let mut app = Box::new(if round {
+            App::new_waveshare175c(334)
+        } else {
+            App::new_sticks3(334)
+        });
+        app.event(NEXT_PAGE);
+        for (label, expected) in [
+            ("Counting guide", Some(3)),
+            ("Betting guide", Some(3)),
+            ("Count deviations", None),
+        ] {
+            navigation::path(&mut app, &["Charts & guide", label]);
+            app.render();
+            let first = app.frame.pixels;
+            let mut frames = vec![first];
+            let mut wrapped = false;
+            for _ in 0..32 {
+                app.event(NEXT_PAGE);
+                app.render();
+                if app.frame.pixels == first {
+                    wrapped = true;
+                    break;
+                }
+                assert!(!frames.contains(&app.frame.pixels));
+                frames.push(app.frame.pixels);
+            }
+            assert!(wrapped);
+            if let Some(count) = expected {
+                assert_eq!(frames.len(), count);
+            } else {
+                assert!(frames.len() > 1);
+            }
+            app.event(BACK);
+            assert_eq!((app.view_name(), app.menu_item()), ("Reference", label));
+        }
+    }
+}
+
+#[test]
+fn zoom_private_snapshot_roundtrips_at_last_key_page() {
+    use stardust_blackjack::resume_private as resume;
+    let mut app = Box::new(App::new_sticks3(334));
+    app.event(NEXT_PAGE);
+    navigation::path(&mut app, &["Charts & guide", "Strategy charts"]);
+    for _ in 0..14 {
+        app.event(NEXT_PAGE);
+    }
+    app.event(Event::Hold(Key::Blue));
+    app.event(PREVIOUS_PAGE);
+    app.render();
+    let mut bytes = vec![0; resume::MAX_BYTES];
+    let n = resume::capture_private(&app, &mut bytes, 1, true).unwrap();
+    bytes.truncate(n);
+    let mut restored = Box::new(App::EMPTY);
+    resume::restore_candidate(&mut restored, &bytes, 0, true).unwrap();
+    assert_eq!(app.frame.pixels, restored.frame.pixels);
+    app.event(Event::Hold(Key::Blue));
+    restored.event(Event::Hold(Key::Blue));
+    app.render();
+    restored.render();
+    assert_eq!(app.frame.pixels, restored.frame.pixels);
+}
+
+#[test]
+fn chart_lessons_are_read_only_and_open_the_matching_overview() {
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(|| {
+            for round in [false, true] {
+                let mut app = Box::new(if round {
+                    App::new_waveshare175c(334)
+                } else {
+                    App::new_sticks3(334)
+                });
+                let rules = Rules::for_profile(Profile::SixNoSurrender)
+                    .with_decks(1)
+                    .unwrap();
+                assert!(app.game.configure(rules));
+                app.event(NEXT_PAGE);
+                let before = (
+                    app.game.rules,
+                    app.game.position,
+                    app.game.rng,
+                    app.game.bankroll,
+                    app.training.mode,
+                );
+                navigation::path(&mut app, &["Charts & guide", "Read a chart"]);
+                let mut frames = Vec::new();
+                for _ in 0..8 {
+                    app.render();
+                    assert!(!frames.contains(&app.frame.pixels));
+                    frames.push(app.frame.pixels);
+                    app.event(PREVIOUS_PAGE);
+                }
+                app.render();
+                assert_eq!(app.frame.pixels, frames[0]);
+                app.event(NEXT_PAGE);
+                assert_eq!(app.view_name(), "FullStrategyChart");
+                assert!(app.frame_is_portrait());
+                app.event(Event::Hold(Key::Blue));
+                assert!(!app.frame_is_portrait());
+                assert_eq!(
+                    before,
+                    (
+                        app.game.rules,
+                        app.game.position,
+                        app.game.rng,
+                        app.game.bankroll,
+                        app.training.mode
+                    )
+                );
+                app.event(BACK);
+                assert_eq!(
+                    (app.view_name(), app.menu_item()),
+                    ("Reference", "Strategy charts")
+                );
+            }
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn simulation_guide_pages_wrap_and_preserve_the_selected_report() {
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(|| {
+            for round in [false, true] {
+                let mut app = Box::new(if round {
+                    App::new_waveshare175c(334)
+                } else {
+                    App::new_sticks3(334)
+                });
+                app.event(NEXT_PAGE);
+                let before = (
+                    app.game.rules,
+                    app.game.position,
+                    app.game.rng,
+                    app.game.bankroll,
+                );
+                navigation::path(&mut app, &["Charts & guide", "Expected results"]);
+                app.event(PREVIOUS_PAGE);
+                app.event(PREVIOUS_PAGE);
+                app.event(NEXT_PAGE);
+                app.render();
+                let report = app.frame.pixels;
+                app.event(Event::Hold(Key::Blue));
+                navigation::choose(&mut app, "Guide & details");
+                let mut pages = Vec::new();
+                for _ in 0..5 {
+                    app.render();
+                    assert!(!pages.contains(&app.frame.pixels));
+                    pages.push(app.frame.pixels);
+                    app.event(PREVIOUS_PAGE);
+                }
+                app.render();
+                assert_eq!(app.frame.pixels, pages[0]);
+                app.event(NEXT_PAGE);
+                assert_eq!(
+                    (app.view_name(), app.menu_item()),
+                    ("LongRunEvSetup", "Guide & details")
+                );
+                app.event(BACK);
+                app.render();
+                assert_eq!(app.frame.pixels, report);
+                app.event(BACK);
+                assert_eq!(
+                    (app.view_name(), app.menu_item()),
+                    ("Reference", "Expected results")
+                );
+                assert_eq!(
+                    before,
+                    (
+                        app.game.rules,
+                        app.game.position,
+                        app.game.rng,
+                        app.game.bankroll
+                    )
+                );
+            }
+        })
+        .unwrap()
+        .join()
+        .unwrap();
 }

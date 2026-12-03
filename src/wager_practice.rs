@@ -199,12 +199,12 @@ pub struct Reference {
     pub canonical: Target,
     pub estimated: Option<Target>,
 }
-fn target(index: i16, s: Snapshot, p: Policy, t: Table) -> Option<Target> {
+fn target(index: i16, bankroll: Money, p: Policy, t: Table) -> Option<Target> {
     let band = Band::from_index(index);
     let units = p.units[band as usize];
     let raw = t.minimum.checked_mul(units as Money)?;
     let table_cap = raw.min(t.maximum);
-    let bankroll_cap = table_cap.min(s.bankroll);
+    let bankroll_cap = table_cap.min(bankroll);
     let rounded = bankroll_cap / t.step * t.step;
     Some(Target {
         index,
@@ -212,18 +212,25 @@ fn target(index: i16, s: Snapshot, p: Policy, t: Table) -> Option<Target> {
         units,
         unit_size: t.minimum,
         raw_wager: raw,
-        choice: if s.bankroll < t.minimum {
+        choice: if bankroll < t.minimum {
             Choice::NoBetRefill
         } else {
             Choice::Wager(rounded)
         },
         adjustments: Adjustments {
             table_cap: raw > t.maximum,
-            bankroll_cap: table_cap > s.bankroll,
+            bankroll_cap: table_cap > bankroll,
             step_rounding: bankroll_cap != rounded,
         },
     })
 }
+/// Read-only recommendation for the default example ramp. This never starts
+/// a practice question or writes a selected wager.
+pub(crate) fn guide_choice(rules: Rules, bankroll: Money, index: i16) -> Option<Choice> {
+    let table = Table::from_rules(rules)?;
+    Some(target(index, bankroll, Policy::EXAMPLE, table)?.choice)
+}
+
 fn evaluate(s: Snapshot, p: Policy) -> Option<Reference> {
     if !s.valid() || !p.valid() {
         return None;
@@ -238,10 +245,10 @@ fn evaluate(s: Snapshot, p: Policy) -> Option<Reference> {
         policy: p,
         table,
         raw_true_count: numerator as f64 / s.count.undealt as f64,
-        canonical: target(index, s, p, table)?,
+        canonical: target(index, s.bankroll, p, table)?,
         estimated: s
             .estimated_raw_tc
-            .and_then(|n| target(n as i16, s, p, table)),
+            .and_then(|n| target(n as i16, s.bankroll, p, table)),
     })
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

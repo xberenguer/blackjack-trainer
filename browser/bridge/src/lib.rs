@@ -74,6 +74,10 @@ pub extern "C" fn sb_frame_len() -> u32 {
     240 * 135
 }
 #[unsafe(no_mangle)]
+pub extern "C" fn sb_frame_is_portrait() -> u32 {
+    u32::from(store::frame_is_portrait())
+}
+#[unsafe(no_mangle)]
 pub extern "C" fn sb_version() -> *const u8 {
     stardust_blackjack::VERSION.as_ptr()
 }
@@ -225,7 +229,10 @@ pub extern "C" fn sb_audio_scaled_sample(id: u32, index: u32) -> i32 {
 /// Current acknowledged preference; immediate reductions are permitted like mute.
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_audio_volume() -> u32 {
-    store::acknowledged().map_or_else(|| app().audio_volume as u32, |s| s.audio_volume.min(app().audio_volume as u32))
+    store::acknowledged().map_or_else(
+        || app().audio_volume as u32,
+        |s| s.audio_volume.min(app().audio_volume as u32),
+    )
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_audio_mask() -> u32 {
@@ -237,6 +244,10 @@ pub extern "C" fn sb_fast_mode() -> u32 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_audio_playback_sample(id: u32, index: u32) -> i32 {
-    cue(id).and_then(Cue::clip).and_then(|clip| clip.sample(index as usize))
-        .map_or(0, |raw| stardust_blackjack::audio_gain::playback_sample(raw, sb_audio_volume() as u8) as i32)
+    cue(id)
+        .and_then(Cue::clip)
+        .and_then(|clip| clip.sample(index as usize))
+        .map_or(0, |raw| {
+            stardust_blackjack::audio_gain::playback_sample(raw, sb_audio_volume() as u8) as i32
+        })
 }

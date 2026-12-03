@@ -42,13 +42,14 @@ The default table uses six decks, 3:2 blackjack, dealer hits soft 17, double aft
 
 ## Look up a play
 
-Hold Grey or Right and choose **Reference**. Open **[Full strategy chart](full-strategy-charts.md)** for the complete chart for the current rules, or choose **Hard totals**, **Soft totals**, **Pairs**, **Chart key**, **Hi-Lo counts**, **Bet ramp**, or **Hi-Lo deviations** directly. On the charts, Grey or Right moves back a page, Blue or Left moves forward, and holding Grey or Right returns to the Reference menu.
+Hold Grey or Right, then open **Charts & guide → Read a chart**. Tap Grey or Right to move through the lessons. Tap Blue or Left to open the table’s [Strategy charts](full-strategy-charts.md). On a chart, Grey or Right goes back and Blue or Left goes forward. Hold Blue or Left to switch between the full chart and six-row close-ups with the action key. Hold Grey or Right to return to Charts & guide.
 
 Read a [basic strategy chart](basic-strategy.md) by finding your hand on the left and the dealer’s upcard across the top. The chart key explains conditional choices and the backup play if an action is unavailable. An eligible pair gets its own chart row. If splitting is unavailable, use the appropriate total.
 
-| StickS3 pair chart | Waveshare pair chart |
-| --- | --- |
-| <img src="media/reference/basic-pairs-sticks3.png" alt="StickS3 basic strategy chart for pairs" width="300"> | <img src="media/reference/basic-pairs-waveshare.png" alt="Waveshare basic strategy chart for pairs" width="300"> |
+| Screen | M5Stack StickS3 | Waveshare 1.75C |
+| --- | :---: | :---: |
+| Read a chart | <a href="media/reference/chart-reading-sticks3.png"><img src="media/reference/chart-reading-sticks3.png" alt="StickS3 Read a chart" width="280"></a> | <a href="media/reference/chart-reading-waveshare.png"><img src="media/reference/chart-reading-waveshare.png" alt="Waveshare Read a chart" width="280"></a> |
+| Worked example for hard 16 | <a href="media/reference/chart-worked-hand-sticks3.png"><img src="media/reference/chart-worked-hand-sticks3.png" alt="StickS3 Worked example for hard 16" width="280"></a> | <a href="media/reference/chart-worked-hand-waveshare.png"><img src="media/reference/chart-worked-hand-waveshare.png" alt="Waveshare Worked example for hard 16" width="280"></a> |
 
 ## Four training modes
 
@@ -57,7 +58,7 @@ Read a [basic strategy chart](basic-strategy.md) by finding your hand on the lef
 | Off | Regular blackjack with game information and no coaching. |
 | Test | You play the hand first. The review appears after settlement. |
 | Coach | The trainer pauses a mistaken choice so you can keep it or use the recommended action. |
-| Guide | The recommended move and reason appear during play. Running count and true count show by default. |
+| Guide | A wager suggestion appears before the deal. During play, Guide shows the recommended move, its reason, and both counts by default. |
 
 **Training → Strategy** chooses **Basic** or **Hi-Lo**. Mode controls when advice appears. Strategy controls what that advice is. Hi-Lo is the default policy. **Training → Live counts** lets you set the count display separately for regular play and Guide.
 
@@ -75,10 +76,10 @@ Under **Training → Progress**, review accuracy and first answers by skill. Att
 
 | Report | What it answers |
 | --- | --- |
-| Session → Reports → Net history graph | How did your last settled rounds go? Adding virtual chips stays out of the net line. |
+| Session → Reports → Net history | How did your last settled rounds go? Adding virtual chips stays out of the net line. |
 | Training → Advice & EV → Action EV | How do the game’s modelled action values compare in this decision? |
-| Session → Reports → Long-run EV | What happened when the trainer played thousands of sessions under the same default rules? |
+| Charts & guide → Expected results | How did different betting and playing plans affect simulated balances under the same rules? |
 
-The [bankroll graphs](long-run-ev-guide.md) show the middle result, the average gain or loss, a range of outcomes, and how often the money fell below the next minimum bet. Hold Blue or Left on the graph to [compare 1, 6 and 8 decks and different starting bets](long-run-comparisons.md).
+The [bankroll graphs](long-run-ev-guide.md) show the middle result and range of balances. Hold Blue or Left to [compare deck counts, starting bets and rules](long-run-comparisons.md), or choose **Guide & details** to read a worked example for the selected plan, the average gain or loss, and how often the balance fell below the minimum.
 
 The screenshots in this guide are native application renders. [Artwork, font and audio provenance](asset-provenance.md) continues to apply to the rendered resources.

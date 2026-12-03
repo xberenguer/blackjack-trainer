@@ -117,17 +117,21 @@ impl Widgets<'_> {
             self.footer("BLUE: BACK");
             return;
         }
-        let visible = 4;
-        let pitch = if note.is_some() { 19 } else { 20 };
+        let visible = if note.is_some() { 4 } else { 5 };
+        let pitch = if note.is_some() { 19 } else { 18 };
         let focus = focus.min(items.len() - 1);
-        let top = focus.saturating_sub(3).min(items.len().saturating_sub(4));
+        let top = focus
+            .saturating_sub(visible - 1)
+            .min(items.len().saturating_sub(visible));
         for (i, item) in items.iter().enumerate().skip(top).take(visible) {
             self.row(30 + (i - top) as i32 * pitch, item, focus == i, true);
         }
-        if note.is_none()
-            && let Some(next) = items.get(top + visible)
-        {
-            self.peek(next);
+        if note.is_none() && items.len() > visible {
+            let height = 89;
+            let thumb = (height * visible as i32 / items.len() as i32).max(12);
+            let offset = (height - thumb) * top as i32 / (items.len() - visible) as i32;
+            self.frame.rect(236, 30, 2, height, LINE);
+            self.frame.rect(236, 30 + offset, 2, thumb, MUTED);
         }
         self.scroll(items.len(), top, note);
         self.footer("GREY: NEXT   BLUE: SELECT");

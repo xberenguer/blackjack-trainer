@@ -55,5 +55,6 @@ pub mod resume_ui;
 mod long_run_ev;
 pub mod session_analysis;
 pub mod session_metrics;
+mod wiki;
 
 pub mod audio_gain;

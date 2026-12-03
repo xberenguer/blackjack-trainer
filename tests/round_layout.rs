@@ -76,13 +76,13 @@ fn native_titles_and_menu_rows_have_visible_glyphs() {
             gold(&f, 130, 35) > 400,
             "Selected row must include readable words, not just a selection bar"
         );
-        assert_eq!(r.info.visible_rows, 6);
+        assert_eq!(r.info.visible_rows, 7);
         round_safe(&f);
         for _ in 0..10 {
             tap(&mut a, Key::Grey);
         }
         r.render(&a, &mut f);
-        assert_eq!(r.info.visible_rows, 6);
+        assert_eq!(r.info.visible_rows, 7);
         assert!(gold(&f, 60, 42) > 500);
         round_safe(&f);
     });
@@ -199,7 +199,10 @@ fn round_review_keeps_the_complete_context_separate_from_its_title() {
         RoundRenderer::new().render(&a, &mut f);
         assert!(gold(&f, 65, 30) > 200, "review title must remain visible");
         assert_eq!(gold(&f, 95, 24), 0, "context must not spill into the title");
-        assert!(gold(&f, 119, 72) > 240, "context needs its full glyph height");
+        assert!(
+            gold(&f, 119, 72) > 240,
+            "context needs its full glyph height"
+        );
         round_safe(&f);
     });
 }
@@ -557,7 +560,7 @@ fn oled_background_is_black_by_default_and_four_choices_reach_native_and_legacy_
     });
 }
 #[test]
-fn menu_six_full_rows_peek_then_advance_one_row_without_a_side_scrollbar() {
+fn round_menu_keeps_seven_full_rows_and_scrolls_longer_lists() {
     run(|| {
         let mut a = Box::new(App::new(334));
         a.round_display = true;
@@ -566,49 +569,41 @@ fn menu_six_full_rows_peek_then_advance_one_row_without_a_side_scrollbar() {
         let mut f = Box::new(RoundCanvas::EMPTY);
         let mut r = RoundRenderer::new();
         r.render(&a, &mut f);
-        assert_eq!(
-            (r.info.visible_rows, r.info.menu_top, r.info.peek_row),
-            (6, 0, true)
-        );
-        for _ in 0..5 {
+        for row in 0..7 {
+            assert_eq!(
+                (
+                    r.info.selected_row,
+                    r.info.visible_rows,
+                    r.info.menu_top,
+                    r.info.peek_row
+                ),
+                (row, 7, 0, false)
+            );
+            assert!(gold(&f, 132 + usize::from(row) * 34, 30) > 120);
             tap(&mut a, Key::Grey);
+            r.render(&a, &mut f);
         }
-        r.render(&a, &mut f);
-        assert_eq!(r.info.selected_row, 5);
-        assert_eq!(
-            r.info.menu_top, 0,
-            "Last full row stays in the initial viewport"
-        );
-        let ink = f.pixels[359 * WIDTH..377 * WIDTH]
-            .iter()
-            .filter(|p| **p != f.background())
-            .count();
-        assert!(
-            ink > 100,
-            "Partial next row must advertise the seventh item"
-        );
-        tap(&mut a, Key::Grey);
-        r.render(&a, &mut f);
-        assert_eq!(
-            (r.info.selected_row, r.info.menu_top, r.info.peek_row),
-            (6, 1, true)
-        );
-        tap(&mut a, Key::Grey);
-        r.render(&a, &mut f);
-        assert_eq!(
-            (r.info.selected_row, r.info.menu_top, r.info.peek_row),
-            (7, 2, false)
-        );
-        for y in 135..347 {
-            if inside_circle(428, y as i32) {
-                assert_eq!(
-                    f.pixels[y * WIDTH + 428],
-                    f.background(),
-                    "The removed edge scrollbar must not return"
-                );
-            }
+        assert_eq!(r.info.selected_row, 0);
+        for y in 150..330 {
+            assert_eq!(
+                f.pixels[y * WIDTH + 435],
+                f.background(),
+                "The seven-row main menu needs no scrollbar"
+            );
         }
         round_safe(&f);
+
+        select(&mut a, "Charts & guide");
+        for row in 0..9 {
+            r.render(&a, &mut f);
+            assert_eq!(r.info.selected_row, row);
+            assert_eq!(r.info.visible_rows, 7);
+            assert_eq!(r.info.menu_top, row.saturating_sub(6));
+            assert!(!r.info.peek_row);
+            round_safe(&f);
+            tap(&mut a, Key::Grey);
+        }
+        assert_eq!(a.menu_item(), "Strategy charts");
     });
 }
 #[test]
@@ -845,7 +840,7 @@ fn dealer_fans_recentre_with_equal_margins_and_keep_all_visible_cards_inside_cir
 fn grouped_menus_share_readable_rows_and_restore_the_parent_focus() {
     run(|| {
         let paths: &[(&[&str], u8)] = &[
-            (&["Training"], 6),
+            (&["Training"], 7),
             (&["Training", "Live counts"], 4),
             (&["Training", "Practice"], 4),
             (&["Training", "Progress"], 6),
@@ -857,7 +852,8 @@ fn grouped_menus_share_readable_rows_and_restore_the_parent_focus() {
             (&["Table"], 5),
             (&["Session"], 5),
             (&["Session", "Bankroll"], 3),
-            (&["Help"], 3),
+            (&["Charts & guide"], 7),
+            (&["Session", "Reports"], 7),
         ];
         let mut f = Box::new(RoundCanvas::EMPTY);
         let mut r = RoundRenderer::new();
@@ -947,7 +943,10 @@ fn read_only_mode_help_and_session_overview_are_native_paragraph_screens() {
     run(|| {
         let mut f = Box::new(RoundCanvas::EMPTY);
         let mut r = RoundRenderer::new();
-        for path in [["Help", "Training modes"], ["Session", "Overview"]] {
+        for path in [
+            ["Charts & guide", "Training modes"],
+            ["Session", "Overview"],
+        ] {
             let mut a = Box::new(App::new(334));
             menu(&mut a, path[0]);
             select(&mut a, path[1]);

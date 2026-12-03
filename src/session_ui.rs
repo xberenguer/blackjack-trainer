@@ -18,6 +18,7 @@ impl View {
             Self::AnalysisMenu
                 | Self::AnalysisSummary
                 | Self::AnalysisGraph
+                | Self::LongRunEv
                 | Self::AnalysisRounds
                 | Self::AnalysisAccuracy
                 | Self::AnalysisCosts
@@ -67,7 +68,9 @@ impl App {
         }
         if grey {
             match self.view {
-                View::AnalysisMenu => self.selected = (self.selected + 1) % 8,
+                View::LongRunEv => {
+                    self.selected = (self.selected + 1) % crate::long_run_ev::METHODS.len()
+                }
                 View::AnalysisSummary => self.page = (self.page + 1) % 4,
                 View::AnalysisRounds => {
                     self.page = (self.page + 1)
@@ -99,8 +102,10 @@ impl App {
                     self.analysis_history_aid()
                 }
                 6 => self.set(View::AnalysisAssumptions),
+                8 => self.set(View::LongRunEv),
                 _ => self.set(View::Session),
             },
+            View::LongRunEv => self.page = (self.page + 1) % crate::long_run_ev::HORIZONS.len(),
             _ => self.set(View::AnalysisMenu),
         }
         true
@@ -242,6 +247,10 @@ pub(crate) fn draw(a: &mut App) -> bool {
     if !a.view.is_analysis() {
         return false;
     }
+    if a.view == View::LongRunEv {
+        crate::long_run_ev::draw_compact(a);
+        return true;
+    }
     let summary = a.session_analysis.summary();
     let net_color = if summary.net < 0 {
         RED
@@ -259,35 +268,6 @@ pub(crate) fn draw(a: &mut App) -> bool {
     };
     let mut b = Text::<160>::new();
     match a.view {
-        View::AnalysisMenu => {
-            w.title(
-                "SESSION ANALYSIS",
-                Some(if a.analysis_valid {
-                    if a.resume_enabled {
-                        "Saved session / descriptive reports"
-                    } else {
-                        "Current RAM session / descriptive reports"
-                    }
-                } else {
-                    "Round analysis stopped / prior data retained"
-                }),
-                false,
-            );
-            w.list(
-                &[
-                    "Session summary / dispersion",
-                    "Net history graph",
-                    "Settled round records",
-                    "First-answer accuracy",
-                    "Basic model EV differences",
-                    "First-answer history",
-                    "Assumptions / limits",
-                    "Return to session",
-                ],
-                a.selected,
-                None,
-            )
-        }
         View::AnalysisSummary => {
             w.title(
                 [

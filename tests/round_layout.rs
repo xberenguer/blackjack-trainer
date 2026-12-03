@@ -591,7 +591,13 @@ fn menu_six_full_rows_peek_then_advance_one_row_without_a_side_scrollbar() {
         r.render(&a, &mut f);
         assert_eq!(
             (r.info.selected_row, r.info.menu_top, r.info.peek_row),
-            (6, 1, false)
+            (6, 1, true)
+        );
+        tap(&mut a, Key::Grey);
+        r.render(&a, &mut f);
+        assert_eq!(
+            (r.info.selected_row, r.info.menu_top, r.info.peek_row),
+            (7, 2, false)
         );
         for y in 135..347 {
             if inside_circle(428, y as i32) {

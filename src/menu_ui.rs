@@ -56,6 +56,16 @@ impl App {
 }
 fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
     Some(match view {
+        View::Reference => &[
+            (0, "Hard totals"),
+            (1, "Soft totals"),
+            (2, "Pairs"),
+            (3, "Chart key"),
+            (4, "Hi-Lo counts"),
+            (5, "Bet ramp"),
+            (6, "Hi-Lo deviations"),
+            (7, "Back"),
+        ],
         View::Training => &[
             (0, "Mode"),
             (1, "Strategy"),
@@ -93,6 +103,17 @@ fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
             (2, "Bankroll"),
             (3, "New session"),
             (5, "Back"),
+        ],
+        View::AnalysisMenu => &[
+            (0, "Session summary / dispersion"),
+            (1, "Net history graph"),
+            (8, "Long-run EV"),
+            (2, "Settled round records"),
+            (3, "First-answer accuracy"),
+            (4, "Basic model EV differences"),
+            (5, "First-answer history"),
+            (6, "Assumptions / limits"),
+            (7, "Return to session"),
         ],
         View::BankrollMenu => &[(0, "Balance details"), (1, "Add $1000"), (2, "Back")],
         View::HelpMenu => &[(0, "Controls"), (1, "Training modes"), (2, "Back")],
@@ -152,10 +173,12 @@ fn title(view: View) -> &'static str {
     match view {
         View::Menu => "MENU",
         View::Training => "TRAINING",
+        View::Reference => "REFERENCE",
         View::Settings => "SETTINGS",
         View::Sound => "SOUND",
         View::TableMenu => "TABLE",
         View::SessionMenu => "SESSION",
+        View::AnalysisMenu => "SESSION ANALYSIS",
         View::SessionOverview => "SESSION OVERVIEW",
         View::BankrollMenu => "BANKROLL",
         View::HelpMenu => "HELP",
@@ -308,7 +331,8 @@ fn submenu(a: &App, id: usize) -> bool {
     match a.view {
         View::Menu => id
             .checked_sub(a.extras().1)
-            .is_some_and(|id| matches!(id, 1 | 2 | 3 | 11 | 12 | 13)),
+            .is_some_and(|id| matches!(id, 1 | 2 | 3 | 11 | 12 | 13 | 14)),
+        View::Reference => id < 7,
         View::Training => matches!(id, 11..=14),
         View::Settings => matches!(id, 0 | 1),
         View::Sound => matches!(id, 1 | 9 | 10),
@@ -349,7 +373,7 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
         for (id, action) in actions.iter().take(n).enumerate() {
             out.row(id, table::action_name(*action), a.selected);
         }
-        for id in [0, 1, 2, 11, 12, 3, 13] {
+        for id in [0, 1, 2, 14, 11, 12, 3, 13] {
             out.row(n + id, root_label(id), a.selected);
         }
         if !out.ids[..out.len].contains(&a.selected)
@@ -449,6 +473,15 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
         return Some(out);
     }
     let rows = labels(a.view)?;
+    if a.view == View::AnalysisMenu {
+        out.subtitle = Some(if !a.analysis_valid {
+            "Round analysis stopped / prior data retained"
+        } else if a.resume_enabled {
+            "Saved session / descriptive reports"
+        } else {
+            "Current RAM session / descriptive reports"
+        });
+    }
     for &(id, label) in rows {
         let mut b = Text::<64>::new();
         match (a.view, id) {
@@ -568,6 +601,24 @@ fn parent(a: &App) -> Option<(View, usize)> {
         View::TableMenu => (View::Menu, a.extras().1 + 11),
         View::SessionMenu => (View::Menu, a.extras().1 + 12),
         View::HelpMenu => (View::Menu, a.extras().1 + 13),
+        View::Reference => (View::Menu, a.extras().1 + 14),
+        View::BasicReference => (
+            View::Reference,
+            match a.page {
+                0..=3 => 0,
+                4..=5 => 1,
+                6..=7 => 2,
+                _ => 3,
+            },
+        ),
+        View::CountReference => (
+            View::Reference,
+            match a.page {
+                0..=2 => 4,
+                3 => 5,
+                _ => 6,
+            },
+        ),
         View::LiveCounts => (View::Training, 11),
         View::PracticeMenu => (View::Training, 12),
         View::ProgressMenu => (View::Training, 13),
@@ -626,6 +677,7 @@ fn parent(a: &App) -> Option<(View, usize)> {
         View::AnalysisMenu => (View::SessionMenu, 1),
         View::AnalysisSummary => (View::AnalysisMenu, 0),
         View::AnalysisGraph => (View::AnalysisMenu, 1),
+        View::LongRunEv => (View::AnalysisMenu, 8),
         View::AnalysisRounds => (View::AnalysisMenu, 2),
         View::AnalysisAccuracy => (View::AnalysisMenu, 3),
         View::AnalysisCosts => (View::AnalysisMenu, 4),
@@ -733,6 +785,16 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
         go(a, v, row);
         return true;
     }
+    let chart_pages = match a.view {
+        View::BasicReference => crate::strategy_reference::PAGE_COUNT,
+        View::CountReference => crate::count_reference::page_count(a.round_display),
+        _ => 0,
+    };
+    if chart_pages != 0 {
+        let step = if grey { chart_pages - 1 } else { 1 };
+        a.page = (a.page + step) % chart_pages;
+        return true;
+    }
     if matches!(a.view, View::SessionOverview | View::TrainingModes) {
         if grey {
             a.page = (a.page + 1) % if a.view == View::TrainingModes { 4 } else { 2 };
@@ -806,8 +868,25 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
             Some(11) => a.set(View::TableMenu),
             Some(12) => a.set(View::SessionMenu),
             Some(13) => a.set(View::HelpMenu),
+            Some(14) => a.set(View::Reference),
             _ => return false,
         },
+        View::Reference => {
+            let item = a.selected;
+            if item < 7 {
+                a.mark_assisted();
+                if item < 4 {
+                    a.set(View::BasicReference);
+                    a.page = [0, 4, 6, 8][item];
+                } else {
+                    use crate::count_reference::{BET_RAMP_START, COUNTS_START, DEVIATIONS_START};
+                    a.set(View::CountReference);
+                    a.page = [COUNTS_START, BET_RAMP_START, DEVIATIONS_START][item - 4];
+                }
+            } else {
+                root(a, 14);
+            }
+        }
         View::Training => match a.selected {
             0 => a.cycle_mode(),
             1 => {
@@ -1243,7 +1322,7 @@ mod tests {
         let mut a = Box::new(App::new(7));
         main(&mut a);
         let menu = a.menu_spec().unwrap();
-        assert_eq!(menu.len, 7);
+        assert_eq!(menu.len, 8);
         let labels: std::vec::Vec<_> = menu.items[..menu.len].iter().map(Text::as_str).collect();
         assert_eq!(
             labels,
@@ -1251,6 +1330,7 @@ mod tests {
                 "Back to game",
                 "Bet >",
                 "Training >",
+                "Reference >",
                 "Table >",
                 "Session >",
                 "Settings >",
@@ -1264,7 +1344,11 @@ mod tests {
         path(&mut a, &["Settings"]);
         assert_eq!(
             a.menu_spec().unwrap().len,
-            if cfg!(feature = "device-firmware") { 4 } else { 5 }
+            if cfg!(feature = "device-firmware") {
+                4
+            } else {
+                5
+            }
         );
         assert!(
             !a.menu_spec()

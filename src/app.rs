@@ -114,6 +114,10 @@ pub(crate) enum View {
     WagerProgress,
     DeviationProgress,
     CardBackPreview,
+    LongRunEv,
+    Reference,
+    BasicReference,
+    CountReference,
 }
 impl View {
     pub fn name(self) -> &'static str {
@@ -202,10 +206,14 @@ impl View {
             Self::WagerProgress => "WagerProgress",
             Self::DeviationProgress => "DeviationProgress",
             Self::CardBackPreview => "CardBackPreview",
+            Self::LongRunEv => "LongRunEv",
+            Self::Reference => "Reference",
+            Self::BasicReference => "BasicReference",
+            Self::CountReference => "CountReference",
         }
     }
 }
-pub const MENU: [&str; 14] = [
+pub const MENU: [&str; 15] = [
     "Return to game",
     "Select wager",
     "Training",
@@ -220,6 +228,7 @@ pub const MENU: [&str; 14] = [
     "Table",
     "Session",
     "Help",
+    "Reference",
 ];
 pub const PROFILES: [&str; 6] = [
     "6 decks H17 / DAS / LS",
@@ -486,7 +495,11 @@ impl App {
     }
     pub(crate) fn opening_cut_volume_text(&self) -> Option<&'static str> {
         self.opening_cut_volume?.feedback_at?;
-        Some(if self.audio_volume == 100 { "100%" } else { "10%" })
+        Some(if self.audio_volume == 100 {
+            "100%"
+        } else {
+            "10%"
+        })
     }
     pub fn focus(&self) -> usize {
         self.selected
@@ -1189,7 +1202,9 @@ impl App {
         self.reconcile_wager();
         self.now = now;
         if let Some(shortcut) = &mut self.opening_cut_volume
-            && shortcut.feedback_at.is_some_and(|at| now.wrapping_sub(at) >= 1200)
+            && shortcut
+                .feedback_at
+                .is_some_and(|at| now.wrapping_sub(at) >= 1200)
         {
             shortcut.feedback_at = None;
             self.dirty = true;
@@ -1756,7 +1771,11 @@ impl App {
             | View::CountProgress
             | View::WagerProgress
             | View::DeviationProgress
-            | View::CardBackPreview => {}
+            | View::CardBackPreview
+            | View::LongRunEv
+            | View::Reference
+            | View::BasicReference
+            | View::CountReference => {}
         }
     }
     fn select_menu(&mut self) {

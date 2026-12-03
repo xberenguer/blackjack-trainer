@@ -439,6 +439,22 @@ pub fn draw(a: &mut App) {
         a.compact_background
     };
     a.renderer.set_appearance(background, a.card_back);
+    match a.view {
+        View::BasicReference => {
+            crate::strategy_reference::draw_compact(
+                a.page,
+                a.game.rules,
+                &mut a.frame,
+                &mut a.renderer,
+            );
+            return;
+        }
+        View::CountReference => {
+            crate::count_reference::paint_stick(a.page, &mut a.frame, &mut a.renderer);
+            return;
+        }
+        _ => {}
+    }
     if a.view == View::CardBackPreview {
         let rows = crate::app::settings_ui::color_items(a);
         let mut w = Widgets {
@@ -1364,6 +1380,10 @@ pub fn draw(a: &mut App) {
         View::AnalysisMenu
         | View::AnalysisSummary
         | View::AnalysisGraph
+        | View::LongRunEv
+        | View::Reference
+        | View::BasicReference
+        | View::CountReference
         | View::AnalysisRounds
         | View::AnalysisAccuracy
         | View::AnalysisCosts

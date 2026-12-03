@@ -62,21 +62,21 @@ pub struct Advice {
     pub change: Option<IndexDecision>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum Kind {
+pub(crate) enum Kind {
     Pair(u8),
     Soft(u16),
     Hard(u16),
     Surrender(u16),
 }
 #[derive(Clone, Copy)]
-struct Index {
-    kind: Kind,
-    up: u8,
-    gate: u8,
-    condition: Threshold,
-    play: Action,
-    otherwise: Option<Action>,
-    why: &'static str,
+pub(crate) struct Index {
+    pub(crate) kind: Kind,
+    pub(crate) up: u8,
+    pub(crate) gate: u8,
+    pub(crate) condition: Threshold,
+    pub(crate) play: Action,
+    pub(crate) otherwise: Option<Action>,
+    pub(crate) why: &'static str,
 }
 const fn index(
     kind: Kind,
@@ -99,7 +99,7 @@ const fn index(
 }
 use Action::{Double, Hit, Split, Stand, Surrender};
 use Threshold::{AtLeast, AtMost, NegativeRunning, PositiveRunning};
-const INDICES: [Index; 30] = [
+pub(crate) const INDICES: [Index; 30] = [
     index(
         Kind::Pair(10),
         4,
@@ -433,10 +433,11 @@ pub fn recommend(hand: &Hand, upcard: Card, legal: u8, rules: Rules, count: Coun
     };
     matching(kind).map_or(out, |i| apply(out, i, count, tc, mask))
 }
+pub const INSURANCE_INDEX: i16 = 3;
 pub fn insurance(affordable: bool, rules: Rules, count: Count) -> Option<bool> {
     count
         .integer_true_count(rules)
-        .map(|tc| affordable && tc >= 3)
+        .map(|tc| affordable && tc >= INSURANCE_INDEX)
 }
 
 // RESUME10 Count

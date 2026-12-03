@@ -8,16 +8,18 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub mod cards;
 pub mod controls;
+mod count_reference;
 pub mod counting;
 pub mod deviations;
 pub mod engine;
 pub mod rules;
 pub mod strategy;
+pub mod strategy_reference;
 
 pub mod assets;
 pub mod canvas;
-pub mod round;
 pub mod render;
+pub mod round;
 
 pub mod audio;
 
@@ -49,6 +51,7 @@ pub mod resume_binding;
 pub mod resume_private;
 pub mod resume_ui;
 
+mod long_run_ev;
 pub mod session_analysis;
 pub mod session_metrics;
 

@@ -644,6 +644,10 @@ impl Wire for View {
             81 => Ok(Self::WagerProgress),
             82 => Ok(Self::DeviationProgress),
             83 => Ok(Self::CardBackPreview),
+            84 => Ok(Self::LongRunEv),
+            85 => Ok(Self::Reference),
+            86 => Ok(Self::BasicReference),
+            87 => Ok(Self::CountReference),
 
             _ => Err(crate::resume_private::Error::Invalid),
         }
@@ -727,6 +731,7 @@ impl App {
             View::Wager | View::WagerPractice | View::WagerPolicy => 6,
             View::Amount | View::ProfileAmount => 5,
             View::Training => 15,
+            View::Reference => 8,
             View::Settings => 7,
             View::Sound => 11,
             // Display retains both legacy Back IDs and color entry IDs.
@@ -751,6 +756,7 @@ impl App {
             View::ProfilePreset | View::CountPractice => 7,
             View::CoachCheck | View::Leave | View::Summary => 2,
             View::Session => 5,
+            View::LongRunEv => crate::long_run_ev::METHODS.len(),
             View::WagerAnswer | View::DeviationPractice => 9,
             View::WagerResult => 5,
             View::DeviationTarget => 32,
@@ -761,6 +767,11 @@ impl App {
         }
         if (self.view == View::SessionOverview && self.page >= 2)
             || (self.view == View::TrainingModes && self.page >= 4)
+            || (self.view == View::LongRunEv && self.page >= crate::long_run_ev::HORIZONS.len())
+            || (self.view == View::BasicReference
+                && self.page >= crate::strategy_reference::PAGE_COUNT)
+            || (self.view == View::CountReference
+                && self.page >= crate::count_reference::page_count(self.round_display))
         {
             return false;
         }

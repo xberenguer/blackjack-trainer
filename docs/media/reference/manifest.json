@@ -1,0 +1,71 @@
+{
+  "description": "Approved host renders of the native app and an approved simulation plot. These are not photographs or evidence of a physical standalone install. Existing asset provenance remains applicable.",
+  "images": [
+    {
+      "file": "basic-pairs-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "c955d64f21b02dd244464254566609e1c47320383a6a15b901ff5df6935313f0"
+    },
+    {
+      "file": "basic-pairs-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "32d056d851894ecf7e100144893ac02d4f2ed94f89e0e7c2ae63d5b3c88b8f38"
+    },
+    {
+      "file": "basic-hard-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "ff6d37a1b23d8e5b9f2b717127e84293af592914d07c70797a2e69b3890dfdef"
+    },
+    {
+      "file": "basic-hard-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "46a7cf8c7548389e188ba12a884963a2edc361a73add548779861c5da2098272"
+    },
+    {
+      "file": "guide-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "07c24b12ca66ce75c99db3c69c2a1627de15af706d87b13bdd596d138434aa52"
+    },
+    {
+      "file": "guide-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "964d21b0cb3009d9016a55c98d38d7a0e06756b117f149b3a54a4b2edcfd7cd5"
+    },
+    {
+      "file": "hilo-deviations-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "c5bb72c477e94ef06778aeccd92e5c351640fd8c02e3183e6fc1e3ad1d478ec5"
+    },
+    {
+      "file": "hilo-deviations-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "f7cce22f68a3b13623e4d74aed3dbea0ae0cc1104fb26f1c5cda73fad0491831"
+    },
+    {
+      "file": "long-run-bankroll.png",
+      "kind": "simulation_plot",
+      "sha256": "e12c13261e4ce6ee6bb551103ff08876fbb63efba3e60383693e7c10d49bd19d"
+    },
+    {
+      "file": "long-run-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "347831c13dfb5651b438da2c62b3b924801d5b66792640a1a1da5e14becff710"
+    },
+    {
+      "file": "long-run-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "5fd014d33a36900726411076b3dcfec35854b3d97a4d912cc1e1c8a66f9607e3"
+    },
+    {
+      "file": "bet-ramp.png",
+      "kind": "native_application_render",
+      "sha256": "9ff300d60f971aa93d24286c1b66c54477bb44aef81b2ea40c205ab80674ea4c"
+    }
+  ],
+  "simulation_data": {
+    "path": "../../data/results-fan.json",
+    "sha256": "5469c3b918ef81834ff4abc3be05bb7bcb6178d024a6988e4057bfad4973b7e5",
+    "sample_size": 10000,
+    "fixed_simulation_master_seed": 20261202
+  }
+}

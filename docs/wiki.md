@@ -1,0 +1,84 @@
+# Blackjack Trainer player guide
+
+The trainer deals play-money blackjack. Start with $1,000 and a $5 bet, then use the same table to learn basic strategy, practice Hi-Lo, and compare how different bets change the risk.
+
+| Learn | Look up | Practice |
+| --- | --- | --- |
+| [Play your first hand](#play-your-first-hand) | [Basic strategy charts](basic-strategy.md) | [Four training modes](#four-training-modes) |
+| [Read the table](#read-the-table) | [Hi-Lo, the bet ramp, and deviations](counting.md) | [Count and bet drills](#practice-without-losing-your-place) |
+| [Understand your reports](#understand-your-reports) | [Bankroll graphs and the simulation](long-run-ev-guide.md) | [Find the charts on the device](#look-up-a-play) |
+
+## Play your first hand
+
+Hold Waveshare with both buttons on top. Left is the larger button.
+
+| Where you are | StickS3 Grey / Waveshare Right | StickS3 Blue / Waveshare Left |
+| --- | --- | --- |
+| Cut the shoe | Move the cut | Accept it |
+| Burn notice | Change the bet | Deal |
+| Your turn | Hit | Stand |
+| Insurance offered | Switch between decline and take | Confirm your choice |
+| Between hands | Change the bet | Deal again |
+| Menu | Move to the next row | Open the highlighted row |
+
+Press Blue or Left twice from the opening cut to deal your first hand. The dealer burns one unseen card between those presses. Later, the cut card marks when the dealer will finish the round and shuffle the next shoe.
+
+Hold Grey or Right after the opening cut to open the menu. Legal Double, Split, and Surrender choices appear there during your turn. Hold the same button to go back. Hold Blue or Left to cycle training modes.
+
+## Read the table
+
+Your cards sit below the dealer’s cards. Number cards use their rank, face cards count as 10, and an ace counts as 11 while it fits without busting. A hand with an ace still counting as 11 is **soft**. A hand of more than 21 busts. A two-card ace plus a ten-valued card is **blackjack** on the initial unsplit hand. A **push** returns your bet when the totals tie.
+
+| Choice | What happens |
+| --- | --- |
+| Hit | Take another card. |
+| Stand | End your turn with the current hand. |
+| Double | Add another wager of the same size and take exactly one card. |
+| Split | Separate an eligible pair into two hands and fund a second wager. |
+| Surrender | Give up an eligible opening hand and lose half the wager. |
+| Insurance | When the dealer shows an ace, you can wager half your bet on dealer blackjack. It pays 2:1 profit when the dealer has it. |
+
+The default table uses six decks, 3:2 blackjack, dealer hits soft 17, double after split, and late surrender. **Table → Current rules** shows what is active. **Table → Shoe info** shows deck count and depth. A different table can change the correct move, so use the in-game basic chart for the table you selected.
+
+## Look up a play
+
+Hold Grey or Right and choose **Reference**. Open **Hard totals**, **Soft totals**, **Pairs**, **Chart key**, **Hi-Lo counts**, **Bet ramp**, or **Hi-Lo deviations** directly. On the charts, Grey or Right moves back a page, Blue or Left moves forward, and holding Grey or Right returns to the Reference menu.
+
+Read a [basic strategy chart](basic-strategy.md) by finding your hand on the left and the dealer’s upcard across the top. The chart key explains conditional choices and the backup play if an action is unavailable. An eligible pair gets its own chart row. If splitting is unavailable, use the appropriate total.
+
+| StickS3 pair chart | Waveshare pair chart |
+| --- | --- |
+| <img src="media/reference/basic-pairs-sticks3.png" alt="StickS3 basic strategy chart for pairs" width="300"> | <img src="media/reference/basic-pairs-waveshare.png" alt="Waveshare basic strategy chart for pairs" width="300"> |
+
+## Four training modes
+
+| Mode | What the trainer shows |
+| --- | --- |
+| Off | Regular blackjack with game information and no coaching. |
+| Test | You play the hand first. The review appears after settlement. |
+| Coach | The trainer pauses a mistaken choice so you can keep it or use the recommended action. |
+| Guide | The recommended move and reason appear during play. Running count and true count show by default. |
+
+**Training → Strategy** chooses **Basic** or **Hi-Lo**. Mode controls when advice appears. Strategy controls what that advice is. Hi-Lo is the default policy. **Training → Live counts** lets you set the count display separately for regular play and Guide.
+
+| StickS3 Guide | Waveshare Guide |
+| --- | --- |
+| <img src="media/reference/guide-sticks3.png" alt="StickS3 showing Guide advice on the table" width="300"> | <img src="media/reference/guide-waveshare.png" alt="Waveshare showing Guide advice on the table" width="300"> |
+
+## Practice without losing your place
+
+Under **Training → Practice**, use **Counting** for running count, estimated decks, or true count. Both buttons submit a count answer. **Bet sizing** practices the example wager before a deal. **Deviations** teaches count thresholds for particular hands in independent drills. The [Hi-Lo reference](counting.md) covers all three.
+
+Under **Training → Progress**, review accuracy and first answers by skill. Attempts made with assistance are tracked separately. Under **Training → Advice & EV**, you can inspect the advice or estimated value of the legal actions on the current decision.
+
+## Understand your reports
+
+| Report | What it answers |
+| --- | --- |
+| Session → Reports → Net history graph | How did your last settled rounds go? Adding virtual chips stays out of the net line. |
+| Training → Advice & EV → Action EV | How do the game’s modelled action values compare in this decision? |
+| Session → Reports → Long-run EV | What happened when the trainer played thousands of sessions under the same default rules? |
+
+The [bankroll graphs](long-run-ev-guide.md) show the middle result, the average gain or loss, a range of outcomes, and how often the money fell below the next minimum bet.
+
+The screenshots in this guide are native application renders. [Artwork, font and audio provenance](asset-provenance.md) continues to apply to the rendered resources.

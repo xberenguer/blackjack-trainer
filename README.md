@@ -9,7 +9,9 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.10.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.11.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+
+The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Reference** from the in-game menu for strategy and counting, or **Session → Reports → Long-run EV** to compare the simulated bankrolls.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -27,7 +29,7 @@ The screenshots show the usual StickS3 pairing of blue felt and blue Stardust ba
 - [Count practice](#count-practice-three-separate-skills), [wager practice](#wager-practice-example-ramp-arithmetic) and [deviation drills](#deviation-drills-focused-synthetic-decisions)
 - [Action EV](#action-ev-and-ev-review)
 - [Table, shoe, seating and manual wagers](#table-setup-shoe-and-manual-money-controls)
-- [Session reports](#session-totals-and-analysis)
+- [Session reports](#session-totals-and-analysis) and [long-run bankroll charts](docs/long-run-ev-guide.md)
 - [Settings](#settings-sound-display-speed-and-count-aids)
 - [Save/resume and storage recovery](#save-and-resume)
 - [Training paths](#three-suggested-training-paths) and [trainer glossary](#trainer-glossary)
@@ -613,7 +615,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-The roadmap through 0.10 is implemented. Later releases refine controls and defaults. [Release history](docs/ROADMAP.md) · [Current release](docs/RELEASE-0.12.6.md).
+See the [current release](docs/RELEASE-0.12.11.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. Fresh StickS3 installs use a blue table with blue card backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

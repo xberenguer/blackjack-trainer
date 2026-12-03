@@ -83,7 +83,7 @@ impl RoundCanvas {
         let v = ((c as u32 & 31) * a + (d as u32 & 31) * b + 127) / 255;
         self.pixel(x, y, ((r << 11) | (g << 5) | v) as u16);
     }
-    fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: u16) {
+    pub(crate) fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: u16) {
         for yy in y.max(0)..(y + h).min(HEIGHT as i32) {
             for xx in x.max(0)..(x + w).min(WIDTH as i32) {
                 self.pixel(xx, yy, c);
@@ -269,6 +269,25 @@ impl RoundRenderer {
         match app.view {
             View::Table => self.table(app, frame),
             View::Cut => self.cut(app, frame),
+            View::LongRunEv => self.long_run_ev(app, frame),
+            View::BasicReference => {
+                use crate::strategy_reference::{Paint, paint_round};
+                paint_round(app.page, app.game.rules, |command| match command {
+                    Paint::Rect { x, y, w, h, color } => frame.rect(x, y, w, h, color),
+                    Paint::Text {
+                        cx,
+                        y,
+                        text,
+                        size,
+                        color,
+                        bold,
+                        max_width,
+                    } => {
+                        self.text(frame, cx, y, text, size, color, bold, max_width);
+                    }
+                });
+            }
+            View::CountReference => crate::count_reference::paint_round(app.page, frame, self),
             View::CardBackPreview => {
                 let rows = crate::app::settings_ui::color_items(app);
                 self.heading(frame, "COLORS");
@@ -331,7 +350,7 @@ impl RoundRenderer {
         }
     }
     #[allow(clippy::too_many_arguments)]
-    fn text(
+    pub(crate) fn text(
         &self,
         f: &mut RoundCanvas,
         cx: i32,
@@ -407,6 +426,47 @@ impl RoundRenderer {
     }
     fn heading(&self, f: &mut RoundCanvas, s: &str) {
         self.text(f, 233, 65, s, 32, GOLD, true, 330);
+    }
+    fn long_run_ev(&self, app: &App, f: &mut RoundCanvas) {
+        use crate::long_run_ev::{LEGEND, Report};
+
+        let report = Report::new(app.selected, app.page);
+        self.text(f, 233, 58, "LONG-RUN EV", 32, GOLD, true, 310);
+        let mut context = Text::<64>::new();
+        let _ = write!(context, "Simulated / {}", report.rounds().as_str());
+        self.text(f, 233, 94, context.as_str(), 16, MUTED, false, 356);
+        self.text(f, 233, 117, report.method_name(), 25, WHITE, true, 356);
+        self.text(f, 233, 148, report.median().as_str(), 24, GOLD, true, 356);
+        self.text(
+            f,
+            233,
+            178,
+            report.summary().as_str(),
+            17,
+            MUTED,
+            false,
+            356,
+        );
+
+        let (top, height) = (206, 139);
+        report.plot((54, top, 310, height), |x, y, width, height, color| {
+            f.rect(x, y, width, height, color);
+        });
+        report.axes(top, height, 15, |y, tick| {
+            self.text(f, 390, y, tick, 14, MUTED, false, 49);
+        });
+        for (index, (label, color, line)) in LEGEND.into_iter().enumerate() {
+            let x = 55 + index as i32 * 93;
+            f.rect(
+                x,
+                365 + 2 * i32::from(line),
+                14,
+                if line { 3 } else { 8 },
+                color,
+            );
+            self.text(f, x + 52, 361, label, 14, WHITE, false, 73);
+        }
+        self.footer(f, "RIGHT: STRATEGY   LEFT: ROUNDS");
     }
     fn footer(&self, f: &mut RoundCanvas, s: &str) {
         self.text(f, 233, 400, s, 16, MUTED, false, 280);
@@ -1112,13 +1172,12 @@ impl RoundRenderer {
     fn compose_screen(&mut self, a: &App, f: &mut RoundCanvas) {
         // A decision's context sits closer to the title in the compact layout.
         // Keep the whole context in one round body band.
-        let body_start = if a.view == View::TrainingReview
-            || (a.view == View::RoundReview && a.page > 0)
-        {
-            crate::screens::REVIEW_CONTEXT_Y
-        } else {
-            29
-        };
+        let body_start =
+            if a.view == View::TrainingReview || (a.view == View::RoundReview && a.page > 0) {
+                crate::screens::REVIEW_CONTEXT_Y
+            } else {
+                29
+            };
         self.compose_canvas(&a.frame, f, body_start);
         let hint = match a.view {
             View::CountAnswer => "RIGHT: -   LEFT: +   BOTH: SUBMIT",
@@ -1138,7 +1197,12 @@ impl RoundRenderer {
         };
         self.footer(f, hint);
     }
-    fn compose_canvas(&mut self, a: &crate::canvas::Canvas, f: &mut RoundCanvas, body_start: usize) {
+    fn compose_canvas(
+        &mut self,
+        a: &crate::canvas::Canvas,
+        f: &mut RoundCanvas,
+        body_start: usize,
+    ) {
         let title_rows = body_start - 1;
         let title_height = (title_rows * 334).div_ceil(240) as i32;
         self.copy_band(a, f, 0, title_rows, 66, 65, 334, title_height);

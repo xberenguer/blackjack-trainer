@@ -346,7 +346,7 @@ fn beginner_tasks_are_four_plain_choices_and_comparisons_are_instant() {
         assert_eq!(app.simulation.detail, Detail::Results);
         assert_eq!(app.simulation.detail_page, 0);
         app.event(SELECT);
-        assert_eq!(app.menu_item(), "Results");
+        assert_eq!(app.menu_item(), "Bankroll & risk");
         choose(app, "Why the lines move");
         assert_eq!(app.simulation.detail_page, 5);
         main_actions(app);

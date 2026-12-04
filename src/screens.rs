@@ -693,21 +693,7 @@ pub fn draw(a: &mut App) {
                 "Custom wager",
                 "Return",
             ];
-            let top = a.selected.saturating_sub(3).min(2);
-            for i in top..(top + 4).min(6) {
-                let enabled = i >= 4
-                    || (wagers[i] >= a.game.rules.minimum && wagers[i] <= a.game.rules.maximum);
-                w.row(
-                    30 + (i - top) as i32 * 19,
-                    items[i],
-                    a.selected == i,
-                    enabled,
-                )
-            }
-            if let Some(next) = items.get(top + 4) {
-                w.peek(next);
-            }
-            w.footer("GREY: NEXT   BLUE: SELECT")
+            w.list(&items, a.selected, None)
         }
         View::Amount | View::ProfileAmount => {
             w.title(

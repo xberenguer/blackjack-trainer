@@ -15,32 +15,35 @@ pub const LINE: u16 = rgb(61, 49, 98);
 pub const GOLD: u16 = rgb(255, 255, 0);
 pub const WHITE: u16 = rgb(255, 255, 255);
 pub const MUTED: u16 = rgb(168, 155, 193);
-/// A menu keeps one complete upcoming choice below the selection. At the end,
-/// a separate complete row announces the first choice reached by wrapping.
+/// Complete rows keep the selection visible; the next hidden choice gets a
+/// separate partial preview. A scrolled list previews its first item at wrap.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct MenuWindow {
     pub first: usize,
     pub rows: usize,
     pub wrap_hint: bool,
+    pub preview: Option<usize>,
 }
 pub fn menu_window(count: usize, focus: usize, capacity: usize) -> MenuWindow {
     if count == 0 || capacity == 0 {
         return MenuWindow::default();
     }
     let focus = focus.min(count - 1);
-    let wrap_hint = count > 1 && focus == count - 1 && capacity > 1;
-    let rows = count.min(capacity - usize::from(wrap_hint));
-    let first = if wrap_hint {
-        count - rows
+    let rows = count.min(capacity);
+    let first = focus.saturating_sub(rows - 1).min(count - rows);
+    let wrap_hint = first > 0 && focus == count - 1;
+    let preview = if first + rows < count {
+        Some(first + rows)
+    } else if wrap_hint {
+        Some(0)
     } else {
-        focus
-            .saturating_sub(capacity.saturating_sub(2))
-            .min(count.saturating_sub(capacity))
+        None
     };
     MenuWindow {
         first,
         rows,
         wrap_hint,
+        preview,
     }
 }
 pub(crate) fn cut_mark_position(rules: Rules, index: u8, left: i32, right: i32) -> i32 {
@@ -115,20 +118,31 @@ impl Widgets<'_> {
         selected: bool,
         enabled: bool,
     ) {
+        self.row_rect((x, y, width, 17), text, selected, enabled);
+    }
+
+    fn row_rect(
+        &mut self,
+        (x, y, width, height): (i32, i32, i32, i32),
+        text: &str,
+        selected: bool,
+        enabled: bool,
+    ) {
         self.frame.round_rect(
-            (x, y, width, 17),
+            (x, y, width, height),
             if selected { SELECT } else { PANEL },
             if selected { GOLD } else { LINE },
             if selected { 2 } else { 1 },
         );
         let mut size = 14;
         while size > 10
-            && (text_width(text, size, true) > width - 12 || text_height(text, size, true) > 14)
+            && (text_width(text, size, true) > width - 12
+                || text_height(text, size, true) > height - 3)
         {
             size -= 1
         }
         self.label(
-            (x + width / 2, y + (17 - text_height(text, size, true)) / 2),
+            (x + width / 2, y + (height - text_height(text, size, true)) / 2),
             text,
             TextStyle {
                 size,
@@ -150,20 +164,29 @@ impl Widgets<'_> {
             return;
         }
         let visible = if note.is_some() { 4 } else { 5 };
-        let pitch = if note.is_some() { 19 } else { 18 };
+        let pitch = if note.is_some() { 18 } else { 16 };
+        let height = if note.is_some() { 17 } else { 15 };
         let focus = focus.min(items.len() - 1);
         let window = menu_window(items.len(), focus, visible);
         let top = window.first;
         for (i, item) in items.iter().enumerate().skip(top).take(window.rows) {
-            self.row(30 + (i - top) as i32 * pitch, item, focus == i, true);
+            self.row_rect(
+                (8, 30 + (i - top) as i32 * pitch, 224, height),
+                item,
+                focus == i,
+                true,
+            );
         }
-        if window.wrap_hint {
-            let mut next = Text::<128>::new();
-            let _ = write!(next, "Next: {}", items[0]);
-            self.row(30 + window.rows as i32 * pitch, next.as_str(), false, true);
+        if let Some(next) = window.preview {
+            self.peek_at(
+                items[next],
+                if note.is_some() { 103 } else { 112 },
+                if note.is_some() { 8 } else { 9 },
+                window.wrap_hint,
+            );
         }
         if note.is_none() && items.len() > visible {
-            let height = 89;
+            let height = 79;
             let thumb = (height * visible as i32 / items.len() as i32).max(12);
             let offset = (height - thumb) * top.min(items.len() - visible) as i32
                 / (items.len() - visible) as i32;
@@ -173,17 +196,23 @@ impl Widgets<'_> {
         self.scroll(items.len(), top, note);
         self.footer("GREY: NEXT   BLUE: SELECT");
     }
-    /// A full, compact next-choice cue for custom four-row screens.
+    /// Dim, partially hidden next choice for custom four-row screens.
     pub fn peek(&mut self, next: &str) {
+        self.peek_at(next, 112, 9, false);
+    }
+    fn peek_at(&mut self, next: &str, y: i32, height: i32, wrap: bool) {
         let mut label = Text::<128>::new();
-        let _ = write!(label, "Next: {next}");
-        self.frame.rect(8, 109, 224, 11, PANEL);
-        let mut size = 10;
+        if wrap {
+            let _ = label.write_str("Next: ");
+        }
+        let _ = label.write_str(next);
+        self.frame.rect(8, y, 224, height, PANEL);
+        let mut size = 13;
         while size > 8 && text_width(label.as_str(), size, false) > 216 {
             size -= 1;
         }
         self.label(
-            (120, 111),
+            (120, y),
             label.as_str(),
             TextStyle {
                 size,
@@ -192,12 +221,21 @@ impl Widgets<'_> {
                 align: Align::Center,
             },
         );
+        // The lower part of the next row disappears behind the viewport edge.
+        // Blend toward the screen instead of adding a second opaque menu row.
+        self.frame.rect(0, y + height, 240, 121 - y - height, BG);
+        for row in 0..height {
+            let fade = (48 + row * 18).min(192) as u8;
+            for x in 8..232 {
+                self.frame.blend(x, y + row, BG, fade);
+            }
+        }
     }
     /// Preserve explanatory notes in custom four-row viewports.
     pub fn scroll(&mut self, _count: usize, _top: usize, note: Option<&str>) {
         if let Some(note) = note {
             self.label(
-                (120, 109),
+                (120, 112),
                 note,
                 TextStyle {
                     size: 9,

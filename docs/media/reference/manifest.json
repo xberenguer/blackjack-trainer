@@ -150,16 +150,16 @@
     {
       "file": "simulation-reading-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "4f281664e2456525ae59b155b621837e086e3a0bd56f49e7f855cacc5626475d",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "sticks3-help-2.ppm",
+      "sha256": "f56fd58f1430e89c97424340fc31ed0d4c5e3e812bae9e5501961681ad00cfaa",
+      "source_frame": "simulation/sticks3-help-2.ppm",
       "native_dimensions": [
         240,
         135
       ],
       "source_rgb_sha256": "27b0b1b0bb19b3051bb860d2b8cfeded9c89d832811b448b6c07591ae335b6b6",
-      "state": "Recorded example: 6 decks, $5 unit, $1,000 start. Header and EXAMPLES/POINTS badge identify actual horizon and cohort."
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Read-the-graph lesson: average and median."
     },
     {
       "file": "simulation-example-sticks3.png",
@@ -179,16 +179,16 @@
     {
       "file": "simulation-setup-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "a933153772f94851ee14c25371467a1627982e28db19490dde78f5d2ec45ca6b",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "sticks3-inputs.ppm",
+      "sha256": "9f4839f00159b80cc166638635fdb6b4f744678a7485228d7941f21617c1a0af",
+      "source_frame": "simulation/sticks3-inputs.ppm",
       "native_dimensions": [
         240,
         135
       ],
-      "source_rgb_sha256": "7c92de48a01a13b00608d7c698c026d125aa7c445ac63b5f507532c7c2ac5d8a",
-      "state": "Editable custom draft, separate from the recorded result."
+      "source_rgb_sha256": "92bb25d359bd72831d9d052a96bffadf00e83d1ddf817f43e276f6b21d2cc608",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Editable custom simulation draft, separate from the recorded result."
     },
     {
       "file": "menu-main-waveshare.png",
@@ -223,16 +223,16 @@
     {
       "file": "simulation-reading-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "99d210d933d84de5dad249ddde5963cd13e27d59528c53c69a440f5884fe3674",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "waveshare-help-2.ppm",
+      "sha256": "bc25fa5b80ddd97be2ef04f6c65474777dbbb3ae01689596518897be6a9176bc",
+      "source_frame": "simulation/waveshare-help-2.ppm",
       "native_dimensions": [
         466,
         466
       ],
       "source_rgb_sha256": "18e64662ea308506bb8890218f2aa0f929fc2de0d8432d4f275d43aa1d08c1e4",
-      "state": "Recorded example: 6 decks, $5 unit, $1,000 start. Header and EXAMPLES/POINTS badge identify actual horizon and cohort."
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Read-the-graph lesson: average and median."
     },
     {
       "file": "simulation-example-waveshare.png",
@@ -252,16 +252,16 @@
     {
       "file": "simulation-setup-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "04275e8514a79c58e3997c1f9df05c14f75671ad5175190f5e12348f8b12cb64",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "waveshare-inputs.ppm",
+      "sha256": "bf652552f318d3fb8418ce2d63e3393a57b5068350765198bab70d81393f3278",
+      "source_frame": "simulation/waveshare-inputs.ppm",
       "native_dimensions": [
         466,
         466
       ],
       "source_rgb_sha256": "cc5cb78b3c55f849d34c60af1fc99b697dcdf87d0e89364ea3a8bddfb06fb339",
-      "state": "Editable custom draft, separate from the recorded result."
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Editable custom simulation draft, separate from the recorded result."
     },
     {
       "file": "simulation-number-sticks3.png",
@@ -294,86 +294,86 @@
     {
       "file": "simulation-actions-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "5034609345b53fa4bb28422782e26ce554c976d0cf93d568464be327775ce2d9",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "sticks3-actions.ppm",
+      "sha256": "ffbedaace7f5a40041ac4f7442820c516bcc3db3c6e11ce4863490dfd52495d7",
+      "source_frame": "simulation/sticks3-actions.ppm",
       "native_dimensions": [
         240,
         135
       ],
-      "source_rgb_sha256": "00d2506223dd52caecf4dd77e8798aab23786dafb25d96114b5047433b024203",
-      "state": "Recorded example: 6 decks, $5 unit, $1,000 start. Header and EXAMPLES/POINTS badge identify actual horizon and cohort."
+      "source_rgb_sha256": "8b9c3fde3184ed71746afa6664c94fdcdd8aeebc9720321a1b8cfc2799059b05",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Expected Results primary tasks."
     },
     {
       "file": "simulation-compare-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "4bd2be1656ec7c3db23da12fc260ba02b28139f7ebedda67e39171917d3a9fd6",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "sticks3-compare.ppm",
+      "sha256": "735d93eccf8f414e14b4a228d49f28ec8cb41fb964b5e85052e3c514b73d0604",
+      "source_frame": "simulation/sticks3-compare.ppm",
       "native_dimensions": [
         240,
         135
       ],
-      "source_rgb_sha256": "25d0979aa613b3dd10b85b6aff44e9d40276e59fc78ffff4e0e55cb9e98fd124",
-      "state": "Recorded example: 6 decks, $5 unit, $1,000 start. Header and EXAMPLES/POINTS badge identify actual horizon and cohort."
+      "source_rgb_sha256": "4a78914c4fc1abf78e0ada3623f2627f3a9255d3b534aa500fe163ceaa2c4656",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Instant recorded plan comparisons for the displayed setup."
     },
     {
       "file": "menu-next-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "9c4a822960a751468607615f94229d01a2d849ae05c502477819aa408c751fa4",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "sticks3-menu-root-wrap.ppm",
+      "sha256": "a290d6639210f67a589e3d8942935b823ff36c7124432c26a9671de859e66641",
+      "source_frame": "after/stick/charts-wrap.ppm",
       "native_dimensions": [
         240,
         135
       ],
-      "source_rgb_sha256": "180aa7354336f43830721c60c2d6e7a1180927450176e2284dc98bef14bf98bf",
-      "state": "Complete menu wrap cue."
+      "source_rgb_sha256": "e7491d3190d8dc3d74751cd0658896db4b8a93d3d8918ed01fc094be8e3bb4e8",
+      "renderer": "external public-App-event harness; source hash in menu-peek-manifest.json",
+      "capture_batch": "menu-peek-0.12.17-2026-12-04",
+      "state": "Charts & guide, Back selected; dim, vertically cropped preview of the first choice at wrap."
     },
     {
       "file": "simulation-actions-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "8a2c6be0aa174fe1f9098422ff7814d0f5c005ce8c23ab9e3d851b05f9033095",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "waveshare-actions.ppm",
+      "sha256": "0bd83df556109085af872269065c9c2befc600b1e07a720ba6925142ab844133",
+      "source_frame": "simulation/waveshare-actions.ppm",
       "native_dimensions": [
         466,
         466
       ],
       "source_rgb_sha256": "10574591cd4fde1e5905e4883c7238b0c2707184337c195b8bd1370178f632bd",
-      "state": "Recorded example: 6 decks, $5 unit, $1,000 start. Header and EXAMPLES/POINTS badge identify actual horizon and cohort."
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Expected Results primary tasks."
     },
     {
       "file": "simulation-compare-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "d30ea5a85305860537c3e4aabc0ec387f8234086453a2e215d799175054757af",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "waveshare-compare.ppm",
+      "sha256": "4ca5b738f3585ca13a739c300feaba51feb3a0c0fd7eef9ea2087dbcd134de28",
+      "source_frame": "simulation/waveshare-compare.ppm",
       "native_dimensions": [
         466,
         466
       ],
       "source_rgb_sha256": "2ff34c516477c6dc627231c44e6280f2154b7f24b8b742cc4108ab1b51c46d83",
-      "state": "Recorded example: 6 decks, $5 unit, $1,000 start. Header and EXAMPLES/POINTS badge identify actual horizon and cohort."
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.17-2026-12-04",
+      "state": "Instant recorded plan comparisons for the displayed setup."
     },
     {
       "file": "menu-next-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "918b6f17ff401797add3d3e45e98d0ec2de664778add3e1ca5314b35bd95337d",
-      "renderer": "examples/simulation_app_screens.rs",
-      "capture_batch": "simulation-app-0.12.15-2026-12-04-browse",
-      "source_frame": "waveshare-menu-root-wrap.ppm",
+      "sha256": "237b30a24196aad08635976caf0ccd8337f66f3b28b575fda7354fa79cd04639",
+      "source_frame": "after/round/charts-wrap.ppm",
       "native_dimensions": [
         466,
         466
       ],
-      "source_rgb_sha256": "45cbdd9bdbc4bb6801060d5a43429da1d10d8ca26e25af405e226bdd3640bacb",
-      "state": "Complete menu wrap cue."
+      "source_rgb_sha256": "892ae0d550dce18f0641e8f16fb9cf1ac817da55ba0ec4a6ab727104ad3bfdb8",
+      "renderer": "external public-App-event harness; source hash in menu-peek-manifest.json",
+      "capture_batch": "menu-peek-0.12.17-2026-12-04",
+      "state": "Charts & guide, Back selected; dim, vertically cropped preview of the first choice at wrap."
     },
     {
       "file": "long-run-basic-sticks3.png",
@@ -499,7 +499,7 @@
     "examples/simulation_app_screens.rs": "6352d722f54b7bfa39ee14e4dac66a4c7d95c539167e84f4c1f3717837e8110c"
   },
   "schema_version": 2,
-  "render_source_scope": "Capture-time hashes: the unchanged menu/strategy images retain the historical renderer record; only refreshed simulation entries use the new App capture batch.",
+  "render_source_scope": "Capture-time hashes: unchanged images retain their historical renderer record. Each refreshed image names its own native App capture batch; older batches remain historical records.",
   "capture_batches": {
     "simulation-app-0.12.15-2026-12-04-browse": {
       "version": "0.12.15",
@@ -633,6 +633,176 @@
         "path": "examples/long_run_ev_screens.rs",
         "sha256": "843697b8c95ff99526a496545d456e20b3cd84f760d1d3e1aeb3ad910ecb9ad0",
         "behavior": "forwards to the canonical capture"
+      }
+    },
+    "simulation-app-0.12.17-2026-12-04": {
+      "version": "0.12.17",
+      "renderer": "examples/simulation_app_screens.rs",
+      "command": "cargo run --release --example simulation_app_screens -- <output-directory>",
+      "capture_kind": "actual_native_Rust_App_button_inputs_with_external_recorded_report",
+      "captured_at_utc": "2026-12-04T18:01:08.379212+00:00",
+      "app_input_seed": 331,
+      "source_inputs": {
+        "Cargo.lock": "abe26020355e93d6169e4a55f5bdb9e5b53f2d156f9a482035a321359a19c58f",
+        "Cargo.toml": "5d28fe41eff754f8a39c9dcf629d8e50530dda896b9561c802dbc41f1a7428fa",
+        "assets/audio.bin": "88c32cc9c7237505f9e4b862f9af0818e70564d1459693462ddc6991c66ae344",
+        "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
+        "assets/sprites.bin": "5a4aefe3ba89e10b419cc55ca24547adcd089a2779405d893823e84d7199c8e6",
+        "examples/simulation_app_screens.rs": "6352d722f54b7bfa39ee14e4dac66a4c7d95c539167e84f4c1f3717837e8110c",
+        "src/app.rs": "de9758e018734b6f83210f3bd6c950af10af845e1f054a27fea17df235b6ebb3",
+        "src/app_resume.rs": "8df1b21b05f95ca2eb81d64196e02d3fe41416e6b6089e2b0dce0107384650bb",
+        "src/assets.rs": "b3284ecb6c2edf9b6ecc4faee9e960be65e0489035d2672accee1dfbf795c3fd",
+        "src/audio.rs": "41b4f8fc428352d640815556247711cd1bc77e8f618903ef38a651fec918e227",
+        "src/audio_gain.rs": "ae72111a51b7bff91edcf71ab2d55ab08742a3f2ca5161182180d5b233102475",
+        "src/canvas.rs": "7163f486f6aea2326b13a423e4bd9064907fde23f6a44adfaef56183b926d853",
+        "src/cards.rs": "f1208d46f9eba2b095a1b6a0442f6c7efab37bc0ebeaed7c9543b1d80190c955",
+        "src/controls.rs": "a43921226bbd9d2ac30208306aa42271ad5a217b7a7b601c1a24bf7fd2978fa7",
+        "src/count_practice.rs": "af9e485a93ef84ffcf495359f7702f0dc9a032fc45e9422cf9230815547bc3dd",
+        "src/count_reference.rs": "2e9a9c645120f45f960e0a249b3d987df7e09eb5adf8f845da536fcbe92c7908",
+        "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+        "src/deviation_drills/catalogue.rs": "dcfb3c0baa9b43586f3261af997f1cd194806594f8576c05b75995cc2a834c40",
+        "src/deviation_drills/mod.rs": "215d49a12fe97e1097a575468e6d902c8e35d785d571573bf7ced77f8ddb5594",
+        "src/deviation_ui.rs": "27ce349d318112eda546a96cf72fb60318531f5234ef4824a85f25b828627ba2",
+        "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+        "src/engine.rs": "6f4fb30322b6d3d06eb3dc7174ec8eeb467d25d9f5d95da05f96e85339b8e837",
+        "src/ev.rs": "5ec4e1291be6484c7b2653638a5450337c35560c3c68f56936989c496f4d82f4",
+        "src/full_strategy_chart.rs": "1712431c756c6ade7f9b89a6e0c897847f83da83e1656be9252dd345d18e96d9",
+        "src/guide.rs": "71fedbc7399e74a2c85f54c73b5f9251cd23349845a56011110cc09c73ee3dcb",
+        "src/lib.rs": "8be3c406ab8ac0edfae9c667664cb105344602c66cdb300cdb0f25e2b3cc5d96",
+        "src/long_run_ev.rs": "7acc974edab90273fd6e974694dd8bf03c09c1bd21131aa10a0318ad0e9c5c69",
+        "src/long_run_ev_codec.rs": "be1782f1326eeab0708ff93dc3de76486507ff36abcf6c71af081358f8d1b906",
+        "src/long_run_ev_data.rs": "97a41a9d4a5bd2ef6604d40fe1b8ad267ae842ce63f6ae2b44b4f65a9944f915",
+        "src/long_run_ev_scenarios.rs": "0b9b32927d8efe18e8fd8b1b5d39fbb12a919130f8e0f292935e5ae150d1e559",
+        "src/menu_ui.rs": "e7b52629e40bc4e024e38c567a223710e6b1ca3b3e8e6b92f7bf8320f9c04074",
+        "src/packed_ev_data.bin": "fedda0bd92a7489397fd148250e1547e305a5d4ec7fb8cbbe24c19ca5847e6f2",
+        "src/packed_ev_data.rs": "f46aff774618e34f430bfa40da1fcb00179bca43d853c67cb6c2f03234f8372e",
+        "src/persistence.rs": "199d731aecbc23f84e47455e61419dff7d536bc0ec22251f16328691676a9ef4",
+        "src/reference_studies.rs": "2c09f3038cb47fea63dd56b3b12485c64cc821b08e47eeb8aec2883f65c710c6",
+        "src/reference_studies_data.bin": "faf99c7adf81108cd599942ef9d04760c4caee6c4b014f30a575d559c1d4bd2e",
+        "src/reference_studies_generated.rs": "d30bbda8b8a2c51a89702be6f7989cc4d49fbd8a6bc3f01005370605c9b21270",
+        "src/render.rs": "f3b865ea52a188aeb3061813a40f895f80fc42e9e05edefa834f50d47270bb54",
+        "src/resume_binding.rs": "02367a187d576d86faba02515c1d2d186878912ab148e6a839d51b827ddf0ae3",
+        "src/resume_private.rs": "0610f67842950d1097fdaf21952f115244d12986ba3b46744edb42abfb0900e8",
+        "src/resume_strings.rs": "624603b57cf27ccbcd14940ffb15297b825aae20ac77c3e895c6796bbdddbb0e",
+        "src/resume_ui.rs": "5f4320cad5c9a11b758a1d3ed695342abbee0a93a2bcb11554870ecf5a870474",
+        "src/round.rs": "94757116f083da0ef11976b5c2f7d6656fc08120a99ab89b1abbaf8f042d0d88",
+        "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+        "src/screens.rs": "be6a1eb79b3b80f4534dd99974db51278127faff1b21fe3b1ae3631a3838854b",
+        "src/seats.rs": "881d1fdcd14420933dd3070b1f92646f2e6ad954d7c3a9182f3dda4855328f16",
+        "src/session_analysis.rs": "6875e53ebefcdb6f1dbd1a272202c038094d46ec400fc6c55997cadbec043f3c",
+        "src/session_metrics.rs": "09a1bdd234f4bfbb53ea82747b6d4f864ac421cb1f8f44a916212fb4d076e7d8",
+        "src/session_ui.rs": "58aaf64abcd17903174a831e05351f70d3e6213656800bca6b4abf9dce64f332",
+        "src/settings_ui.rs": "dfc504f2dfee2ccec2cccef6cdeda8d29646a1fb50f3d989fbcdc2679c10187f",
+        "src/simulation.rs": "a06d7e18eb3985828e33f319adff520ffe9f9d010e927c3e811cc8257082e592",
+        "src/simulation_chart.rs": "a19c4a2ce7c685d860e493fa78faec66bf8cdd6f93ca01dc447e14ee17dfc59e",
+        "src/simulation_runtime.rs": "b827d6fb2b2d7561b2786413c35e08fd0ad36fa88e85d47452dd4b5e19c36432",
+        "src/simulation_ui.rs": "1ee860bc724865f72e05a0aedeab3775a10b6d6204e0e17929c6450ee2889431",
+        "src/split_ev.rs": "64ffab76faae150a4e474b0f15793053196500208c8c77988eab4a51877985f7",
+        "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+        "src/strategy_reference.rs": "53a1140baf9df155bf23f23e446a3a702e132b98b5341ffe764247effee52dc9",
+        "src/table.rs": "3575c692012de19a592975dc573f3f8e08f3ebc3a1c09c378b37b7297c81b89c",
+        "src/table_setup.rs": "5750d07a024a4598172f7532c9e210cc635a5dcaf8afcc70c113b0386111a462",
+        "src/text.rs": "345d2d7e0b1ab3ce4f1cef82b0ccd25685e325f181a80ca45d82cab94ed64552",
+        "src/training.rs": "e7d696e06806e27f7b2c651afa2b6f6d2c6eee4108b4ab41e909ca758ce33c5f",
+        "src/wager_practice.rs": "39728e8f136265abb70624cd223e0b67993555e838c557789700b07f49a5315e",
+        "src/wager_ui.rs": "15240648110772e6f7d08fde654cf7a96093ce43d6b243512ec5e2c665d8ed94",
+        "src/widgets.rs": "f48a9567b94ca5f941bafcce35fc7e89f8262759756809f99010993c71960dae",
+        "src/wiki.rs": "4c9c4d6c4183becc01368eac123fe3ffe4a1131e6350f4c3184d750d309a8869"
+      },
+      "png_conversion": "RGB565 channels expanded with integer floor(channel*255/channel_max); lossless RGB PNG at native dimensions.",
+      "images": {
+        "simulation-actions-sticks3.png": "simulation/sticks3-actions.ppm",
+        "simulation-compare-sticks3.png": "simulation/sticks3-compare.ppm",
+        "simulation-setup-sticks3.png": "simulation/sticks3-inputs.ppm",
+        "simulation-reading-sticks3.png": "simulation/sticks3-help-2.ppm",
+        "simulation-actions-waveshare.png": "simulation/waveshare-actions.ppm",
+        "simulation-compare-waveshare.png": "simulation/waveshare-compare.ppm",
+        "simulation-setup-waveshare.png": "simulation/waveshare-inputs.ppm",
+        "simulation-reading-waveshare.png": "simulation/waveshare-help-2.ppm"
+      }
+    },
+    "menu-peek-0.12.17-2026-12-04": {
+      "version": "0.12.17",
+      "renderer": {
+        "local_artifact": "/Users/xyz/Documents/Codex/2026-11-17/how-f/work/blackjack-menu-peek-01217/src/main.rs",
+        "sha256": "4c6b3c894de44d4b5f14ff741f91aa3352f88a818fc7872fddaac6733cc55a2e",
+        "input_seed": 334
+      },
+      "capture_manifest": "menu-peek-manifest.json",
+      "capture_kind": "actual_native_Rust_App_button_inputs",
+      "captured_at_utc": "2026-12-04T18:01:08.379212+00:00",
+      "app_input_seed": 334,
+      "source_inputs": {
+        "Cargo.lock": "abe26020355e93d6169e4a55f5bdb9e5b53f2d156f9a482035a321359a19c58f",
+        "Cargo.toml": "5d28fe41eff754f8a39c9dcf629d8e50530dda896b9561c802dbc41f1a7428fa",
+        "assets/audio.bin": "88c32cc9c7237505f9e4b862f9af0818e70564d1459693462ddc6991c66ae344",
+        "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
+        "assets/sprites.bin": "5a4aefe3ba89e10b419cc55ca24547adcd089a2779405d893823e84d7199c8e6",
+        "examples/simulation_app_screens.rs": "6352d722f54b7bfa39ee14e4dac66a4c7d95c539167e84f4c1f3717837e8110c",
+        "src/app.rs": "de9758e018734b6f83210f3bd6c950af10af845e1f054a27fea17df235b6ebb3",
+        "src/app_resume.rs": "8df1b21b05f95ca2eb81d64196e02d3fe41416e6b6089e2b0dce0107384650bb",
+        "src/assets.rs": "b3284ecb6c2edf9b6ecc4faee9e960be65e0489035d2672accee1dfbf795c3fd",
+        "src/audio.rs": "41b4f8fc428352d640815556247711cd1bc77e8f618903ef38a651fec918e227",
+        "src/audio_gain.rs": "ae72111a51b7bff91edcf71ab2d55ab08742a3f2ca5161182180d5b233102475",
+        "src/canvas.rs": "7163f486f6aea2326b13a423e4bd9064907fde23f6a44adfaef56183b926d853",
+        "src/cards.rs": "f1208d46f9eba2b095a1b6a0442f6c7efab37bc0ebeaed7c9543b1d80190c955",
+        "src/controls.rs": "a43921226bbd9d2ac30208306aa42271ad5a217b7a7b601c1a24bf7fd2978fa7",
+        "src/count_practice.rs": "af9e485a93ef84ffcf495359f7702f0dc9a032fc45e9422cf9230815547bc3dd",
+        "src/count_reference.rs": "2e9a9c645120f45f960e0a249b3d987df7e09eb5adf8f845da536fcbe92c7908",
+        "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+        "src/deviation_drills/catalogue.rs": "dcfb3c0baa9b43586f3261af997f1cd194806594f8576c05b75995cc2a834c40",
+        "src/deviation_drills/mod.rs": "215d49a12fe97e1097a575468e6d902c8e35d785d571573bf7ced77f8ddb5594",
+        "src/deviation_ui.rs": "27ce349d318112eda546a96cf72fb60318531f5234ef4824a85f25b828627ba2",
+        "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+        "src/engine.rs": "6f4fb30322b6d3d06eb3dc7174ec8eeb467d25d9f5d95da05f96e85339b8e837",
+        "src/ev.rs": "5ec4e1291be6484c7b2653638a5450337c35560c3c68f56936989c496f4d82f4",
+        "src/full_strategy_chart.rs": "1712431c756c6ade7f9b89a6e0c897847f83da83e1656be9252dd345d18e96d9",
+        "src/guide.rs": "71fedbc7399e74a2c85f54c73b5f9251cd23349845a56011110cc09c73ee3dcb",
+        "src/lib.rs": "8be3c406ab8ac0edfae9c667664cb105344602c66cdb300cdb0f25e2b3cc5d96",
+        "src/long_run_ev.rs": "7acc974edab90273fd6e974694dd8bf03c09c1bd21131aa10a0318ad0e9c5c69",
+        "src/long_run_ev_codec.rs": "be1782f1326eeab0708ff93dc3de76486507ff36abcf6c71af081358f8d1b906",
+        "src/long_run_ev_data.rs": "97a41a9d4a5bd2ef6604d40fe1b8ad267ae842ce63f6ae2b44b4f65a9944f915",
+        "src/long_run_ev_scenarios.rs": "0b9b32927d8efe18e8fd8b1b5d39fbb12a919130f8e0f292935e5ae150d1e559",
+        "src/menu_ui.rs": "e7b52629e40bc4e024e38c567a223710e6b1ca3b3e8e6b92f7bf8320f9c04074",
+        "src/packed_ev_data.bin": "fedda0bd92a7489397fd148250e1547e305a5d4ec7fb8cbbe24c19ca5847e6f2",
+        "src/packed_ev_data.rs": "f46aff774618e34f430bfa40da1fcb00179bca43d853c67cb6c2f03234f8372e",
+        "src/persistence.rs": "199d731aecbc23f84e47455e61419dff7d536bc0ec22251f16328691676a9ef4",
+        "src/reference_studies.rs": "2c09f3038cb47fea63dd56b3b12485c64cc821b08e47eeb8aec2883f65c710c6",
+        "src/reference_studies_data.bin": "faf99c7adf81108cd599942ef9d04760c4caee6c4b014f30a575d559c1d4bd2e",
+        "src/reference_studies_generated.rs": "d30bbda8b8a2c51a89702be6f7989cc4d49fbd8a6bc3f01005370605c9b21270",
+        "src/render.rs": "f3b865ea52a188aeb3061813a40f895f80fc42e9e05edefa834f50d47270bb54",
+        "src/resume_binding.rs": "02367a187d576d86faba02515c1d2d186878912ab148e6a839d51b827ddf0ae3",
+        "src/resume_private.rs": "0610f67842950d1097fdaf21952f115244d12986ba3b46744edb42abfb0900e8",
+        "src/resume_strings.rs": "624603b57cf27ccbcd14940ffb15297b825aae20ac77c3e895c6796bbdddbb0e",
+        "src/resume_ui.rs": "5f4320cad5c9a11b758a1d3ed695342abbee0a93a2bcb11554870ecf5a870474",
+        "src/round.rs": "94757116f083da0ef11976b5c2f7d6656fc08120a99ab89b1abbaf8f042d0d88",
+        "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+        "src/screens.rs": "be6a1eb79b3b80f4534dd99974db51278127faff1b21fe3b1ae3631a3838854b",
+        "src/seats.rs": "881d1fdcd14420933dd3070b1f92646f2e6ad954d7c3a9182f3dda4855328f16",
+        "src/session_analysis.rs": "6875e53ebefcdb6f1dbd1a272202c038094d46ec400fc6c55997cadbec043f3c",
+        "src/session_metrics.rs": "09a1bdd234f4bfbb53ea82747b6d4f864ac421cb1f8f44a916212fb4d076e7d8",
+        "src/session_ui.rs": "58aaf64abcd17903174a831e05351f70d3e6213656800bca6b4abf9dce64f332",
+        "src/settings_ui.rs": "dfc504f2dfee2ccec2cccef6cdeda8d29646a1fb50f3d989fbcdc2679c10187f",
+        "src/simulation.rs": "a06d7e18eb3985828e33f319adff520ffe9f9d010e927c3e811cc8257082e592",
+        "src/simulation_chart.rs": "a19c4a2ce7c685d860e493fa78faec66bf8cdd6f93ca01dc447e14ee17dfc59e",
+        "src/simulation_runtime.rs": "b827d6fb2b2d7561b2786413c35e08fd0ad36fa88e85d47452dd4b5e19c36432",
+        "src/simulation_ui.rs": "1ee860bc724865f72e05a0aedeab3775a10b6d6204e0e17929c6450ee2889431",
+        "src/split_ev.rs": "64ffab76faae150a4e474b0f15793053196500208c8c77988eab4a51877985f7",
+        "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+        "src/strategy_reference.rs": "53a1140baf9df155bf23f23e446a3a702e132b98b5341ffe764247effee52dc9",
+        "src/table.rs": "3575c692012de19a592975dc573f3f8e08f3ebc3a1c09c378b37b7297c81b89c",
+        "src/table_setup.rs": "5750d07a024a4598172f7532c9e210cc635a5dcaf8afcc70c113b0386111a462",
+        "src/text.rs": "345d2d7e0b1ab3ce4f1cef82b0ccd25685e325f181a80ca45d82cab94ed64552",
+        "src/training.rs": "e7d696e06806e27f7b2c651afa2b6f6d2c6eee4108b4ab41e909ca758ce33c5f",
+        "src/wager_practice.rs": "39728e8f136265abb70624cd223e0b67993555e838c557789700b07f49a5315e",
+        "src/wager_ui.rs": "15240648110772e6f7d08fde654cf7a96093ce43d6b243512ec5e2c665d8ed94",
+        "src/widgets.rs": "f48a9567b94ca5f941bafcce35fc7e89f8262759756809f99010993c71960dae",
+        "src/wiki.rs": "4c9c4d6c4183becc01368eac123fe3ffe4a1131e6350f4c3184d750d309a8869"
+      },
+      "png_conversion": "RGB565 channels expanded with integer floor(channel*255/channel_max); lossless RGB PNG at native dimensions.",
+      "images": {
+        "menu-next-sticks3.png": "after/stick/charts-wrap.ppm",
+        "menu-next-waveshare.png": "after/round/charts-wrap.ppm"
       }
     }
   }

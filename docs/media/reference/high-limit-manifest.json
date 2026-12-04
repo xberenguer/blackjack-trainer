@@ -1,17 +1,21 @@
 {
-  "schema_version": 1,
-  "version": "0.12.16",
+  "schema_version": 2,
+  "version": "0.12.17",
   "capture_type": "native App event-path render",
-  "captured_at_utc": "2026-12-04T11:25:08.799891+00:00",
+  "captured_at_utc": "2026-12-04T18:01:08.379212+00:00",
   "renderer": {
     "stick": "App::event followed by App::render;240x135RGB565framebuffer",
     "waveshare": "SameApp events and App::render followed by RoundRenderer::render;466x466RGB565framebuffer"
   },
-  "pixels": "Exact native dimensions;RGB565channels expanded with integer floor(channel*255/channel_max);lossless RGBPNG;noartwork or layoutediting",
-  "source_identity": "Captured working tree identified by file hashes below; no sourcecommit or on-devicecapture claimed",
+  "pixels": "RGB565 channels expanded with integer floor(channel*255/channel_max); lossless RGB PNG at native dimensions.",
+  "source_identity": "Final frozen 0.12.17 working tree identified by file hashes; native host capture.",
   "source_hashes": {
-    "Cargo.lock": "5dfdf2e7b4a8f6c5de8a77da7d7bf69cc4ab8481ac7e4887b26957147973b7fb",
-    "Cargo.toml": "535d71df3568cd439ef8d1e6b5a6409b00de527f60eb2d21f085f9d8d335ed1d",
+    "Cargo.lock": "abe26020355e93d6169e4a55f5bdb9e5b53f2d156f9a482035a321359a19c58f",
+    "Cargo.toml": "5d28fe41eff754f8a39c9dcf629d8e50530dda896b9561c802dbc41f1a7428fa",
+    "assets/audio.bin": "88c32cc9c7237505f9e4b862f9af0818e70564d1459693462ddc6991c66ae344",
+    "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
+    "assets/sprites.bin": "5a4aefe3ba89e10b419cc55ca24547adcd089a2779405d893823e84d7199c8e6",
+    "examples/simulation_app_screens.rs": "6352d722f54b7bfa39ee14e4dac66a4c7d95c539167e84f4c1f3717837e8110c",
     "src/app.rs": "de9758e018734b6f83210f3bd6c950af10af845e1f054a27fea17df235b6ebb3",
     "src/app_resume.rs": "8df1b21b05f95ca2eb81d64196e02d3fe41416e6b6089e2b0dce0107384650bb",
     "src/assets.rs": "b3284ecb6c2edf9b6ecc4faee9e960be65e0489035d2672accee1dfbf795c3fd",
@@ -48,9 +52,9 @@
     "src/resume_private.rs": "0610f67842950d1097fdaf21952f115244d12986ba3b46744edb42abfb0900e8",
     "src/resume_strings.rs": "624603b57cf27ccbcd14940ffb15297b825aae20ac77c3e895c6796bbdddbb0e",
     "src/resume_ui.rs": "5f4320cad5c9a11b758a1d3ed695342abbee0a93a2bcb11554870ecf5a870474",
-    "src/round.rs": "dcd03b12658b0f075124a02bb16186c135b1ba03cab8e46bfb28ca01277ee18e",
+    "src/round.rs": "94757116f083da0ef11976b5c2f7d6656fc08120a99ab89b1abbaf8f042d0d88",
     "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
-    "src/screens.rs": "c76a9e80b6f13ebe1131bbb8026506be1cd8bc8574dd9cc6f1db0491fa986db3",
+    "src/screens.rs": "be6a1eb79b3b80f4534dd99974db51278127faff1b21fe3b1ae3631a3838854b",
     "src/seats.rs": "881d1fdcd14420933dd3070b1f92646f2e6ad954d7c3a9182f3dda4855328f16",
     "src/session_analysis.rs": "6875e53ebefcdb6f1dbd1a272202c038094d46ec400fc6c55997cadbec043f3c",
     "src/session_metrics.rs": "09a1bdd234f4bfbb53ea82747b6d4f864ac421cb1f8f44a916212fb4d076e7d8",
@@ -59,7 +63,7 @@
     "src/simulation.rs": "a06d7e18eb3985828e33f319adff520ffe9f9d010e927c3e811cc8257082e592",
     "src/simulation_chart.rs": "a19c4a2ce7c685d860e493fa78faec66bf8cdd6f93ca01dc447e14ee17dfc59e",
     "src/simulation_runtime.rs": "b827d6fb2b2d7561b2786413c35e08fd0ad36fa88e85d47452dd4b5e19c36432",
-    "src/simulation_ui.rs": "f28942dd38cc5adc023500b75991320b01508974d2860d91a864be686ca5fe40",
+    "src/simulation_ui.rs": "1ee860bc724865f72e05a0aedeab3775a10b6d6204e0e17929c6450ee2889431",
     "src/split_ev.rs": "64ffab76faae150a4e474b0f15793053196500208c8c77988eab4a51877985f7",
     "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
     "src/strategy_reference.rs": "53a1140baf9df155bf23f23e446a3a702e132b98b5341ffe764247effee52dc9",
@@ -69,91 +73,267 @@
     "src/training.rs": "e7d696e06806e27f7b2c651afa2b6f6d2c6eee4108b4ab41e909ca758ce33c5f",
     "src/wager_practice.rs": "39728e8f136265abb70624cd223e0b67993555e838c557789700b07f49a5315e",
     "src/wager_ui.rs": "15240648110772e6f7d08fde654cf7a96093ce43d6b243512ec5e2c665d8ed94",
-    "src/widgets.rs": "95acb6919208619a30b2475c172a661926fefaaf3a5e004e8b8015e800722f10",
-    "src/wiki.rs": "4c9c4d6c4183becc01368eac123fe3ffe4a1131e6350f4c3184d750d309a8869",
-    "assets/sprites.bin": "5a4aefe3ba89e10b419cc55ca24547adcd089a2779405d893823e84d7199c8e6",
-    "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
-    "assets/audio.bin": "88c32cc9c7237505f9e4b862f9af0818e70564d1459693462ddc6991c66ae344"
+    "src/widgets.rs": "f48a9567b94ca5f941bafcce35fc7e89f8262759756809f99010993c71960dae",
+    "src/wiki.rs": "4c9c4d6c4183becc01368eac123fe3ffe4a1131e6350f4c3184d750d309a8869"
   },
-  "source_files_unchanged_during_review": 61,
+  "source_inputs_unchanged_before_after": true,
   "capture_harness": {
-    "local_artifact": "/Users/xyz/Documents/Codex/2026-11-17/how-f/work/blackjack-high-limit-review-01216/src/main.rs",
+    "local_artifact": "/Users/xyz/Documents/Codex/2026-11-17/how-f/work/blackjack-menu-peek-01217/high-limit-capture.rs",
     "sha256": "54dadde6e6c588ddbb2c18172e08f5f7587747d5a306e0a116a02b6900fcc3f9",
-    "method": "Seed334; publicApp button events and timer ticks only; no injected cards, balances, wagers or rules"
+    "input_seed": 334,
+    "method": "Public App button events and timer ticks only; no injected cards, balances, wagers or rules."
   },
-  "local_proof_artifact": "/Users/xyz/Documents/Codex/2026-11-17/how-f/work/blackjack-high-limit-review-01216/proof.json",
+  "local_proof_artifact": "/Users/xyz/Documents/Codex/2026-11-17/how-f/work/blackjack-menu-peek-01217/proof.json",
   "images": [
     {
       "file": "high-limit-preset-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "005dc07354555ae76da224d8da3f2af389cba0f4eda7403bad93766884149817",
+      "source_frame": "high-limit/stick/01-preset-h17.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "1c2672c2fa772eddd7b99855bec131841fac9f510def332b9b6d8f0490cc990f",
       "device": "sticks3",
-      "width": 240,
-      "height": 135,
-      "sha256": "9169c2fc1ab1b77d4b238011f49f7440c97d8b1ca06d497acedd3a2883a92f40",
-      "capture": "01-preset-h17",
-      "state": "Preset picker focused on H17 example; current live game remains default"
+      "state": "Preset picker focused on H17 example; live game remains default."
     },
     {
       "file": "high-limit-preset-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "3eccf06d5ba965ebdf2203988ce0dea96c2eeafb68a0fcca09b100ec85cad57a",
+      "source_frame": "high-limit/round/01-preset-h17.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "e39379b6441c49da718c3c564f891022ce9c9f53b6a7aaea356efcba0b017c26",
       "device": "waveshare",
-      "width": 466,
-      "height": 466,
-      "sha256": "3d2f59f23360b84eff111155ddec58a3316aabe2b3653c611259d849943aa565",
-      "capture": "01-preset-h17",
-      "state": "Preset picker focused on H17 example; current live game remains default"
+      "state": "Preset picker focused on H17 example; live game remains default."
     },
     {
       "file": "high-limit-profile-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "2996ee97a99aebe2936ffc44f52c0e78c85e57e149f9b7c3ba50c2d8e94f9ae8",
+      "source_frame": "high-limit/stick/03-pending-rules.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "dde9caa5fa2f4083bb9b81e623f2076fbd0832ff48f9491c29672d29cabefbbd",
       "device": "sticks3",
-      "width": 240,
-      "height": 135,
-      "sha256": "bf33a98850bcdcb1fcbbacfa18af65aa7ef16bbfb7b17e7544c3beca80cc6796",
-      "capture": "03-pending-rules",
-      "state": "S17 high-limit example pending explicit Apply; current live game remains default"
+      "state": "S17 high-limit example pending explicit Apply; live game remains default."
     },
     {
       "file": "high-limit-profile-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "0b78c83aa32fe18623f56076ee8a2af4c54d43924deab70c98d15fe448755798",
+      "source_frame": "high-limit/round/03-pending-rules.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "b6bd9f6c1f63e6765c7ad295d42d4fb6e3f9d218555174d3821dc828c40dc819",
       "device": "waveshare",
-      "width": 466,
-      "height": 466,
-      "sha256": "be68aa3fa56018e967845207a137c2e7eb6b6617ccba4f735907a5a781c425af",
-      "capture": "03-pending-rules",
-      "state": "S17 high-limit example pending explicit Apply; current live game remains default"
+      "state": "S17 high-limit example pending explicit Apply; live game remains default."
     },
     {
       "file": "high-limit-wager-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "4656732fbcebc712726d0cb31e1a7b6b1ba7177694c8da77248aaeca3d0785c0",
+      "source_frame": "high-limit/stick/09-wager-2000.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "d4bcd9a66e576f1a9a0a3098d4d9ff4fec2e258b723090e5716e2222c4597f57",
       "device": "sticks3",
-      "width": 240,
-      "height": 135,
-      "sha256": "e7f3abbbd84819a58aebfce25e85f510c436ac752ba961b3bd381bb41cadb36d",
-      "capture": "09-wager-2000",
-      "state": "Applied S17 high-limit setup; four quick wagers100/200/500/2000; focused2000"
+      "state": "Applied S17 high-limit setup; quick wagers $100/$200/$500/$2,000; focused $2,000."
     },
     {
       "file": "high-limit-wager-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "0e3b4fdf60bc9759c8836538e0b7651947da7ab8934ad169dd76e4686ad89e31",
+      "source_frame": "high-limit/round/09-wager-2000.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "9d900bbafbb32741e0624eea89b65f6f1f93d8a3b1f6610ff2823a6c0f8cf0e1",
       "device": "waveshare",
-      "width": 466,
-      "height": 466,
-      "sha256": "6eded47a9e576ba9f4840d857a8115856eead666c9c9d2f38215905d5cc90346",
-      "capture": "09-wager-2000",
-      "state": "Applied S17 high-limit setup; four quick wagers100/200/500/2000; focused2000"
+      "state": "Applied S17 high-limit setup; quick wagers $100/$200/$500/$2,000; focused $2,000."
     },
     {
       "file": "high-limit-bankroll-sticks3.png",
-      "device": "sticks3",
-      "width": 240,
-      "height": 135,
+      "kind": "native_application_render",
       "sha256": "8ffbbf68e56c512755f0838489bf71746a2a9655756ae93aa718d98c5ee86815",
-      "capture": "07-bankroll-details",
-      "state": "Initial1000 plus10000 plus100000 virtual buy-ins; chips111000/deposits111000/net0"
+      "source_frame": "high-limit/stick/07-bankroll-details.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "72bbb096c07fc6a3fe8469eb1eb362aef05d5cef147d7db66c585688335dc8b4",
+      "device": "sticks3",
+      "state": "Initial $1,000 plus $10,000 and $100,000 virtual buy-ins; balance $111,000, deposits $111,000, net $0."
     },
     {
       "file": "high-limit-bankroll-waveshare.png",
-      "device": "waveshare",
-      "width": 466,
-      "height": 466,
+      "kind": "native_application_render",
       "sha256": "4d975c64ce56af72a82d73a67fecbf520b4096c118dd99ad6cb73c417cca63a7",
-      "capture": "07-bankroll-details",
-      "state": "Initial1000 plus10000 plus100000 virtual buy-ins; chips111000/deposits111000/net0"
+      "source_frame": "high-limit/round/07-bankroll-details.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "824296fe18a6e68c7b0d866c9ff8688a7ef5799afd86bcbf2501490620d299fd",
+      "device": "waveshare",
+      "state": "Initial $1,000 plus $10,000 and $100,000 virtual buy-ins; balance $111,000, deposits $111,000, net $0."
+    }
+  ],
+  "capture_history": [
+    {
+      "version": "0.12.16",
+      "scope": "Historical release capture; these current image paths are refreshed for 0.12.17. The 0.12.16 release and tag remain unchanged.",
+      "source_hashes": {
+        "Cargo.lock": "5dfdf2e7b4a8f6c5de8a77da7d7bf69cc4ab8481ac7e4887b26957147973b7fb",
+        "Cargo.toml": "535d71df3568cd439ef8d1e6b5a6409b00de527f60eb2d21f085f9d8d335ed1d",
+        "src/app.rs": "de9758e018734b6f83210f3bd6c950af10af845e1f054a27fea17df235b6ebb3",
+        "src/app_resume.rs": "8df1b21b05f95ca2eb81d64196e02d3fe41416e6b6089e2b0dce0107384650bb",
+        "src/assets.rs": "b3284ecb6c2edf9b6ecc4faee9e960be65e0489035d2672accee1dfbf795c3fd",
+        "src/audio.rs": "41b4f8fc428352d640815556247711cd1bc77e8f618903ef38a651fec918e227",
+        "src/audio_gain.rs": "ae72111a51b7bff91edcf71ab2d55ab08742a3f2ca5161182180d5b233102475",
+        "src/canvas.rs": "7163f486f6aea2326b13a423e4bd9064907fde23f6a44adfaef56183b926d853",
+        "src/cards.rs": "f1208d46f9eba2b095a1b6a0442f6c7efab37bc0ebeaed7c9543b1d80190c955",
+        "src/controls.rs": "a43921226bbd9d2ac30208306aa42271ad5a217b7a7b601c1a24bf7fd2978fa7",
+        "src/count_practice.rs": "af9e485a93ef84ffcf495359f7702f0dc9a032fc45e9422cf9230815547bc3dd",
+        "src/count_reference.rs": "2e9a9c645120f45f960e0a249b3d987df7e09eb5adf8f845da536fcbe92c7908",
+        "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+        "src/deviation_drills/catalogue.rs": "dcfb3c0baa9b43586f3261af997f1cd194806594f8576c05b75995cc2a834c40",
+        "src/deviation_drills/mod.rs": "215d49a12fe97e1097a575468e6d902c8e35d785d571573bf7ced77f8ddb5594",
+        "src/deviation_ui.rs": "27ce349d318112eda546a96cf72fb60318531f5234ef4824a85f25b828627ba2",
+        "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+        "src/engine.rs": "6f4fb30322b6d3d06eb3dc7174ec8eeb467d25d9f5d95da05f96e85339b8e837",
+        "src/ev.rs": "5ec4e1291be6484c7b2653638a5450337c35560c3c68f56936989c496f4d82f4",
+        "src/full_strategy_chart.rs": "1712431c756c6ade7f9b89a6e0c897847f83da83e1656be9252dd345d18e96d9",
+        "src/guide.rs": "71fedbc7399e74a2c85f54c73b5f9251cd23349845a56011110cc09c73ee3dcb",
+        "src/lib.rs": "8be3c406ab8ac0edfae9c667664cb105344602c66cdb300cdb0f25e2b3cc5d96",
+        "src/long_run_ev.rs": "7acc974edab90273fd6e974694dd8bf03c09c1bd21131aa10a0318ad0e9c5c69",
+        "src/long_run_ev_codec.rs": "be1782f1326eeab0708ff93dc3de76486507ff36abcf6c71af081358f8d1b906",
+        "src/long_run_ev_data.rs": "97a41a9d4a5bd2ef6604d40fe1b8ad267ae842ce63f6ae2b44b4f65a9944f915",
+        "src/long_run_ev_scenarios.rs": "0b9b32927d8efe18e8fd8b1b5d39fbb12a919130f8e0f292935e5ae150d1e559",
+        "src/menu_ui.rs": "e7b52629e40bc4e024e38c567a223710e6b1ca3b3e8e6b92f7bf8320f9c04074",
+        "src/packed_ev_data.bin": "fedda0bd92a7489397fd148250e1547e305a5d4ec7fb8cbbe24c19ca5847e6f2",
+        "src/packed_ev_data.rs": "f46aff774618e34f430bfa40da1fcb00179bca43d853c67cb6c2f03234f8372e",
+        "src/persistence.rs": "199d731aecbc23f84e47455e61419dff7d536bc0ec22251f16328691676a9ef4",
+        "src/reference_studies.rs": "2c09f3038cb47fea63dd56b3b12485c64cc821b08e47eeb8aec2883f65c710c6",
+        "src/reference_studies_data.bin": "faf99c7adf81108cd599942ef9d04760c4caee6c4b014f30a575d559c1d4bd2e",
+        "src/reference_studies_generated.rs": "d30bbda8b8a2c51a89702be6f7989cc4d49fbd8a6bc3f01005370605c9b21270",
+        "src/render.rs": "f3b865ea52a188aeb3061813a40f895f80fc42e9e05edefa834f50d47270bb54",
+        "src/resume_binding.rs": "02367a187d576d86faba02515c1d2d186878912ab148e6a839d51b827ddf0ae3",
+        "src/resume_private.rs": "0610f67842950d1097fdaf21952f115244d12986ba3b46744edb42abfb0900e8",
+        "src/resume_strings.rs": "624603b57cf27ccbcd14940ffb15297b825aae20ac77c3e895c6796bbdddbb0e",
+        "src/resume_ui.rs": "5f4320cad5c9a11b758a1d3ed695342abbee0a93a2bcb11554870ecf5a870474",
+        "src/round.rs": "dcd03b12658b0f075124a02bb16186c135b1ba03cab8e46bfb28ca01277ee18e",
+        "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+        "src/screens.rs": "c76a9e80b6f13ebe1131bbb8026506be1cd8bc8574dd9cc6f1db0491fa986db3",
+        "src/seats.rs": "881d1fdcd14420933dd3070b1f92646f2e6ad954d7c3a9182f3dda4855328f16",
+        "src/session_analysis.rs": "6875e53ebefcdb6f1dbd1a272202c038094d46ec400fc6c55997cadbec043f3c",
+        "src/session_metrics.rs": "09a1bdd234f4bfbb53ea82747b6d4f864ac421cb1f8f44a916212fb4d076e7d8",
+        "src/session_ui.rs": "58aaf64abcd17903174a831e05351f70d3e6213656800bca6b4abf9dce64f332",
+        "src/settings_ui.rs": "dfc504f2dfee2ccec2cccef6cdeda8d29646a1fb50f3d989fbcdc2679c10187f",
+        "src/simulation.rs": "a06d7e18eb3985828e33f319adff520ffe9f9d010e927c3e811cc8257082e592",
+        "src/simulation_chart.rs": "a19c4a2ce7c685d860e493fa78faec66bf8cdd6f93ca01dc447e14ee17dfc59e",
+        "src/simulation_runtime.rs": "b827d6fb2b2d7561b2786413c35e08fd0ad36fa88e85d47452dd4b5e19c36432",
+        "src/simulation_ui.rs": "f28942dd38cc5adc023500b75991320b01508974d2860d91a864be686ca5fe40",
+        "src/split_ev.rs": "64ffab76faae150a4e474b0f15793053196500208c8c77988eab4a51877985f7",
+        "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+        "src/strategy_reference.rs": "53a1140baf9df155bf23f23e446a3a702e132b98b5341ffe764247effee52dc9",
+        "src/table.rs": "3575c692012de19a592975dc573f3f8e08f3ebc3a1c09c378b37b7297c81b89c",
+        "src/table_setup.rs": "5750d07a024a4598172f7532c9e210cc635a5dcaf8afcc70c113b0386111a462",
+        "src/text.rs": "345d2d7e0b1ab3ce4f1cef82b0ccd25685e325f181a80ca45d82cab94ed64552",
+        "src/training.rs": "e7d696e06806e27f7b2c651afa2b6f6d2c6eee4108b4ab41e909ca758ce33c5f",
+        "src/wager_practice.rs": "39728e8f136265abb70624cd223e0b67993555e838c557789700b07f49a5315e",
+        "src/wager_ui.rs": "15240648110772e6f7d08fde654cf7a96093ce43d6b243512ec5e2c665d8ed94",
+        "src/widgets.rs": "95acb6919208619a30b2475c172a661926fefaaf3a5e004e8b8015e800722f10",
+        "src/wiki.rs": "4c9c4d6c4183becc01368eac123fe3ffe4a1131e6350f4c3184d750d309a8869",
+        "assets/sprites.bin": "5a4aefe3ba89e10b419cc55ca24547adcd089a2779405d893823e84d7199c8e6",
+        "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
+        "assets/audio.bin": "88c32cc9c7237505f9e4b862f9af0818e70564d1459693462ddc6991c66ae344"
+      },
+      "images": [
+        {
+          "file": "high-limit-preset-sticks3.png",
+          "device": "sticks3",
+          "width": 240,
+          "height": 135,
+          "sha256": "9169c2fc1ab1b77d4b238011f49f7440c97d8b1ca06d497acedd3a2883a92f40",
+          "capture": "01-preset-h17",
+          "state": "Preset picker focused on H17 example; current live game remains default"
+        },
+        {
+          "file": "high-limit-preset-waveshare.png",
+          "device": "waveshare",
+          "width": 466,
+          "height": 466,
+          "sha256": "3d2f59f23360b84eff111155ddec58a3316aabe2b3653c611259d849943aa565",
+          "capture": "01-preset-h17",
+          "state": "Preset picker focused on H17 example; current live game remains default"
+        },
+        {
+          "file": "high-limit-profile-sticks3.png",
+          "device": "sticks3",
+          "width": 240,
+          "height": 135,
+          "sha256": "bf33a98850bcdcb1fcbbacfa18af65aa7ef16bbfb7b17e7544c3beca80cc6796",
+          "capture": "03-pending-rules",
+          "state": "S17 high-limit example pending explicit Apply; current live game remains default"
+        },
+        {
+          "file": "high-limit-profile-waveshare.png",
+          "device": "waveshare",
+          "width": 466,
+          "height": 466,
+          "sha256": "be68aa3fa56018e967845207a137c2e7eb6b6617ccba4f735907a5a781c425af",
+          "capture": "03-pending-rules",
+          "state": "S17 high-limit example pending explicit Apply; current live game remains default"
+        },
+        {
+          "file": "high-limit-wager-sticks3.png",
+          "device": "sticks3",
+          "width": 240,
+          "height": 135,
+          "sha256": "e7f3abbbd84819a58aebfce25e85f510c436ac752ba961b3bd381bb41cadb36d",
+          "capture": "09-wager-2000",
+          "state": "Applied S17 high-limit setup; four quick wagers100/200/500/2000; focused2000"
+        },
+        {
+          "file": "high-limit-wager-waveshare.png",
+          "device": "waveshare",
+          "width": 466,
+          "height": 466,
+          "sha256": "6eded47a9e576ba9f4840d857a8115856eead666c9c9d2f38215905d5cc90346",
+          "capture": "09-wager-2000",
+          "state": "Applied S17 high-limit setup; four quick wagers100/200/500/2000; focused2000"
+        },
+        {
+          "file": "high-limit-bankroll-sticks3.png",
+          "device": "sticks3",
+          "width": 240,
+          "height": 135,
+          "sha256": "8ffbbf68e56c512755f0838489bf71746a2a9655756ae93aa718d98c5ee86815",
+          "capture": "07-bankroll-details",
+          "state": "Initial1000 plus10000 plus100000 virtual buy-ins; chips111000/deposits111000/net0"
+        },
+        {
+          "file": "high-limit-bankroll-waveshare.png",
+          "device": "waveshare",
+          "width": 466,
+          "height": 466,
+          "sha256": "4d975c64ce56af72a82d73a67fecbf520b4096c118dd99ad6cb73c417cca63a7",
+          "capture": "07-bankroll-details",
+          "state": "Initial1000 plus10000 plus100000 virtual buy-ins; chips111000/deposits111000/net0"
+        }
+      ]
     }
   ]
 }

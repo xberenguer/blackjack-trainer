@@ -4,7 +4,7 @@ After accepting the cut, hold **Grey** on StickS3 or **Right** on Waveshare to o
 
 **Next:** tap Grey/right. **Select:** tap Blue/large left. **Back one level:** hold Grey/right. The parent selection is remembered. Hold the same button from the main menu to return to play. Hold Blue/left at the table to change teaching modes without opening a menu.
 
-A `>` opens another screen. A row showing a value, such as **Speed: Fast**, changes that value. StickS3 shows up to five complete rows and Waveshare up to seven. Tap through the list to reach later rows.
+A `>` opens another screen. A row showing a value, such as **Speed: Fast**, changes that value. StickS3 shows up to five complete rows and Waveshare up to seven. A dim, partly clipped preview below them hints at the next hidden choice; the selected row stays whole. Tap through the list to reach later rows.
 
 ![Actual menu walkthrough](media/menus/menu-walk-round.gif)
 
@@ -36,6 +36,8 @@ A `>` opens another screen. A row showing a value, such as **Speed: Fast**, chan
 | Training modes | Off, Test, Coach and Guide; Guide shows the move, reason and counts. |
 
 [Strategy charts](full-strategy-charts.md) · [Hi-Lo guide](counting.md) · [Read a bankroll graph](long-run-ev-guide.md)
+
+In **Expected results**, hold Blue/Left and open **Understand results**, then press Blue/Left for **Topics → Bankroll & risk**. The four short pages cover bankroll, bet spread, the recorded stopping example and comparison steps. [Read the lesson](bankroll-risk.md)
 
 ## Training
 

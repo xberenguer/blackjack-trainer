@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "version": "0.12.17",
+  "feature": "Bankroll & risk lesson",
+  "generated_at": "2026-12-04T17:58:27.977634+00:00",
+  "source_base_commit": "cf508d3d4db47a82afba1efae8b351bfd31e0909",
+  "source_binding": "Working source identified by the exact file hashes below; source_base_commit is not claimed as the final feature commit.",
+  "source_files_sha256": {
+    "Cargo.toml": "5d28fe41eff754f8a39c9dcf629d8e50530dda896b9561c802dbc41f1a7428fa",
+    "Cargo.lock": "abe26020355e93d6169e4a55f5bdb9e5b53f2d156f9a482035a321359a19c58f",
+    "src/app.rs": "de9758e018734b6f83210f3bd6c950af10af845e1f054a27fea17df235b6ebb3",
+    "src/assets.rs": "b3284ecb6c2edf9b6ecc4faee9e960be65e0489035d2672accee1dfbf795c3fd",
+    "src/simulation_ui.rs": "1ee860bc724865f72e05a0aedeab3775a10b6d6204e0e17929c6450ee2889431",
+    "src/simulation_chart.rs": "a19c4a2ce7c685d860e493fa78faec66bf8cdd6f93ca01dc447e14ee17dfc59e",
+    "src/round.rs": "94757116f083da0ef11976b5c2f7d6656fc08120a99ab89b1abbaf8f042d0d88",
+    "src/widgets.rs": "f48a9567b94ca5f941bafcce35fc7e89f8262759756809f99010993c71960dae",
+    "src/menu_ui.rs": "e7b52629e40bc4e024e38c567a223710e6b1ca3b3e8e6b92f7bf8320f9c04074",
+    "src/render.rs": "f3b865ea52a188aeb3061813a40f895f80fc42e9e05edefa834f50d47270bb54",
+    "src/screens.rs": "be6a1eb79b3b80f4534dd99974db51278127faff1b21fe3b1ae3631a3838854b",
+    "src/text.rs": "345d2d7e0b1ab3ce4f1cef82b0ccd25685e325f181a80ca45d82cab94ed64552",
+    "src/canvas.rs": "7163f486f6aea2326b13a423e4bd9064907fde23f6a44adfaef56183b926d853",
+    "src/reference_studies_data.bin": "faf99c7adf81108cd599942ef9d04760c4caee6c4b014f30a575d559c1d4bd2e",
+    "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
+    "assets/manifest.json": "012650fd22788a74bee3750193fe866776cba4831d13d102e328a2e5dd910080",
+    "tests/simulation_bankroll.rs": "816d3d6b16b0ea246a7d372d1c7d32ccb18a1cef30e8eac89b675c6b7509d454",
+    "tests/simulation_ui.rs": "2d0d6c71774760b9153cb8fc60789be0477ae945c1224d41f5c87f977f289ce3"
+  },
+  "capture_driver": "tests/simulation_bankroll.rs",
+  "capture_command": "BLACKJACK_BANKROLL_PREVIEW_DIR=/tmp/blackjack-bankroll-preview cargo test --locked --offline --test simulation_bankroll",
+  "capture_method": "Actual App button navigation: Charts & guide > Expected results > Understand results > Topics > Bankroll & risk. Seed331 on each device; Grey cycles four pages. No card/game state changes or simulation run are made by the lesson.",
+  "image_processing": "Native RGB565 render -> RGB888 PPM by integer channel expansion -> lossless PNG RGB8/filter0/zlib9. No resizing, overlays, or synthetic replacement text.",
+  "png_zlib_runtime_version": "1.2.12",
+  "static_example": {
+    "origin": "Original audited 6D H17/DAS/LS/3:2 reference cohort; 75% cut",
+    "sessions": 1000,
+    "round_limit": 100000,
+    "starting_bankroll_cents": 100000,
+    "base_cents": 500,
+    "ramp": [
+      1,
+      2,
+      4,
+      8,
+      12
+    ],
+    "reloads": false,
+    "stopped_below_500c": 620,
+    "mean_ending_balance_cents": 419533,
+    "median_ending_balance_cents": 250,
+    "scope": "Established reference numbers; not the currently selected custom report."
+  },
+  "validation": {
+    "pure_UI_unit_checks": "5PASS including original-example isolation/readability/body>=11pxStick>=17pxRound",
+    "four_page_real_controls_both_devices": "PASS; firstTopicBankroll,4pageGreywrap,BlueTopics,HoldGreyparent,HoldBlueactions,summaryunchanged,no newrun/no game/draft changes",
+    "existing_simulation_UI_integration": "13PASS",
+    "independent_native_review": "Both engine and UX agents viewed all8PNG and PASS",
+    "strict_clippy": "PASS --lib --test simulation_bankroll --test simulation_ui -Dwarnings"
+  },
+  "independent_visual_review": "Engine and UX reviewers inspected all eight native PNGs; readable with no clipping/footer overlap.",
+  "no_App_fields_View_wire_or_simulation_math_changes": true,
+  "images": [
+    {
+      "file": "docs/media/reference/bankroll-risk-1-sticks3.png",
+      "page": 1,
+      "board": "sticks3",
+      "width": 240,
+      "height": 135,
+      "bytes": 6307,
+      "sha256": "09f66959518d99f13211d748011d1a55eaf5c2ddee7e6e4127410733f2a81049",
+      "native_ppm_sha256": "42fddb0ce777bff60d0fb14d08c4c05a7b1a6089ec4f5377ed3b59b7994abced"
+    },
+    {
+      "file": "docs/media/reference/bankroll-risk-2-sticks3.png",
+      "page": 2,
+      "board": "sticks3",
+      "width": 240,
+      "height": 135,
+      "bytes": 7069,
+      "sha256": "ad8f1a8e1bb49b77a0fa2db361d74771478f21ac442d4c4e00f50d576df531b6",
+      "native_ppm_sha256": "f0b8d1dd59db40fa125aab6e3a99411ffca6f8b10bb35390238df01e453ecff8"
+    },
+    {
+      "file": "docs/media/reference/bankroll-risk-3-sticks3.png",
+      "page": 3,
+      "board": "sticks3",
+      "width": 240,
+      "height": 135,
+      "bytes": 7250,
+      "sha256": "b826d3e7e90047e6c835752b96c0a369334e8871a3e8f813eebf29ad58f0dfa8",
+      "native_ppm_sha256": "269c146c26232b8015f86540ab5cbb60e528fd2759e70d1a29ef52882a361a45"
+    },
+    {
+      "file": "docs/media/reference/bankroll-risk-4-sticks3.png",
+      "page": 4,
+      "board": "sticks3",
+      "width": 240,
+      "height": 135,
+      "bytes": 6992,
+      "sha256": "858ef30756b3520630b5cd2b4385eb6ddd2164b9135582c203f8e2e4b60141db",
+      "native_ppm_sha256": "5d0882f3e8b4f7d1325722051986ffcb1d1a1aeca9dc5e0d5d2861475e6e992c"
+    },
+    {
+      "file": "docs/media/reference/bankroll-risk-1-waveshare.png",
+      "page": 1,
+      "board": "waveshare",
+      "width": 466,
+      "height": 466,
+      "bytes": 15558,
+      "sha256": "efbd8f7a0d1692ea2791e2e78eee8f4e102fb59a46f0558e7f4baa97c9634c21",
+      "native_ppm_sha256": "1fc950cca357fe5d185f65831d87af8b13c565596809851e85ed48b79a244e67"
+    },
+    {
+      "file": "docs/media/reference/bankroll-risk-2-waveshare.png",
+      "page": 2,
+      "board": "waveshare",
+      "width": 466,
+      "height": 466,
+      "bytes": 16525,
+      "sha256": "182cce786368532a7a804a7fe723154f20ac549ec7a723f0bf04ed6088b97be5",
+      "native_ppm_sha256": "2078ed902038dd776ef97a0c864b992282295404f6a1a9fe1c39eb45e55681fd"
+    },
+    {
+      "file": "docs/media/reference/bankroll-risk-3-waveshare.png",
+      "page": 3,
+      "board": "waveshare",
+      "width": 466,
+      "height": 466,
+      "bytes": 17646,
+      "sha256": "dd227eb71a00c27edc1eb8a957c12937c7414aa467f5d640e2d998da77da930c",
+      "native_ppm_sha256": "0b148338773f07ed0d31f3083dab3117dae2fbd58d2a5c38d76798d1001b544c"
+    },
+    {
+      "file": "docs/media/reference/bankroll-risk-4-waveshare.png",
+      "page": 4,
+      "board": "waveshare",
+      "width": 466,
+      "height": 466,
+      "bytes": 17024,
+      "sha256": "424bb63582166e45d3bcb805bffd79dd3e36e79de42fec782225dc228bd8a8be",
+      "native_ppm_sha256": "28395cbb6c9181d29e6de60eb946136b864f3973221018a55a71a98427db1a0b"
+    }
+  ]
+}

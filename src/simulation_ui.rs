@@ -35,6 +35,7 @@ pub enum Detail {
     Help,
     Progress,
     Number,
+    Bankroll,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Field {
@@ -340,6 +341,7 @@ fn menu_labels(menu: Menu) -> &'static [&'static str] {
             "Back to graph",
         ],
         Menu::Learn => &[
+            "Bankroll & risk",
             "Results",
             "Why the lines move",
             "Read the graph",
@@ -947,10 +949,10 @@ impl App {
                     if self.simulation.detail == Detail::Progress {
                         self.sim_progress_action();
                     } else {
-                        let pages = if self.simulation.detail == Detail::Inspect {
-                            2
-                        } else {
-                            6
+                        let pages = match self.simulation.detail {
+                            Detail::Inspect => 2,
+                            Detail::Bankroll => 4,
+                            _ => 6,
                         };
                         self.simulation.detail_page = (self.simulation.detail_page + 1) % pages;
                     }
@@ -1104,17 +1106,18 @@ impl App {
             (Menu::Actions, 1) => self.sim_menu(Menu::Compare),
             (Menu::Actions, 2) => self.sim_menu(Menu::Explore),
             (Menu::Actions, _) => self.sim_return_graph(),
-            (Menu::Learn, 0) => self.sim_detail(Detail::Results),
-            (Menu::Learn, 1) => {
+            (Menu::Learn, 0) => self.sim_detail(Detail::Bankroll),
+            (Menu::Learn, 1) => self.sim_detail(Detail::Results),
+            (Menu::Learn, 2) => {
                 self.sim_detail(Detail::Help);
                 self.simulation.detail_page = 5;
             }
-            (Menu::Learn, 2) => self.sim_detail(Detail::Help),
-            (Menu::Learn, 3) => {
+            (Menu::Learn, 3) => self.sim_detail(Detail::Help),
+            (Menu::Learn, 4) => {
                 self.sim_detail(Detail::Results);
                 self.simulation.detail_page = 1;
             }
-            (Menu::Learn, 4) => {
+            (Menu::Learn, 5) => {
                 self.sim_detail(Detail::Results);
                 self.simulation.detail_page = 5;
             }
@@ -1671,6 +1674,47 @@ fn paint_ui<F: for<'a> FnMut(Paint<'a>)>(m: &Model, view: View, round: bool, mut
             }
             let _ = rows[5].write_str("Run actions: pause, stop or publish.");
         }
+        Detail::Bankroll => {
+            let page = m.detail_page % 4;
+            let _ = write!(title, "BANKROLL & RISK  {}/4", page + 1);
+            let lines = match page {
+                0 => [
+                    "$5 flat: $5 every initial bet",
+                    "Counted ramp: $5 up to $60",
+                    "$1,000 = 200 minimum bets",
+                    "About 17 maximum initial bets",
+                    "Double a $60 bet: $120 total",
+                    "Fixed example; not an optimal ramp",
+                ],
+                1 => [
+                    "$60 / $1,000 = 6% of bankroll",
+                    "$60 / $300 = 20% of bankroll",
+                    "Stake share, NOT chance of ruin.",
+                    "The $5 unit stays fixed as funds fall.",
+                    "Double/split need extra funds.",
+                    "Wallet caps still limit each bet.",
+                ],
+                2 => [
+                    "Original study: 1,000 sessions",
+                    "6D H17 / 75% cut / $1,000 start",
+                    "$5-$60 / 100k limit / no reload",
+                    "62% below $5: $0 or $2.50 left",
+                    "Avg $4,195.33; median $2.50.",
+                    "Positive edge is not a profit promise.",
+                ],
+                _ => [
+                    "1. Change starting bankroll only.",
+                    "2. Same bets, rules and round limit.",
+                    "Keep the same seed and sample count.",
+                    "3. Compare Avg, Median and Stop%.",
+                    "4. Choose growth versus safety.",
+                    "No simulation can promise profit.",
+                ],
+            };
+            for (row, line) in rows.iter_mut().zip(lines) {
+                let _ = row.write_str(line);
+            }
+        }
         Detail::Help => {
             let page = m.detail_page;
             let _ = write!(title, "READ GRAPH  {}/6", page + 1);
@@ -2200,6 +2244,7 @@ mod tests {
             Detail::Help,
             Detail::Progress,
             Detail::Number,
+            Detail::Bankroll,
         ] {
             model.detail = detail;
             for page in 0..6 {
@@ -2225,6 +2270,40 @@ mod tests {
                 }
             }
         }
+    }
+    #[test]
+    fn bankroll_lesson_is_readable_and_keeps_the_recorded_example_separate() {
+        let mut model = fixture();
+        model.detail = Detail::Bankroll;
+        model.draft.starting_bankroll = 900_000;
+        for page in 0..4 {
+            model.detail_page = page;
+            for round in [false, true] {
+                paint_ui(&model, View::LongRunEvDetails, round, |command| {
+                    if let Paint::Text { text, size, bold, clip, y, .. } = command {
+                        assert!(text_width(text, size, bold) <= clip.w, "{text}");
+                        assert!(text_height(text, size, bold) <= clip.h, "{text}");
+                        if y != if round { 405 } else { 124 } {
+                            assert!(size >= if round { 17 } else { 11 }, "{text}: {size}");
+                        }
+                    }
+                });
+            }
+        }
+        model.detail_page = 2;
+        let rendered = words(&model);
+        for expected in [
+            "Original study: 1,000 sessions",
+            "6D H17 / 75% cut / $1,000 start",
+            "$5-$60 / 100k limit / no reload",
+            "62% below $5: $0 or $2.50 left",
+            "Avg $4,195.33; median $2.50.",
+        ] {
+            assert!(rendered.iter().any(|line| line == expected), "{expected}");
+        }
+        assert!(!rendered.iter().any(|line| line.contains("9,000")));
+        model.detail_page = 1;
+        assert!(words(&model).iter().any(|line| line == "Stake share, NOT chance of ruin."));
     }
     #[test]
     fn single_session_uncertainty_requires_more_samples_and_one_deck_notes_are_clear() {

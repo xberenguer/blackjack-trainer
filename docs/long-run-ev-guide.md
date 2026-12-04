@@ -10,7 +10,7 @@ The first graph opens a recorded study: **$1,000 to start, up to 10,000 rounds**
 
 | Choice | What it does |
 | --- | --- |
-| Understand results | Opens the useful summary immediately: average, median, share below the table minimum, and sample count. Blue/Left opens **Topics**, including **Why the lines move** and **Read the graph**. |
+| Understand results | Opens the useful summary immediately: average, median, share below the table minimum, and sample count. Blue/Left opens **Topics**, starting with **Bankroll & risk**, followed by the numerical results, **Why the lines move** and **Read the graph**. |
 | Compare & simulate | Opens three instant example plans at the table and length shown in the heading. **Table & length** changes those examples; **Your simulation** accepts your own inputs. |
 | Explore graph | Choose **Inspect graph** for stored-round cursor controls. **Round details** gives the selected values and uncertainty. Zoom, go to a round, reset and **Scale & bands** remain available. |
 | Back to graph | Closes the menu. |
@@ -21,7 +21,9 @@ The example cycle preserves the table and base length chosen in **Table & length
 
 In inspection mode the badge says **POINTS**, and Grey/Right and Blue/Left move to the next or previous stored round. Zoom and go-to actions also enter inspection deliberately. **Browse graphs** returns to full examples while retaining the inspection cursor and window for later. A custom **YOUR RUN** graph always uses round inspection; its bare taps never load a different recorded study or discard an expensive run.
 
-Menus keep the next complete choice visible before you press Grey/Right again. At the end, a **Next: …** row names the first item reached by wrapping. Hold Grey/Right to go back; no two-button combinations are needed.
+Menus show a dim, partly clipped preview of the next hidden choice below the complete rows. When a scrolled list reaches its end, **Next: …** previews the first item reached by wrapping. Hold Grey/Right to go back; no two-button combinations are needed.
+
+New to bankroll management? Open **Understand results → Topics → Bankroll & risk** for the four-page worked example and comparison steps. [Bankroll lesson](bankroll-risk.md)
 
 ## Read the graph
 
@@ -67,7 +69,7 @@ Zoom changes the view, not the simulation’s rules, seed, sample count or round
 | Stored-round inspection | <a href="media/reference/simulation-inspect-sticks3.png"><img src="media/reference/simulation-inspect-sticks3.png" alt="StickS3 explicit POINTS cursor mode" width="280"></a> | <a href="media/reference/simulation-inspect-waveshare.png"><img src="media/reference/simulation-inspect-waveshare.png" alt="Waveshare explicit POINTS cursor mode" width="280"></a> |
 | Four clear tasks | <a href="media/reference/simulation-actions-sticks3.png"><img src="media/reference/simulation-actions-sticks3.png" alt="StickS3 four Expected Results tasks" width="280"></a> | <a href="media/reference/simulation-actions-waveshare.png"><img src="media/reference/simulation-actions-waveshare.png" alt="Waveshare four Expected Results tasks" width="280"></a> |
 | Three instant example plans | <a href="media/reference/simulation-compare-sticks3.png"><img src="media/reference/simulation-compare-sticks3.png" alt="StickS3 compare plans at the displayed table and length" width="280"></a> | <a href="media/reference/simulation-compare-waveshare.png"><img src="media/reference/simulation-compare-waveshare.png" alt="Waveshare compare plans at the displayed table and length" width="280"></a> |
-| Next choice before wrapping | <a href="media/reference/menu-next-sticks3.png"><img src="media/reference/menu-next-sticks3.png" alt="StickS3 complete next-item wrap cue" width="280"></a> | <a href="media/reference/menu-next-waveshare.png"><img src="media/reference/menu-next-waveshare.png" alt="Waveshare complete next-item wrap cue" width="280"></a> |
+| Next choice before wrapping | <a href="media/reference/menu-next-sticks3.png"><img src="media/reference/menu-next-sticks3.png" alt="StickS3 subtle partial next-item preview" width="280"></a> | <a href="media/reference/menu-next-waveshare.png"><img src="media/reference/menu-next-waveshare.png" alt="Waveshare subtle partial next-item preview" width="280"></a> |
 | Your simulation inputs | <a href="media/reference/simulation-setup-sticks3.png"><img src="media/reference/simulation-setup-sticks3.png" alt="StickS3 Your Simulation" width="280"></a> | <a href="media/reference/simulation-setup-waveshare.png"><img src="media/reference/simulation-setup-waveshare.png" alt="Waveshare Your Simulation" width="280"></a> |
 | Enter a number | <a href="media/reference/simulation-number-sticks3.png"><img src="media/reference/simulation-number-sticks3.png" alt="StickS3 numeric input" width="280"></a> | <a href="media/reference/simulation-number-waveshare.png"><img src="media/reference/simulation-number-waveshare.png" alt="Waveshare numeric input" width="280"></a> |
 | Read average and median | <a href="media/reference/simulation-reading-sticks3.png"><img src="media/reference/simulation-reading-sticks3.png" alt="StickS3 Read Graph" width="280"></a> | <a href="media/reference/simulation-reading-waveshare.png"><img src="media/reference/simulation-reading-waveshare.png" alt="Waveshare Read Graph" width="280"></a> |

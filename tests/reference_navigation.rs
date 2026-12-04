@@ -672,7 +672,7 @@ fn simulation_guide_pages_wrap_and_preserve_the_selected_report() {
                 app.event(NEXT_PAGE);
                 assert_eq!(
                     (app.view_name(), app.menu_item()),
-                    ("LongRunEvSetup", "Results")
+                    ("LongRunEvSetup", "Bankroll & risk")
                 );
                 app.event(BACK);
                 app.event(BACK);

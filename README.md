@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.16.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.17.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -135,7 +135,7 @@ Hold Grey. Legal **DOUBLE**, **SPLIT** and **SURRENDER** actions still appear fi
 | Session | Current results, reports, bankroll and starting a new session. |
 | Settings | Display, sound and speed. |
 
-A **>** opens another screen. Toggles show their current value. Tap Grey to advance and wrap, tap Blue to select, or hold Grey to go back with the parent row still selected. Hold Grey from the main menu to return to play. StickS3 shows up to five complete rows and Waveshare up to seven.
+A **>** opens another screen. Toggles show their current value. Tap Grey to advance and wrap, tap Blue to select, or hold Grey to go back with the parent row still selected. Hold Grey from the main menu to return to play. StickS3 shows up to five complete rows and Waveshare up to seven, with a dim, partly hidden preview of the next offscreen choice below them.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -510,7 +510,9 @@ Tap **Grey/Right** for the next complete example graph or **Blue/Left** for the 
 
 Hold **Blue/Left** for four tasks: **Understand results**, **Compare & simulate**, **Explore graph**, and **Back to graph**. **Explore graph → Inspect graph** deliberately switches the buttons to stored-round inspection. **Browse graphs** returns to the whole examples. Custom results are labelled **YOUR RUN** and retain round inspection; bare taps never replace a custom job.
 
-After an Explore or Compare action, the graph footer names that group and holding Blue/Left reopens it at the same choice. Hold Grey/Right in the group to return to the four tasks. Menus keep a whole next choice visible and show **Next: …** before wrapping.
+After an Explore or Compare action, the graph footer names that group and holding Blue/Left reopens it at the same choice. Hold Grey/Right in the group to return to the four tasks. A dim, partly clipped menu preview shows the next hidden choice without taking a full row; a scrolled list shows **Next: …** when the next move wraps.
+
+**Understand results → Topics → Bankroll & risk** opens a four-page walkthrough. It explains why a $5 minimum can still involve $60 bets, how those bets use more of a shrinking bankroll, and why the recorded example can have a positive average with a $2.50 median. It also gives the steps for comparing starting balances while keeping the wagers and rules fixed. [Bankroll lesson](docs/bankroll-risk.md)
 
 **Compare & simulate → Your simulation** accepts custom round limits, bankroll, wagers, count ramp, table rules, repeats and seed. Select a number, move through its digits with Grey/Right, change one with Blue/Left, then choose Save. Each editor explains the number’s purpose. **Run simulation** computes new results; editing the draft leaves existing results intact. All 675 recorded comparisons remain available through the three plan choices and **Table & length**. [Controls, worked examples and assumptions](docs/long-run-ev-guide.md)
 
@@ -645,7 +647,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.16.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.17.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

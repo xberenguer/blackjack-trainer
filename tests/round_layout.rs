@@ -581,7 +581,7 @@ fn round_menu_keeps_seven_full_rows_and_scrolls_longer_lists() {
                     row,
                     7,
                     stardust_blackjack::widgets::menu_window(7, usize::from(row), 7).first as u8,
-                    row == 6
+                    false
                 )
             );
             let window = stardust_blackjack::widgets::menu_window(7, usize::from(row), 7);
@@ -606,11 +606,52 @@ fn round_menu_keeps_seven_full_rows_and_scrolls_longer_lists() {
             assert_eq!(r.info.visible_rows, 7);
             let window = stardust_blackjack::widgets::menu_window(9, usize::from(row), 7);
             assert_eq!(r.info.menu_top, window.first as u8);
-            assert_eq!(r.info.peek_row, window.wrap_hint);
+            assert_eq!(r.info.peek_row, window.preview.is_some());
+            if window.preview.is_some() {
+                assert!(f.pixels[375 * WIDTH..391 * WIDTH].iter().any(|&p| p != 0 && p != f.background()));
+                assert_eq!(gold(&f, 375, 16), 0);
+                assert!(f.pixels[391 * WIDTH..394 * WIDTH].iter().all(|&p| p == 0 || p == f.background()));
+            }
             round_safe(&f);
             tap(&mut a, Key::Grey);
         }
         assert_eq!(a.menu_item(), "Strategy charts");
+    });
+}
+#[test]
+fn legacy_list_preview_does_not_reflow_whole_rows_or_the_footer() {
+    run(|| {
+        let mut a = Box::new(App::new_waveshare175c(334));
+        tap(&mut a, Key::Blue);
+        menu(&mut a, "Table");
+        select(&mut a, "Table setup");
+        tap(&mut a, Key::Blue);
+        assert_eq!(a.view_name(), "ProfilePreset");
+        for _ in 0..5 {
+            tap(&mut a, Key::Grey);
+        }
+        let mut renderer = RoundRenderer::new();
+        let mut with_preview = Box::new(RoundCanvas::EMPTY);
+        renderer.render(&a, &mut with_preview);
+        assert!(renderer.info.peek_row);
+        a.frame.rect(0, 112, 240, 9, stardust_blackjack::widgets::BG);
+        let mut without_preview = Box::new(RoundCanvas::EMPTY);
+        renderer.render(&a, &mut without_preview);
+        assert!(!renderer.info.peek_row);
+        for y in 0..HEIGHT {
+            if !(377..390).contains(&y) {
+                assert_eq!(
+                    &with_preview.pixels[y * WIDTH..(y + 1) * WIDTH],
+                    &without_preview.pixels[y * WIDTH..(y + 1) * WIDTH],
+                    "Preview changed a normal content or footer row at {y}",
+                );
+            }
+        }
+        assert_ne!(
+            &with_preview.pixels[377 * WIDTH..390 * WIDTH],
+            &without_preview.pixels[377 * WIDTH..390 * WIDTH],
+        );
+        round_safe(&with_preview);
     });
 }
 #[test]

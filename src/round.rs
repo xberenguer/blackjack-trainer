@@ -209,7 +209,7 @@ impl RoundRenderer {
     ) {
         frame.clear();
         self.info = LayoutInfo::default();
-        self.compose_canvas(source, frame, 29);
+        self.compose_canvas(source, frame, 29, 121);
         self.footer(frame, hint);
     }
     pub fn render_with_simulation(&mut self, app: &App, report: &crate::simulation::Report, frame: &mut RoundCanvas) {
@@ -1161,11 +1161,14 @@ impl RoundRenderer {
             );
             self.info.visible_rows += 1;
         }
-        if window.wrap_hint {
-            let y=131+window.rows as i32*34;let width=390.min(chord(y,32));let mut next=Text::<128>::new();let _=write!(next,"Next: {}",items[0]);
-            f.rect(233-width/2,y,width,32,PANEL);
-            self.text(f,233,y+6,next.as_str(),21,MUTED,false,width-22);
-            self.info.visible_rows+=1;self.info.peek_row=true;
+        if let Some(next) = window.preview {
+            let mut label = Text::<128>::new();
+            if window.wrap_hint {
+                let _ = label.write_str("Next: ");
+            }
+            let _ = label.write_str(items[next]);
+            self.peek(f, label.as_str());
+            self.info.peek_row = true;
         }
         if items.len() > visible {
             let height = 180;
@@ -1175,6 +1178,21 @@ impl RoundRenderer {
             f.rect(435, 150 + offset, 2, thumb, MUTED);
         }
         self.footer(f, "RIGHT: NEXT   LEFT: SELECT");
+    }
+    fn peek(&self, f: &mut RoundCanvas, label: &str) {
+        let y = 375;
+        let height = 16;
+        let width = 390.min(chord(y, height));
+        let x = 233 - width / 2;
+        f.rect(x, y, width, height, PANEL);
+        self.text(f, 233, y, label, 23, MUTED, false, width - 22);
+        f.rect(0, y + height, WIDTH as i32, 400 - y - height, f.background);
+        for row in 0..height {
+            let fade = (48 + row * 10).min(192) as u8;
+            for xx in x..x + width {
+                f.blend(xx, y + row, f.background, fade);
+            }
+        }
     }
     #[allow(clippy::too_many_arguments)]
     fn confirmation_menu(
@@ -1302,7 +1320,32 @@ impl RoundRenderer {
             } else {
                 29
             };
-        self.compose_canvas(&a.frame, f, body_start);
+        // Compact list previews have a fixed viewport edge. Keep that cropped
+        // strip separate: ink-band reflow must not promote it into a full row.
+        let noted = a.view == View::WagerPolicy;
+        let list = noted || matches!(
+            a.view,
+            View::Profile | View::ProfilePreset | View::ProfileDepth
+                | View::ProfileAmount | View::Amount | View::Wager
+                | View::WagerAnswer | View::DeviationTarget | View::TableSeats
+                | View::Session | View::Leave | View::Summary
+        ) || (a.view == View::WagerResult && a.page > 0);
+        self.compose_canvas(
+            &a.frame,
+            f,
+            body_start,
+            if noted { 102 } else if list { 111 } else { 121 },
+        );
+        if list {
+            if noted {
+                self.copy_band(&a.frame, f, 112, 9, 53, 350, 360, 14);
+            }
+            let (source_y, height) = if noted { (103, 8) } else { (112, 9) };
+            self.info.peek_row = (source_y..source_y + height).any(|y| {
+                (0..240).any(|x| important(a.frame.pixels[y * 240 + x]))
+            });
+            self.copy_band(&a.frame, f, source_y, height, 53, 377, 360, 13);
+        }
         let hint = match a.view {
             View::CountAnswer => "RIGHT: -   LEFT: +   BOTH: SUBMIT",
             View::CountResult => "RIGHT: RETRY   LEFT: BACK",
@@ -1326,6 +1369,7 @@ impl RoundRenderer {
         a: &crate::canvas::Canvas,
         f: &mut RoundCanvas,
         body_start: usize,
+        body_end: usize,
     ) {
         let title_rows = body_start - 1;
         let title_height = (title_rows * 334).div_ceil(240) as i32;
@@ -1334,7 +1378,7 @@ impl RoundRenderer {
         let mut n = 0;
         let mut start = None;
         let mut last = body_start;
-        for y in body_start..121 {
+        for y in body_start..body_end {
             let ink = (0..240).any(|x| important(a.pixels[y * 240 + x]));
             if ink {
                 if start.is_none() {
@@ -1358,7 +1402,7 @@ impl RoundRenderer {
             n += 1;
         }
         if n == 0 {
-            bands[0] = (body_start, 121);
+            bands[0] = (body_start, body_end);
             n = 1;
         }
         let total: i32 = bands[..n]

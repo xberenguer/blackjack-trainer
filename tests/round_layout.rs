@@ -858,7 +858,7 @@ fn grouped_menus_share_readable_rows_and_restore_the_parent_focus() {
             (&["Settings", "Sound", "Test sounds"], 4),
             (&["Table"], 5),
             (&["Session"], 5),
-            (&["Session", "Bankroll"], 3),
+            (&["Session", "Bankroll"], 5),
             (&["Charts & guide"], 7),
             (&["Session", "Reports"], 7),
         ];

@@ -31,33 +31,33 @@ python3 firmware/tools/build.py --print-paths
 python3 browser/build.py --print-paths
 ```
 
-These inspect installed toolchains/tools but create no configuration, cache or output files. Ordinary builds use `--offline`. Firmware's optional `--download` fetches missing exact `Cargo.lock` crate archives and verifies their pinned SHA256 before extraction; it does not install Rust, GCC, Python packages or other tools. An offline first build needs a populated explicit Cargo cache or previously prepared local vendor tree.
+These inspect installed toolchains/tools but create no configuration, cache or output files. Ordinary builds use `--locked --offline` for the browser. Its optional `--fetch` prepares only exact `Cargo.lock` dependencies through Cargo's checksum verification. Firmware's optional `--download` fetches missing exact `Cargo.lock` crate archives and verifies their pinned SHA256 before extraction; it does not install Rust, GCC, Python packages or other tools. An offline first build needs a populated explicit Cargo cache or previously prepared local vendor tree.
 
 ## Required tools and tested versions
 
 | Component | Requirement and qualification scope |
 |---|---|
 | Python | Python 3.12+ for the builders (`tomllib` and safe tar extraction filter). The publication path checks used 3.14.7. |
-| Rust/rustup | Host Rust for native tests; firmware dependencies require Rust 1.95 or newer, plus a selected toolchain with unstable `-Zbuild-std=core`, `rust-lld` and the required target support for firmware/browser builds. |
-| Tested target Rust | Locally named `roulette-esp`: `rustc 1.97.0-nightly (8ea53bcd7 2026-07-08) (1.97.0.0)`, with Xtensa support and vendored Rust library sources. The local alias is not a public rustup distribution name. |
+| Rust/rustup | Host Rust for native tests; browser builds use pinned Rust 1.93.0 and its prebuilt `wasm32v1-none` target. Firmware dependencies require Rust 1.95 or newer and a selected Xtensa toolchain with unstable `-Zbuild-std=core`. |
+| Tested firmware Rust | Locally named `roulette-esp`: `rustc 1.97.0-nightly (8ea53bcd7 2026-07-08) (1.97.0.0)`, with Xtensa support and vendored Rust library sources. The local alias is not a public rustup distribution name. |
 | Xtensa GCC/binutils | ESP32-S3 toolchain including `xtensa-esp32s3-elf-gcc`, `nm` and `objdump`. Tested GCC 8.4.0, crosstool-NG `esp-2021r2-patch5`. Required only for firmware. |
 | Image packager | A Python environment with `esptool`; tested 4.9.0. Required only for firmware packaging. |
 | Partition generator | Espressif `gen_esp32part.py`, available separately from the Rust sources. The tested copy came from the installed Arduino-ESP32/PlatformIO framework tools. |
 | Browser tests | Node.js (tested 24.22.3), Playwright and its installed Chromium, or an explicit Chrome executable. These are test dependencies, not runtime dependencies of the game. |
 
-Both builders honor **`STARDUST_TOOLCHAIN`**, without a leading `+`. If unset, they prefer an installed `roulette-esp`, then an installed toolchain named `esp`; otherwise they stop with a setup error. The `esp` fallback is discovery support, **not** evidence that every `espup` release is compatible. Pin and qualify an alternative before distributing its output.
+The firmware builder honors **`STARDUST_TOOLCHAIN`**, without a leading `+`. If unset, it prefers an installed `roulette-esp`, then `esp`; otherwise it stops with a setup error. The `esp` fallback is discovery support, not evidence that every `espup` release is compatible. Browser builds default to **1.93.0** and reject overrides using another compiler version. Unset a firmware-specific override before building the browser, or set it explicitly to `1.93.0`.
 
-For the selected toolchain, the scripts ask `rustc --print sysroot` through rustup. They require this directory beneath that actual sysroot:
+For the selected firmware toolchain, the builder asks `rustc --print sysroot` through rustup. Firmware builds require this directory beneath that actual sysroot:
 
 ```text
 lib/rustlib/src/rust/library/vendor/
 ```
 
-That vendored `rust-src` tree supplies the offline `build-std` dependencies. Merely installing a target or a standard `rust-src` component does not guarantee this vendor tree exists. The scripts fail clearly if it is absent. This repository does not currently provide a tested installer that recreates the custom target toolchain on a new machine, or a claim of bit-identical output across compiler versions.
+That vendored `rust-src` tree supplies the offline `build-std` dependencies. Merely installing a target or a standard `rust-src` component does not guarantee this vendor tree exists. The firmware builder fails clearly if it is absent. This repository does not currently provide a tested installer that recreates the custom target toolchain on a new machine, or a claim of bit-identical output across compiler versions.
 
 ## Native core checks
 
-The shared core has no third-party runtime dependencies. With a compatible host Rust installed:
+The shared core uses the allocation-free `miniz_oxide` 0.8.9 decoder and `adler2` 2.0.1 for recorded studies. Cargo.lock pins their exact archives and checksums. With a compatible host Rust and a prepared Cargo cache:
 
 ```sh
 cargo test --release --offline
@@ -89,12 +89,14 @@ The existing offline build, application partition size check, actual ELF IRAM/DR
 ## Browser build and local play
 
 ```sh
+rustup toolchain install 1.93.0 --profile minimal --target wasm32v1-none
 python3 browser/build.py --print-paths
-python3 browser/build.py
+python3 browser/build.py --fetch  # prepare the locked Cargo cache once
+python3 browser/build.py          # subsequent offline build
 python3 -m http.server 8000 --bind 127.0.0.1 --directory browser
 ```
 
-Open `http://127.0.0.1:8000`. A localhost HTTP server is needed rather than opening `index.html` as a file. The standalone `wasm32v1-none` module has no runtime imports; the static host is ordinary HTML/JS/CSS. There is no C++, Emscripten or Node requirement to **play** it. The build fixes its 16 MiB linear memory and 2 MiB stack ABI rather than accepting caller memory flags. It uses the selected toolchain's vendored sysroot for offline `core` compilation.
+Open `http://127.0.0.1:8000`. A localhost HTTP server is needed rather than opening `index.html` as a file. The standalone `wasm32v1-none` module has no runtime imports; the static host is ordinary HTML/JS/CSS. There is no C++, Emscripten or Node requirement to **play** it. The build fixes its 16 MiB linear memory and 2 MiB stack ABI rather than accepting caller memory flags. It uses the pinned prebuilt Rust core and locked Cargo dependencies; no nightly compiler or Rust sysroot vendor is needed for the browser.
 
 ## Browser and Chrome acceptance
 

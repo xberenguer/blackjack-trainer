@@ -9,8 +9,7 @@ use crate::{
 };
 use core::fmt::Write;
 
-#[path = "long_run_ev_codec.rs"]
-mod codec;
+use crate::long_run_ev_codec as codec;
 #[path = "packed_ev_data.rs"]
 #[allow(dead_code)] // The standard error is retained in the generated data for audit.
 mod data;

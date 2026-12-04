@@ -13,6 +13,7 @@ use core::fmt::Write;
 pub(crate) struct MenuSpec {
     pub title: &'static str,
     pub subtitle: Option<&'static str>,
+    pub subtitle_text: Text<96>,
     pub body: Option<&'static str>,
     pub details: Text<256>,
     pub items: [Text<64>; 16],
@@ -23,10 +24,11 @@ pub(crate) struct MenuSpec {
     ids: [usize; 16],
 }
 impl MenuSpec {
-    fn new(title: &'static str) -> Self {
+    pub(crate) fn new(title: &'static str) -> Self {
         Self {
             title,
             subtitle: None,
+            subtitle_text: Text::new(),
             body: None,
             details: Text::new(),
             items: [const { Text::new() }; 16],
@@ -37,7 +39,7 @@ impl MenuSpec {
             ids: [0; 16],
         }
     }
-    fn row(&mut self, id: usize, label: &str, focus: usize) {
+    pub(crate) fn row(&mut self, id: usize, label: &str, focus: usize) {
         if self.len == 16 {
             return;
         }
@@ -387,6 +389,9 @@ fn submenu(a: &App, id: usize) -> bool {
     }
 }
 fn spec(a: &App) -> Option<MenuSpec> {
+    if a.view == View::LongRunEvSetup {
+        return a.simulation_menu_spec();
+    }
     let mut out = spec_inner(a)?;
     for row in 0..out.len {
         if submenu(a, out.ids[row]) {
@@ -553,21 +558,6 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
             #[cfg(feature = "dual-boot-preferences")]
             (View::DualBoot, _) if a.dual_boot.current == Some(id as u8) => {
                 let _ = write!(b, "{label}  [current]");
-            }
-            (View::LongRunEvSetup, 0 | 1 | 3) => {
-                let (shape, deck, base) = crate::long_run_ev::scenario_choices(a.long_run_scenario);
-                if id == 0 {
-                    let _ = write!(b, "Decks: {}", crate::long_run_ev::DECKS[deck]);
-                } else if id == 3 {
-                    let rules = crate::long_run_ev::rule_label(shape);
-                    let _ = write!(b, "Rules: {}", rules.as_str());
-                } else {
-                    let _ = write!(
-                        b,
-                        "Starting bet: ${}",
-                        crate::long_run_ev::BASES[base] / 100
-                    );
-                }
             }
             (View::Training, 0) => {
                 let _ = write!(b, "Mode: {}", a.training.mode.name());
@@ -854,19 +844,7 @@ fn reset_training(a: &mut App) {
 /// fall through to their original controller for private-checkpoint compatibility.
 pub(crate) fn handle(a: &mut App, event: Event) -> bool {
     if event == Event::Hold(Key::Grey) {
-        if a.view == View::LongRunEvDetails {
-            a.close_long_run_details();
-            return true;
-        }
-        if a.view == View::LongRunEvSetup {
-            a.close_long_run_setup();
-            return true;
-        }
         return back(a);
-    }
-    if a.view == View::LongRunEv && event == Event::Hold(Key::Blue) {
-        a.open_long_run_setup();
-        return true;
     }
     if a.view == View::ChartGuide {
         if event == Event::Tap(Key::Grey) {
@@ -1012,7 +990,7 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
                 a.set(View::FullStrategyChart);
                 a.page = page;
             } else if item == 9 {
-                a.set(View::LongRunEv);
+                a.open_simulation();
             } else if item == 10 {
                 a.set(View::Controls);
             } else if item == 11 {
@@ -1073,13 +1051,6 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
                 go(a, View::Settings, 7);
             }
         }
-        View::LongRunEvSetup => match a.selected {
-            2 => a.close_long_run_setup(),
-            4 => a.open_long_run_details(),
-            row => {
-                a.long_run_scenario = crate::long_run_ev::change_scenario(a.long_run_scenario, row)
-            }
-        },
         View::Sound => match a.selected {
             9 => a.set(View::SoundCategories),
             10 => a.set(View::SoundTests),
@@ -1379,7 +1350,12 @@ pub(crate) fn draw(a: &mut App) -> bool {
         frame: &mut a.frame,
         renderer: &mut a.renderer,
     };
-    w.title(menu.title, menu.subtitle, false);
+    let subtitle = if menu.subtitle_text.as_str().is_empty() {
+        menu.subtitle
+    } else {
+        Some(menu.subtitle_text.as_str())
+    };
+    w.title(menu.title, subtitle, false);
     if a.view == View::Menu {
         w.label(
             (232, 6),
@@ -1392,12 +1368,7 @@ pub(crate) fn draw(a: &mut App) -> bool {
             },
         );
     }
-    if a.view == View::LongRunEvSetup {
-        for (i, item) in menu.items.iter().take(menu.len).enumerate() {
-            w.row(25 + i as i32 * 19, item.as_str(), menu.selected == i, true);
-        }
-        w.footer(menu.footer);
-    } else if menu.confirmation {
+    if menu.confirmation {
         if let Some(body) = menu.body {
             paragraph(&mut w, body, 27, 10, 4);
         }

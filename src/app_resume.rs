@@ -7,6 +7,7 @@ impl App {
         w: &mut crate::resume_private::Writer,
     ) -> crate::resume_private::Result<()> {
         let Self {
+            simulation: _,
             session_analysis,
             session_metrics,
             analysis_last_round,
@@ -143,8 +144,7 @@ impl App {
         policy.put(w)?;
         count_display.put(w)?;
         guide_count_display.put(w)?;
-        view.put(w)?;
-        selected.put(w)?;
+        if matches!(view,View::LongRunEv|View::LongRunEvSetup|View::LongRunEvDetails) { View::Reference.put(w)?;9usize.put(w)?; } else { view.put(w)?;selected.put(w)?; }
         tracker.put(w)?;
         initial_seed.put(w)?;
         now.put(w)?;
@@ -158,7 +158,7 @@ impl App {
         pending_rules.put(w)?;
         minimum_edit.put(w)?;
         amount.put(w)?;
-        page.put(w)?;
+        if matches!(view,View::LongRunEv|View::LongRunEvSetup|View::LongRunEvDetails) { 0usize.put(w)?; } else { page.put(w)?; }
         long_run_scenario.put(w)?;
         card_group.put(w)?;
         card_page.put(w)?;
@@ -191,6 +191,7 @@ impl App {
         r: &mut crate::resume_private::Reader,
     ) -> crate::resume_private::Result<()> {
         let Self {
+            simulation: _,
             session_analysis,
             session_metrics,
             analysis_last_round,
@@ -368,6 +369,8 @@ impl App {
         count_assisted.read_into(r)?;
         aid_key.read_into(r)?;
         aid_mask.read_into(r)?;
+        self.simulation=crate::simulation_ui::Model::EMPTY;
+        if matches!(self.view,View::LongRunEv|View::LongRunEvSetup|View::LongRunEvDetails) {self.view=View::Reference;self.selected=9;self.page=0;}
         Ok(())
     }
     /// Copy a rendered checkpoint into separately owned frozen storage without a whole-App temporary.
@@ -377,6 +380,7 @@ impl App {
             return Err(crate::resume_private::Error::Inconsistent);
         }
         let Self {
+            simulation: _,
             session_analysis,
             session_metrics,
             analysis_last_round,
@@ -563,6 +567,8 @@ impl App {
         aid_mask.snapshot_copy_to(&mut out.aid_mask);
         out.controls = Controls::EMPTY;
         out.sounds = SoundQueue::EMPTY;
+        out.simulation = crate::simulation_ui::Model::EMPTY;
+        if matches!(out.view,View::LongRunEv|View::LongRunEvSetup|View::LongRunEvDetails) {out.view=View::Reference;out.selected=9;out.page=0;}
         out.opening_cut_volume = None;
         out.dirty = false;
         out.load_allowed = false;
@@ -723,7 +729,7 @@ impl App {
         }
         if self.selected >= 512
             || self.page >= 768
-            || self.long_run_scenario >= crate::long_run_ev::SCENARIO_COUNT
+            || self.long_run_scenario >= crate::reference_studies::SCENARIO_COUNT
             || self.card_page >= 128
             || self.amount < 0
             || self.amount > i64::MAX / 4
@@ -791,9 +797,9 @@ impl App {
             View::CountPractice => 7,
             View::CoachCheck | View::Leave | View::Summary => 2,
             View::Session => 5,
-            View::LongRunEv => crate::long_run_ev::METHOD_COUNT,
-            View::LongRunEvSetup => 5,
-            View::LongRunEvDetails => crate::long_run_ev::DETAIL_PAGES,
+            View::LongRunEv => 1,
+            View::LongRunEvSetup => 16,
+            View::LongRunEvDetails => 22,
             View::FullStrategyChart => 1,
             View::ChartGuide => 1,
             View::OpeningDecks => SHOE_DECKS.len(),
@@ -809,10 +815,6 @@ impl App {
             || (self.view == View::ChartGuide && self.page >= crate::wiki::CHART_PAGES)
             || (self.view == View::TrainingModes && self.page >= 4)
             || (self.view == View::Controls && self.page >= CONTROLS_HELP_PAGES)
-            || (self.view == View::LongRunEv && self.page >= crate::long_run_ev::HORIZON_COUNT)
-            || (matches!(self.view, View::LongRunEvSetup | View::LongRunEvDetails)
-                && self.page
-                    >= crate::long_run_ev::HORIZON_COUNT * crate::long_run_ev::METHOD_COUNT)
             || (self.view == View::BasicReference
                 && self.page >= crate::strategy_reference::PAGE_COUNT)
             || (self.view == View::CountReference

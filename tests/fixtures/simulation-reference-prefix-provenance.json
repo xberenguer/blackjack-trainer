@@ -1,0 +1,12 @@
+{
+  "purpose": "Independent original native ending fixture: first8sessions, six contexts including$5/$10/$25granularity,3plans,3horizons; no new simulation.",
+  "source_sha256": {
+    "short-production/1d-5/final-endings.csv": "a94c522a0f382a28b9fd53003d6c81ab0ea28979b7c409246928ed50531db263",
+    "short-production/6d-5/final-endings.csv": "e5095d7a412e05ea3328148e2073bd06aa4a33ecd57bdcd88d54338ff92ebe7e",
+    "short-production/8d-5/final-endings.csv": "0cd0acfecbdfd418769baf3ea4bed9dc103cbaac71c2a30a36f06b09cf72f530",
+    "production/6d-5-profile5/final-endings.csv": "655e86c0c2b343eb0d860c2e51eeb16ae4b44bbd77b46af8fb45fcecb55ff77f",
+    "short-production/6d-10/final-endings.csv": "9b7e3ac48cc833da610268e4b73424988391ee869f7ae3b9facc53fbec5f82e8",
+    "short-production/6d-25/final-endings.csv": "d1b92024a084b6e120bedcae93725c887b8c26d57c469603f59878e2ecf6fece"
+  },
+  "fixture_sha256": "e25d8e5b34223910e581f919d4e44a02b60bbe0314793c9fd8d3eabcd417592e"
+}

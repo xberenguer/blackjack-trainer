@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.14.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.15.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -180,7 +180,7 @@ Example: choose an action without opening a hint. At the end, compare your choic
 
 ### Coach: stop before a mistaken move is executed
 
-Coach records your first choice. A policy mistake opens **COACH CHECK before acting**. It shows your choice, the recommended choice and a short explanation. Grey switches between **Play my choice** and **Use best action**; Blue executes the selected option. Correct choices continue normally.
+Coach records your first choice. A policy mistake opens **COACH CHECK before acting**. It shows your choice, the recommended choice and a short explanation. **Use best action** is first and selected, so Blue applies it immediately. Grey selects **Play my choice** instead. Correct choices continue normally.
 
 Using the correction does not replace the original grade. This lets you learn without turning a first-attempt mistake into a correct score. A mode change can leave the check without playing its deferred move; it does not silently accept that move.
 
@@ -369,7 +369,7 @@ EV does not inspect future order, the hidden dealer hole or an exact remaining-s
 
 ### Manual wagers and virtual funding
 
-**Select wager** offers $5/$10/$25/$100, Custom wager and Return. Presets outside table limits are disabled. Custom wager has Add/Subtract $5/$25 and Accept amount. The engine still enforces legal limits and available chips. Between hands Grey opens wager selection; Blue deals with the selected amount.
+**Select wager** offers $5/$10/$25/$100, Custom wager and Return. Presets outside table limits are disabled. Custom wager has Add/Subtract $5/$25 and Accept amount. The engine still enforces legal limits and available chips. At a single-hand result, Grey opens wager selection; at split results, Grey reviews each hand. Blue deals with the selected amount. The displayed **BET** includes a double; each hand has its own net, with **ROUND** showing the combined result including insurance.
 
 **Session → Bankroll → Add $1000** adds a virtual deposit after the round. If there are too few chips for play, the refill screen offers the same funding. Funding is recorded separately from gambling net: a $1,000 deposit is not a $1,000 win.
 
@@ -499,11 +499,13 @@ The displayed normal-reference band is available from 30 settled observations an
 
 ### Long-run bankroll
 
-Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Charts & guide → Expected results**. Tap Grey or Right to change the strategy. Tap Blue or Left to change the limit among **100, 1,000, 10,000, 100,000 and 1,000,000 rounds per session**. Choose from 1, 6 or 8 decks, a $5, $10 or $25 starting bet and five rules presets in Simulation Setup.
+Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Charts & guide → Expected results**. The first graph shows a recorded **$1,000 start / 10,000-round** study. Gold is the **average balance** and blue dashes the **median balance**. Balance includes the starting money: an average $1,536.93 balance is a $536.93 average gain. The median finish was **$1,040**, and **45.23%** of sessions stopped below the $5 table minimum.
 
-![Simulated bankrolls for flat $5 basic strategy, flat $5 Hi-Lo, and a $5–$60 Hi-Lo bet spread](docs/media/reference/long-run-bankroll.png)
+Tap **Grey/Right** for the next stored round or **Blue/Left** for the previous one. Hold **Blue/Left** for four clear tasks: **Understand results**, **Compare & simulate**, **Explore graph**, and **Back to graph**. The first opens a useful summary immediately. Compare offers three instant example plans with their table and length shown; Explore holds zoom, round inspection and scale controls.
 
-With $1,000 to start and up to 10,000 rounds, the $5–$60 spread gained **$536.93 on average**. The **median finish was $1,040**, and **45.23%** of the simulated sessions stopped when their balance fell below the $5 table minimum. Hold Blue or Left on the chart to open **Simulation Setup**. Open **Guide & details** and tap Grey or Right to read the graph, work through the selected example, and check outcomes and assumptions. [Simulation rules and results](docs/long-run-ev-guide.md)
+After an Explore or Compare action, the graph footer names that group and holding Blue/Left reopens it at the same choice. Hold Grey/Right in the group to return to the four tasks. Menus keep a whole next choice visible and show **Next: …** before wrapping.
+
+**Compare & simulate → Your simulation** accepts custom round limits, bankroll, wagers, count ramp, table rules, repeats and seed. Select a number, move through its digits with Grey/Right, change one with Blue/Left, then choose Save. Each editor explains the number’s purpose. **Run simulation** computes new results; editing the draft leaves existing results intact. All 675 recorded comparisons remain available through the three plan choices and **Table & length**. [Controls, worked examples and assumptions](docs/long-run-ev-guide.md)
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -626,6 +628,8 @@ For screen-by-screen pictures, see [Screen guide](docs/SCREEN_GUIDE.md). For pri
 
 The default is six decks, H17, DAS, late surrender, 3:2 and $5–$500 limits, with a 75% dealer marker. All presets and restrictions are explicit in [Table rules](docs/TABLE_RULES.md); they are generic profiles rather than claims about a named casino's current offering.
 
+[Table choices and bankroll](docs/table-and-bankroll.md) explains real table examples, the one-deck reserve, hand and round results, and the difference between a buy-in and a simulation bankroll.
+
 Cards come from a finite shoe. Advice follows Basic or the named BJA2018 Hi-Lo policy using exposed information. EV is a separate **infinite-replacement** model; it does not inspect the hidden shoe or turn a count into exact composition-dependent EV. The example wager ramp is not a universal optimal betting system. [Count policy](docs/count-reference.md) · [EV and analysis](docs/SESSION_ANALYSIS.md).
 
 ## Build and validation
@@ -634,7 +638,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.14.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.15.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

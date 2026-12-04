@@ -107,3 +107,7 @@ Libraries:
 uBitcoin - MIT License
 Copyright (c) 2019 Stepan Snigirev
 ```
+
+## Recorded-study decoder
+
+The allocation-free recorded-study decoder uses checksum-pinned `miniz_oxide` 0.8.9 under its [MIT license](licenses/miniz_oxide-MIT.txt), with `adler2` 2.0.1 under its [0BSD license](licenses/adler2-0BSD.txt). Their original notices accompany this source. Cargo.lock records the exact registry archive checksums.

@@ -503,7 +503,7 @@ pub extern "C" fn sb_store_finish_public() -> u32 {
             return 0;
         }
     }
-    app().render();
+    super::simulation_host::render(app());
     s.raw = raw;
     s.rawlen = len;
     s.id = id;
@@ -850,7 +850,7 @@ pub extern "C" fn sb_store_start_new() {
     {
         app().load(save);
     }
-    app().render();
+    super::simulation_host::render(app());
     s.chooser = None;
     s.neutral = None;
     s.controls = Controls::EMPTY;
@@ -892,7 +892,7 @@ pub extern "C" fn sb_store_restore(now: u32) -> u32 {
         if !app().load(save) {
             return 0;
         }
-        app().render();
+        super::simulation_host::render(app());
         s.raw = raw;
         s.rawlen = len;
         s.id = id;
@@ -921,10 +921,11 @@ pub extern "C" fn sb_store_restore(now: u32) -> u32 {
     ) else {
         return 0;
     };
+    super::simulation_host::reset();
     if candidate().capture_clone_into(app()).is_err() {
         return 0;
     }
-    app().render();
+    super::simulation_host::render(app());
     s.chooser = None;
     s.controls = Controls::EMPTY;
     s.game_clock = now;

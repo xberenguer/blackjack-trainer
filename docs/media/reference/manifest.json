@@ -1,5 +1,5 @@
 {
-  "description": "Approved host renders of the native app and an approved simulation plot. These are not photographs or evidence of a physical standalone install. Existing asset provenance remains applicable.",
+  "description": "Native host renders and the historical simulation plot. Refreshed simulation images identify their canonical App renderer, native frame and capture batch. Unchanged images retain their historical provenance. These are not photographs or proof of a physical install.",
   "images": [
     {
       "file": "basic-pairs-sticks3.png",
@@ -49,12 +49,30 @@
     {
       "file": "long-run-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "29426c54562b90a9b42dbe92fce11e63063dbca11f2eb0012eb481fa411dad04"
+      "sha256": "ae102dee404c9165fb95a31f869f56da3d5b876c0a8155dd63d27c9bb0bbebe5",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-graph.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "abd1bef5b542cbee0ab668176d999350d15719fec2167b42884b28df96aff146",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
     },
     {
       "file": "long-run-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "68a232f1b7f63a908b62568ab24dc0ab511d8ac2b24568f71515eee103d32390"
+      "sha256": "9d0b8397555afab0dfaa053e109e5e4348db3499bcf732eef3a0f5fee79bfebc",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-graph.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "7efbbc1040972450e6e631480d6aae9d3a54df3f62c5421382085e2fd2e8e1bf",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
     },
     {
       "file": "bet-ramp.png",
@@ -74,12 +92,30 @@
     {
       "file": "long-run-sticks3-details.png",
       "kind": "native_application_render",
-      "sha256": "c7610c19ebd59380682bdfb6aaa20bdb39bf7fcfc19f20fbea2a5d75cf5c15bb"
+      "sha256": "45b4a52c50c2ae8573a07ccafa848a5738f6356f6168f30ce1f3e6b5431cec56",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-results-1.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "05fa694969d117b590e7a596aa35e1e47bc7fd75174bb598b24e0ffe25123c6f",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
     },
     {
       "file": "long-run-waveshare-details.png",
       "kind": "native_application_render",
-      "sha256": "fc1eaf8ea24b7d191902699ce6adbdb784db2056c43060d4b8ce91d9dc9a1cbc"
+      "sha256": "53c80aa69d5e05fd060a423bd0fdc4d71004ddde15636e5bb105d5e55c74c748",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-results-1.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "7369db18082ee4f58656d9e7a313cb96d209eb12d4f0fa7466f0745579b18a66",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
     },
     {
       "file": "menu-main-sticks3.png",
@@ -114,17 +150,45 @@
     {
       "file": "simulation-reading-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "be8cef8ed974ec87d76b05b5708cd40264df05e1f5c726dac3f49de6164c06ba"
+      "sha256": "4f281664e2456525ae59b155b621837e086e3a0bd56f49e7f855cacc5626475d",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-help-2.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "27b0b1b0bb19b3051bb860d2b8cfeded9c89d832811b448b6c07591ae335b6b6",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
     },
     {
       "file": "simulation-example-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "7be8d24f8dbc1eb060ac225db2e03081614be718ad7d156e2df61e4458450b7d"
+      "sha256": "45b4a52c50c2ae8573a07ccafa848a5738f6356f6168f30ce1f3e6b5431cec56",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-results-1.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "05fa694969d117b590e7a596aa35e1e47bc7fd75174bb598b24e0ffe25123c6f",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions.",
+      "note": "Compatibility filename; the refreshed image is the Results screen from the canonical App capture."
     },
     {
       "file": "simulation-setup-sticks3.png",
       "kind": "native_application_render",
-      "sha256": "f57527b7b4971506cad48ec06d00d8bb9eb3a40c62f54b3a449f8ed6c226ef35"
+      "sha256": "a933153772f94851ee14c25371467a1627982e28db19490dde78f5d2ec45ca6b",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-inputs.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "7c92de48a01a13b00608d7c698c026d125aa7c445ac63b5f507532c7c2ac5d8a",
+      "state": "Custom input draft: 128 sessions, 1,000 rounds. Existing recorded results unchanged."
     },
     {
       "file": "menu-main-waveshare.png",
@@ -159,17 +223,157 @@
     {
       "file": "simulation-reading-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "8842547aa638f7938e1ec0dbaa0f83cd27b59d804b5a7ff57b88da6a050468d5"
+      "sha256": "99d210d933d84de5dad249ddde5963cd13e27d59528c53c69a440f5884fe3674",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-help-2.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "18e64662ea308506bb8890218f2aa0f929fc2de0d8432d4f275d43aa1d08c1e4",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
     },
     {
       "file": "simulation-example-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "36fa5ea21aebc0979dd22251f50a25aeaf9ef9f5042f9cf46438547d88360ce3"
+      "sha256": "53c80aa69d5e05fd060a423bd0fdc4d71004ddde15636e5bb105d5e55c74c748",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-results-1.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "7369db18082ee4f58656d9e7a313cb96d209eb12d4f0fa7466f0745579b18a66",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions.",
+      "note": "Compatibility filename; the refreshed image is the Results screen from the canonical App capture."
     },
     {
       "file": "simulation-setup-waveshare.png",
       "kind": "native_application_render",
-      "sha256": "a71727ae887e9d74534257f42b8a0049ee0d140ba3eccc1c16aa5ba728eb7c76"
+      "sha256": "04275e8514a79c58e3997c1f9df05c14f75671ad5175190f5e12348f8b12cb64",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-inputs.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "cc5cb78b3c55f849d34c60af1fc99b697dcdf87d0e89364ea3a8bddfb06fb339",
+      "state": "Custom input draft: 128 sessions, 1,000 rounds. Existing recorded results unchanged."
+    },
+    {
+      "file": "simulation-number-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "0eee98ed36c9e415d3701635311039cedbcfab6c91233ceedba938d4f3a2bef0",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-number.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "181a56053f82074efbff6ca425f50625a5bd4ffd7ba9a5781c1e556e6d855d68",
+      "state": "Custom input draft: 128 sessions, 1,000 rounds. Existing recorded results unchanged."
+    },
+    {
+      "file": "simulation-number-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "0b588c111a81a5a2812ad57ff6d6346278dea713773f1d9a486676ef9b361bd3",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-number.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "00f83f95ab9033e0fef5bcf5c939eee1ee986b33fd91c9af352477fb1ee0a879",
+      "state": "Custom input draft: 128 sessions, 1,000 rounds. Existing recorded results unchanged."
+    },
+    {
+      "file": "simulation-actions-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "5034609345b53fa4bb28422782e26ce554c976d0cf93d568464be327775ce2d9",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-actions.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "00d2506223dd52caecf4dd77e8798aab23786dafb25d96114b5047433b024203",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
+    },
+    {
+      "file": "simulation-compare-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "4bd2be1656ec7c3db23da12fc260ba02b28139f7ebedda67e39171917d3a9fd6",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-compare.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "25d0979aa613b3dd10b85b6aff44e9d40276e59fc78ffff4e0e55cb9e98fd124",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
+    },
+    {
+      "file": "menu-next-sticks3.png",
+      "kind": "native_application_render",
+      "sha256": "9c4a822960a751468607615f94229d01a2d849ae05c502477819aa408c751fa4",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "sticks3-menu-root-wrap.ppm",
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "source_rgb_sha256": "180aa7354336f43830721c60c2d6e7a1180927450176e2284dc98bef14bf98bf",
+      "state": "Shared menu at its last choice, with a complete next-choice wrap cue."
+    },
+    {
+      "file": "simulation-actions-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "8a2c6be0aa174fe1f9098422ff7814d0f5c005ce8c23ab9e3d851b05f9033095",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-actions.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "10574591cd4fde1e5905e4883c7238b0c2707184337c195b8bd1370178f632bd",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
+    },
+    {
+      "file": "simulation-compare-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "d30ea5a85305860537c3e4aabc0ec387f8234086453a2e215d799175054757af",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-compare.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "2ff34c516477c6dc627231c44e6280f2154b7f24b8b742cc4108ab1b51c46d83",
+      "state": "Recorded default study: 6 decks, H17/DAS/late surrender/3:2, $1,000 start, $5-$60 counted bets, 10,000 rounds and sessions."
+    },
+    {
+      "file": "menu-next-waveshare.png",
+      "kind": "native_application_render",
+      "sha256": "918b6f17ff401797add3d3e45e98d0ec2de664778add3e1ca5314b35bd95337d",
+      "renderer": "examples/simulation_app_screens.rs",
+      "capture_batch": "simulation-app-0.12.15-2026-12-04-tasks",
+      "source_frame": "waveshare-menu-root-wrap.ppm",
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "source_rgb_sha256": "45cbdd9bdbc4bb6801060d5a43429da1d10d8ca26e25af405e226bdd3640bacb",
+      "state": "Shared menu at its last choice, with a complete next-choice wrap cue."
     }
   ],
   "simulation_data": {
@@ -180,6 +384,121 @@
   },
   "render_sources": {
     "examples/menu_refresh_screens.rs": "fedc93f1b67e3b32bf8370cb5203d2245a6c6ee9429209ea3e57d7cdf2c640f3",
-    "examples/long_run_ev_screens.rs": "e8aa88603482b8d8a77659583f96819ea54fef0f9bdb5885163bed7a2a1a7721"
+    "examples/simulation_app_screens.rs": "672470238899dcaf6ecc35902211e9a8318fba0f9eb3d6a9c111f99f386eb77e"
+  },
+  "schema_version": 2,
+  "render_source_scope": "Capture-time hashes: the unchanged menu/strategy images retain the historical renderer record; only refreshed simulation entries use the new App capture batch.",
+  "capture_batches": {
+    "simulation-app-0.12.15-2026-12-04-tasks": {
+      "version": "0.12.15",
+      "renderer": "examples/simulation_app_screens.rs",
+      "command": "cargo run --release --example simulation_app_screens -- <output-directory>",
+      "capture_kind": "actual_native_rust_App_button_inputs_with_external_recorded_report",
+      "capture_date": "2026-12-04",
+      "features": [],
+      "profile": "release",
+      "app_input_seed": 331,
+      "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+      "cargo": "cargo 1.93.0 (083ac5135 2025-12-15)",
+      "source_inputs": {
+        "Cargo.toml": "e8e0881944c691b4a9957ef9741a0777ac6bae30451a80e5ff13ebd83be36ec3",
+        "Cargo.lock": "9491b194ab46332de8a66c13e346a2093913bcbadbec81ad2d4f951d75d9e701",
+        "examples/simulation_app_screens.rs": "672470238899dcaf6ecc35902211e9a8318fba0f9eb3d6a9c111f99f386eb77e",
+        "assets/fonts.bin": "4d6f2aae8613c6a2e8db828ef36e9ff6a7b83441f6a44d5f19e99f9dc2ca65fc",
+        "assets/sprites.bin": "5a4aefe3ba89e10b419cc55ca24547adcd089a2779405d893823e84d7199c8e6",
+        "assets/audio.bin": "88c32cc9c7237505f9e4b862f9af0818e70564d1459693462ddc6991c66ae344",
+        "src/reference_studies_data.bin": "bf58aa8eaf8b9a38d4f1fb0e1f71ca28e8c6e136cece0d244fefa4c4a3ac45c4",
+        "src/app.rs": "d72ae7020a4fcd677c9fcbb267f78ad06ba5dd4b856bf9544b260649b63e4116",
+        "src/app_resume.rs": "b917da6f6fe1de0a0e1ed6d5aecc472d4b224237c79b2e730bce462a8153e1d2",
+        "src/assets.rs": "b3284ecb6c2edf9b6ecc4faee9e960be65e0489035d2672accee1dfbf795c3fd",
+        "src/audio.rs": "41b4f8fc428352d640815556247711cd1bc77e8f618903ef38a651fec918e227",
+        "src/audio_gain.rs": "ae72111a51b7bff91edcf71ab2d55ab08742a3f2ca5161182180d5b233102475",
+        "src/canvas.rs": "7163f486f6aea2326b13a423e4bd9064907fde23f6a44adfaef56183b926d853",
+        "src/cards.rs": "f1208d46f9eba2b095a1b6a0442f6c7efab37bc0ebeaed7c9543b1d80190c955",
+        "src/controls.rs": "a43921226bbd9d2ac30208306aa42271ad5a217b7a7b601c1a24bf7fd2978fa7",
+        "src/count_practice.rs": "af9e485a93ef84ffcf495359f7702f0dc9a032fc45e9422cf9230815547bc3dd",
+        "src/count_reference.rs": "2e9a9c645120f45f960e0a249b3d987df7e09eb5adf8f845da536fcbe92c7908",
+        "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+        "src/deviation_drills/catalogue.rs": "dcfb3c0baa9b43586f3261af997f1cd194806594f8576c05b75995cc2a834c40",
+        "src/deviation_drills/mod.rs": "215d49a12fe97e1097a575468e6d902c8e35d785d571573bf7ced77f8ddb5594",
+        "src/deviation_ui.rs": "27ce349d318112eda546a96cf72fb60318531f5234ef4824a85f25b828627ba2",
+        "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+        "src/engine.rs": "6f4fb30322b6d3d06eb3dc7174ec8eeb467d25d9f5d95da05f96e85339b8e837",
+        "src/ev.rs": "5ec4e1291be6484c7b2653638a5450337c35560c3c68f56936989c496f4d82f4",
+        "src/full_strategy_chart.rs": "1712431c756c6ade7f9b89a6e0c897847f83da83e1656be9252dd345d18e96d9",
+        "src/guide.rs": "fe7a174b498d5cb64173a62ae7a4f5fe623b9ef44e992578fd3aa5b9795dfb65",
+        "src/lib.rs": "8be3c406ab8ac0edfae9c667664cb105344602c66cdb300cdb0f25e2b3cc5d96",
+        "src/long_run_ev_codec.rs": "be1782f1326eeab0708ff93dc3de76486507ff36abcf6c71af081358f8d1b906",
+        "src/menu_ui.rs": "35fd12cbb4b282a8676dc0ddeda4923e476b171398cb05f295d4040846a9b4ea",
+        "src/persistence.rs": "199d731aecbc23f84e47455e61419dff7d536bc0ec22251f16328691676a9ef4",
+        "src/reference_studies.rs": "2c09f3038cb47fea63dd56b3b12485c64cc821b08e47eeb8aec2883f65c710c6",
+        "src/reference_studies_generated.rs": "535efe4c89fbf4b71bf662e197bfbe146c040168915da6d3df0e5cb355dc6de8",
+        "src/render.rs": "f3b865ea52a188aeb3061813a40f895f80fc42e9e05edefa834f50d47270bb54",
+        "src/resume_binding.rs": "02367a187d576d86faba02515c1d2d186878912ab148e6a839d51b827ddf0ae3",
+        "src/resume_private.rs": "0610f67842950d1097fdaf21952f115244d12986ba3b46744edb42abfb0900e8",
+        "src/resume_strings.rs": "624603b57cf27ccbcd14940ffb15297b825aae20ac77c3e895c6796bbdddbb0e",
+        "src/resume_ui.rs": "5f4320cad5c9a11b758a1d3ed695342abbee0a93a2bcb11554870ecf5a870474",
+        "src/round.rs": "6ef5727446e7737fe5c552ab2526f319f5af484b1256df0cb35840a142ef4841",
+        "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+        "src/screens.rs": "bea3f53d5b7bb29a56f1971a947c841807bb34072f1a5854ace715bbba2a4c5b",
+        "src/seats.rs": "881d1fdcd14420933dd3070b1f92646f2e6ad954d7c3a9182f3dda4855328f16",
+        "src/session_analysis.rs": "6875e53ebefcdb6f1dbd1a272202c038094d46ec400fc6c55997cadbec043f3c",
+        "src/session_metrics.rs": "09a1bdd234f4bfbb53ea82747b6d4f864ac421cb1f8f44a916212fb4d076e7d8",
+        "src/session_ui.rs": "58aaf64abcd17903174a831e05351f70d3e6213656800bca6b4abf9dce64f332",
+        "src/settings_ui.rs": "dfc504f2dfee2ccec2cccef6cdeda8d29646a1fb50f3d989fbcdc2679c10187f",
+        "src/simulation.rs": "a06d7e18eb3985828e33f319adff520ffe9f9d010e927c3e811cc8257082e592",
+        "src/simulation_chart.rs": "682c4e8657f85229e4f065609c571c033d89a60cc5ffaec493a76eaf07382f98",
+        "src/simulation_runtime.rs": "b827d6fb2b2d7561b2786413c35e08fd0ad36fa88e85d47452dd4b5e19c36432",
+        "src/simulation_ui.rs": "59cf4acd3031c4526f66b4c1295be8bf6e3f820de9c78ba6c7b56ac5fe8ae31b",
+        "src/split_ev.rs": "64ffab76faae150a4e474b0f15793053196500208c8c77988eab4a51877985f7",
+        "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+        "src/strategy_reference.rs": "53a1140baf9df155bf23f23e446a3a702e132b98b5341ffe764247effee52dc9",
+        "src/table.rs": "a65c4e6c15ee55609408d64d18a0570f172d160fdad017a6528221419a14917a",
+        "src/table_setup.rs": "5750d07a024a4598172f7532c9e210cc635a5dcaf8afcc70c113b0386111a462",
+        "src/text.rs": "345d2d7e0b1ab3ce4f1cef82b0ccd25685e325f181a80ca45d82cab94ed64552",
+        "src/training.rs": "e7d696e06806e27f7b2c651afa2b6f6d2c6eee4108b4ab41e909ca758ce33c5f",
+        "src/wager_practice.rs": "96f566cfd3149ff768ffe4261724547e52706f7dcbf885fcb9e5748cd5987f91",
+        "src/wager_ui.rs": "15240648110772e6f7d08fde654cf7a96093ce43d6b243512ec5e2c665d8ed94",
+        "src/widgets.rs": "95acb6919208619a30b2475c172a661926fefaaf3a5e004e8b8015e800722f10",
+        "src/wiki.rs": "4c9c4d6c4183becc01368eac123fe3ffe4a1131e6350f4c3184d750d309a8869"
+      },
+      "png_conversion": "macOS sips -s format png; native dimensions preserved; no scaling or image editing",
+      "recorded_study": {
+        "selection": {
+          "scenario": 3,
+          "plan": "HiLoRamp",
+          "horizon_index": 2
+        },
+        "starting_balance_cents": 100000,
+        "round_limit": 10000,
+        "completed_sessions": 10000,
+        "fixed_simulation_master_seed": 20261202
+      },
+      "images": {
+        "long-run-sticks3.png": "sticks3-graph.ppm",
+        "simulation-setup-sticks3.png": "sticks3-inputs.ppm",
+        "simulation-number-sticks3.png": "sticks3-number.ppm",
+        "simulation-reading-sticks3.png": "sticks3-help-2.ppm",
+        "long-run-sticks3-details.png": "sticks3-results-1.ppm",
+        "simulation-example-sticks3.png": "sticks3-results-1.ppm",
+        "simulation-actions-sticks3.png": "sticks3-actions.ppm",
+        "simulation-compare-sticks3.png": "sticks3-compare.ppm",
+        "menu-next-sticks3.png": "sticks3-menu-root-wrap.ppm",
+        "long-run-waveshare.png": "waveshare-graph.ppm",
+        "simulation-setup-waveshare.png": "waveshare-inputs.ppm",
+        "simulation-number-waveshare.png": "waveshare-number.ppm",
+        "simulation-reading-waveshare.png": "waveshare-help-2.ppm",
+        "long-run-waveshare-details.png": "waveshare-results-1.ppm",
+        "simulation-example-waveshare.png": "waveshare-results-1.ppm",
+        "simulation-actions-waveshare.png": "waveshare-actions.ppm",
+        "simulation-compare-waveshare.png": "waveshare-compare.ppm",
+        "menu-next-waveshare.png": "waveshare-menu-root-wrap.ppm"
+      },
+      "compatibility_entrypoint": {
+        "path": "examples/long_run_ev_screens.rs",
+        "sha256": "843697b8c95ff99526a496545d456e20b3cd84f760d1d3e1aeb3ad910ecb9ad0",
+        "behavior": "forwards directly to the canonical App capture"
+      }
+    }
   }
 }

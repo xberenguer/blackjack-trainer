@@ -31,7 +31,7 @@ A `>` opens another screen. A row showing a value, such as **Speed: Fast**, chan
 | Counting guide | Hi-Lo card tags, true count and a worked conversion. |
 | Betting guide | Wager steps, the example ramp and insurance. |
 | Count deviations | The index key and the Hi-Lo plays it explains. |
-| Expected results | Compare simulated bankrolls. Hold Blue or Left for Simulation Setup. Guide & details explains the selected example and outcomes. |
+| Expected results | Explore simulated balances. Grey/Right moves forward; Blue/Left moves back. Hold Blue/Left for Understand results, Compare & simulate, Explore graph or Back to graph. The Compare and Explore shortcuts reopen at the last choice. |
 | Controls | Six pages of table buttons, menu controls, opening shortcuts and chart navigation. |
 | Training modes | Off, Test, Coach and Guide, including Guide's manual wager suggestions. |
 
@@ -79,7 +79,7 @@ Both are available between hands and open with **Cancel selected**. Merely openi
 
 ## Menu gallery
 
-Current menus rendered by the game on both display sizes. [Image provenance](menu-screens.json)
+Earlier native menu captures on both display sizes, retained with their [capture-time provenance](menu-screens.json). The [Expected Results guide](long-run-ev-guide.md) shows the current task menus, numeric editor and next-choice preview.
 
 ### Main menu and Charts & guide
 

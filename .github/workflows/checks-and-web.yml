@@ -19,6 +19,8 @@ jobs:
         run: |
           python3 tools/check_docs.py
           python3 tools/verify_web_bundle.py
+      - name: Fetch checksum-pinned Rust dependencies
+        run: cargo fetch --locked
       - name: Check shared game and strategy logic
         run: cargo test --release --offline
       - name: Check StickS3 power-controller register handling
@@ -54,12 +56,14 @@ jobs:
           CARGO_TARGET_DIR: .build/ci-wasm
         run: |
           rustup toolchain install 1.93.0 --profile minimal --target wasm32v1-none
+          cargo +1.93.0 fetch --manifest-path browser/bridge/Cargo.toml --locked
           cargo +1.93.0 build --manifest-path browser/bridge/Cargo.toml --target wasm32v1-none --release --locked --offline
           cp .build/ci-wasm/wasm32v1-none/release/stardust_browser.wasm browser/stardust-rust.wasm
           node browser/tests/wasm.cjs
           node browser/tests/platform.cjs
           node browser/tests/settings.cjs
           node browser/tests/audio.cjs
+          node browser/tests/arrow-keys.mjs
           python3 tools/verify_web_bundle.py --write
           python3 tools/verify_web_bundle.py
       - uses: actions/configure-pages@v5

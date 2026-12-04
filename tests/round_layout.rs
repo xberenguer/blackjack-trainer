@@ -577,9 +577,15 @@ fn round_menu_keeps_seven_full_rows_and_scrolls_longer_lists() {
                     r.info.menu_top,
                     r.info.peek_row
                 ),
-                (row, 7, 0, false)
+                (
+                    row,
+                    7,
+                    stardust_blackjack::widgets::menu_window(7, usize::from(row), 7).first as u8,
+                    row == 6
+                )
             );
-            assert!(gold(&f, 132 + usize::from(row) * 34, 30) > 120);
+            let window = stardust_blackjack::widgets::menu_window(7, usize::from(row), 7);
+            assert!(gold(&f, 132 + (usize::from(row) - window.first) * 34, 30) > 120);
             tap(&mut a, Key::Grey);
             r.render(&a, &mut f);
         }
@@ -598,8 +604,9 @@ fn round_menu_keeps_seven_full_rows_and_scrolls_longer_lists() {
             r.render(&a, &mut f);
             assert_eq!(r.info.selected_row, row);
             assert_eq!(r.info.visible_rows, 7);
-            assert_eq!(r.info.menu_top, row.saturating_sub(6));
-            assert!(!r.info.peek_row);
+            let window = stardust_blackjack::widgets::menu_window(9, usize::from(row), 7);
+            assert_eq!(r.info.menu_top, window.first as u8);
+            assert_eq!(r.info.peek_row, window.wrap_hint);
             round_safe(&f);
             tap(&mut a, Key::Grey);
         }

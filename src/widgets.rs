@@ -15,6 +15,34 @@ pub const LINE: u16 = rgb(61, 49, 98);
 pub const GOLD: u16 = rgb(255, 255, 0);
 pub const WHITE: u16 = rgb(255, 255, 255);
 pub const MUTED: u16 = rgb(168, 155, 193);
+/// A menu keeps one complete upcoming choice below the selection. At the end,
+/// a separate complete row announces the first choice reached by wrapping.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct MenuWindow {
+    pub first: usize,
+    pub rows: usize,
+    pub wrap_hint: bool,
+}
+pub fn menu_window(count: usize, focus: usize, capacity: usize) -> MenuWindow {
+    if count == 0 || capacity == 0 {
+        return MenuWindow::default();
+    }
+    let focus = focus.min(count - 1);
+    let wrap_hint = count > 1 && focus == count - 1 && capacity > 1;
+    let rows = count.min(capacity - usize::from(wrap_hint));
+    let first = if wrap_hint {
+        count - rows
+    } else {
+        focus
+            .saturating_sub(capacity.saturating_sub(2))
+            .min(count.saturating_sub(capacity))
+    };
+    MenuWindow {
+        first,
+        rows,
+        wrap_hint,
+    }
+}
 pub(crate) fn cut_mark_position(rules: Rules, index: u8, left: i32, right: i32) -> i32 {
     let total = rules.total_cards() as i32;
     let cards = rules.player_cut_position(index) as i32;
@@ -61,11 +89,15 @@ impl Widgets<'_> {
     }
     pub fn footer(&mut self, text: &str) {
         self.frame.rect(0, 121, 240, 14, DARK);
+        let mut size = 10;
+        while size > 8 && text_width(text, size, false) > 232 {
+            size -= 1;
+        }
         self.label(
             (120, 124),
             text,
             TextStyle {
-                size: 10,
+                size,
                 bold: false,
                 color: MUTED,
                 align: Align::Center,
@@ -120,31 +152,46 @@ impl Widgets<'_> {
         let visible = if note.is_some() { 4 } else { 5 };
         let pitch = if note.is_some() { 19 } else { 18 };
         let focus = focus.min(items.len() - 1);
-        let top = focus
-            .saturating_sub(visible - 1)
-            .min(items.len().saturating_sub(visible));
-        for (i, item) in items.iter().enumerate().skip(top).take(visible) {
+        let window = menu_window(items.len(), focus, visible);
+        let top = window.first;
+        for (i, item) in items.iter().enumerate().skip(top).take(window.rows) {
             self.row(30 + (i - top) as i32 * pitch, item, focus == i, true);
+        }
+        if window.wrap_hint {
+            let mut next = Text::<128>::new();
+            let _ = write!(next, "Next: {}", items[0]);
+            self.row(30 + window.rows as i32 * pitch, next.as_str(), false, true);
         }
         if note.is_none() && items.len() > visible {
             let height = 89;
             let thumb = (height * visible as i32 / items.len() as i32).max(12);
-            let offset = (height - thumb) * top as i32 / (items.len() - visible) as i32;
+            let offset = (height - thumb) * top.min(items.len() - visible) as i32
+                / (items.len() - visible) as i32;
             self.frame.rect(236, 30, 2, height, LINE);
             self.frame.rect(236, 30 + offset, 2, thumb, MUTED);
         }
         self.scroll(items.len(), top, note);
         self.footer("GREY: NEXT   BLUE: SELECT");
     }
-    /// A clipped, fading next row indicates continuation without extra chrome.
+    /// A full, compact next-choice cue for custom four-row screens.
     pub fn peek(&mut self, next: &str) {
-        self.row(110, next, false, true);
-        for y in 110..121 {
-            let alpha = (55 + (y - 110) * 20).min(255) as u8;
-            for x in 8..232 {
-                self.frame.blend(x, y, BG, alpha);
-            }
+        let mut label = Text::<128>::new();
+        let _ = write!(label, "Next: {next}");
+        self.frame.rect(8, 109, 224, 11, PANEL);
+        let mut size = 10;
+        while size > 8 && text_width(label.as_str(), size, false) > 216 {
+            size -= 1;
         }
+        self.label(
+            (120, 111),
+            label.as_str(),
+            TextStyle {
+                size,
+                bold: false,
+                color: MUTED,
+                align: Align::Center,
+            },
+        );
     }
     /// Preserve explanatory notes in custom four-row viewports.
     pub fn scroll(&mut self, _count: usize, _top: usize, note: Option<&str>) {

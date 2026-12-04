@@ -266,7 +266,9 @@ fn ev(
         MUTED,
         false,
     );
-    if history.is_some() && v.complete() && available {
+    if history.is_some_and(|d| d.attempt.policy == Policy::HiLo) && v.complete() && available {
+        label(w, 8, 110, "Count-free EV; Hi-Lo graded separately", 9, MUTED, false)
+    } else if history.is_some() && v.complete() && available {
         let mut best = f64::NEG_INFINITY;
         for i in 0..5 {
             if v.evaluated_mask & (1 << i) != 0 {
@@ -432,6 +434,7 @@ fn count_result(w: &mut Widgets<'_>, a: Option<count_practice::Attempt>, history
 /// Drawing table advice/counts returns explicit aid bits; once viewed, the
 /// decision/checkpoint remains assisted even after that aid is switched off.
 pub fn draw(a: &mut App) {
+    if a.draw_simulation_compact() { return; }
     // The round compositor substitutes its own background for compact felt pixels.
     let background = if a.round_display {
         1
@@ -877,8 +880,8 @@ pub fn draw(a: &mut App) {
                 );
                 paragraph(&mut w, 66, d.explanation, 9, 1);
             }
-            w.row(82, "Play my choice", a.selected == 0, true);
-            w.row(102, "Use best action", a.selected == 1, true);
+            w.row(82, "Use best action", a.selected == 1, true);
+            w.row(102, "Play my choice", a.selected == 0, true);
             w.footer("GREY: NEXT   BLUE: PLAY")
         }
         View::ActionEv => {
@@ -1448,7 +1451,7 @@ pub fn draw(a: &mut App) {
                 &mut w,
                 32,
                 [
-                    "GREY tap: hit during your turn. BLUE tap: stand. Between rounds, GREY selects wager and BLUE deals.",
+                    "GREY: hit. BLUE: stand/deal. At results, GREY changes bet for one hand or reviews split hands.",
                     "At the table, hold GREY for the menu. In menus, hold GREY to go back. GREY moves, BLUE selects. Double, split and surrender come first.",
                     "At the table, hold BLUE to cycle Off, Test, Coach and Guide. Releasing a held button leaves the cards alone.",
                     "Count quizzes: GREY minus, BLUE plus; both submit once. Hold GREY cancels the question and goes back.",

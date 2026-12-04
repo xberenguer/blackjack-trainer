@@ -15,10 +15,11 @@ Hold Waveshare with both buttons on top. Left is the larger button.
 | Where you are | StickS3 Grey / Waveshare Right | StickS3 Blue / Waveshare Left |
 | --- | --- | --- |
 | Cut the shoe | Move the cut | Accept it |
-| Burn notice | Change the bet | Deal |
+| Burn notice | Stay here; in Guide, change the bet | Continue and deal |
 | Your turn | Hit | Stand |
 | Insurance offered | Switch between decline and take | Confirm your choice |
-| Between hands | Change the bet | Deal again |
+| Single-hand result | Change the bet | Deal again |
+| Split-hand results | Review the next hand | Deal again |
 | Menu | Move to the next row | Open the highlighted row |
 
 Press Blue or Left twice from the opening cut to deal your first hand. The dealer burns one unseen card between those presses. Later, the cut card marks when the dealer will finish the round and shuffle the next shoe.
@@ -40,6 +41,8 @@ Your cards sit below the dealer’s cards. Number cards use their rank, face car
 
 The default table uses six decks, 3:2 blackjack, dealer hits soft 17, double after split, and late surrender. Hold Blue or Left on the opening **Cut the Shoe** screen to choose one, six, or eight decks. Tap Grey or Right to change the deck count and Blue or Left to confirm. **Table → Current rules** shows what is active. **Table → Shoe info** shows deck count and depth. A different table can change the correct move, so use the in-game basic chart for the table you selected.
 
+[Table choices and bankroll](table-and-bankroll.md) explains the two cuts, the one-deck reserve, actual hand stakes, whole-round totals and how these practice settings compare with real table information.
+
 ## Look up a play
 
 Hold Grey or Right, then open **Charts & guide → Read a chart**. Tap Grey or Right to move through the lessons. Tap Blue or Left to open the table’s [Strategy charts](full-strategy-charts.md). On a chart, Grey or Right goes back and Blue or Left goes forward. Hold Blue or Left to switch between the full chart and six-row close-ups with the action key. Hold Grey or Right to return to Charts & guide.
@@ -59,6 +62,8 @@ Read a [basic strategy chart](basic-strategy.md) by finding your hand on the lef
 | Test | You play the hand first. The review appears after settlement. |
 | Coach | The trainer pauses a mistaken choice so you can keep it or use the recommended action. |
 | Guide | A wager suggestion appears before the deal. During play, Guide shows the recommended move, its reason, and both counts by default. |
+
+At **Coach Check**, **Use best action** is first and selected: press Blue or Left once to apply it. Grey or Right selects **Play my choice**. The original answer remains recorded either way.
 
 **Training → Strategy** chooses **Basic** or **Hi-Lo**. Mode controls when advice appears. Strategy controls what that advice is. Hi-Lo is the default policy. **Training → Live counts** lets you set the count display separately for regular play and Guide.
 
@@ -80,6 +85,6 @@ Under **Training → Progress**, review accuracy and first answers by skill. Att
 | Training → Advice & EV → Action EV | How do the game’s modelled action values compare in this decision? |
 | Charts & guide → Expected results | How did different betting and playing plans affect simulated balances under the same rules? |
 
-The [bankroll graphs](long-run-ev-guide.md) show the middle result and range of balances. Hold Blue or Left to [compare deck counts, starting bets and rules](long-run-comparisons.md), or choose **Guide & details** to read a worked example for the selected plan, the average gain or loss, and how often the balance fell below the minimum.
+The [bankroll graphs](long-run-ev-guide.md) show average and middle balances plus outcome ranges. **Understand results** opens the numerical summary; Blue/Left opens **Topics**, including **Why the lines move**. **Compare & simulate** opens three instant example plans, with [table and length choices](long-run-comparisons.md) shown separately from your own custom simulation inputs.
 
 The screenshots in this guide are native application renders. [Artwork, font and audio provenance](asset-provenance.md) continues to apply to the rendered resources.

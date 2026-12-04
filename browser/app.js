@@ -11,9 +11,9 @@
     OpeningDecks: ['Grey changes decks · Blue confirms', 'Hold Grey to cancel'],
     ChartGuide: ['Grey shows the next lesson · Blue opens the strategy chart', 'Hold Grey for Charts & guide'],
     FullStrategyChart: ['Grey shows the previous chart or page · Blue shows the next', 'Hold Grey for Charts & guide · Hold Blue for zoom or overview'],
-    LongRunEv: ['Grey changes plan · Blue changes round limit', 'Hold Grey for Charts & guide · Hold Blue for simulation setup'],
-    LongRunEvSetup: ['Grey moves to the next option · Blue selects it', 'Hold Grey to return to the graph'],
-    LongRunEvDetails: ['Grey shows the next guide page · Blue returns to setup', 'Hold Grey to return to setup']
+    LongRunEv: ['← previous point · → next point · Blue previous / Grey next', 'Hold Blue / ← for chart actions · Hold Grey / → for Charts & guide'],
+    LongRunEvSetup: ['Grey moves to the next option · Blue selects it', 'Hold Grey to go back'],
+    LongRunEvDetails: ['Grey changes page or opens run actions · Blue goes back', 'Hold Grey for chart actions']
   };
   let shownControls;
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -24,6 +24,8 @@
   const sources = new Map();
   const { JournalHost } = await import('./journal-host.js');
   const { journalCodec } = await import('./journal-codec.js');
+  const { createArrowKeys } = await import('./arrow-keys.js');
+  let arrowKeys;
   let wasm, journal, audio, active, activeCue = 0, lastStatus = '', lastVolume = 20, lastSoundMask = 7;
   let busy = false, lastPresented, lastRetry = 0;
   const inputs = [];
@@ -127,6 +129,7 @@
   function cancel() {
     if (!wasm) return;
     sources.clear();
+    arrowKeys?.cancel();
     inputs.length = 0;
     inputs.push({cancel:true});
   }
@@ -163,13 +166,11 @@
     await journal.boot();
     attach(document.getElementById('blue'), 1);
     attach(document.getElementById('grey'), 2);
-    document.addEventListener('keydown', e => {
-      const bit = e.key === 'ArrowLeft' ? 2 : e.key === 'ArrowRight' ? 1 : 0;
-      if (bit) { e.preventDefault(); if (!e.repeat) setSource(`key:${e.key}`, bit, true); }
-    });
-    document.addEventListener('keyup', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSource(`key:${e.key}`, 0, false); }
-    });
+    // Use the acknowledged visible view. Cache each press through its release,
+    // even if a hold or a queued journal transition changes that view meanwhile.
+    arrowKeys = createArrowKeys(() => info().view, setSource);
+    document.addEventListener('keydown', event => arrowKeys.keydown(event));
+    document.addEventListener('keyup', event => arrowKeys.keyup(event));
     window.addEventListener('blur', cancel);
     document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
     // Every visible transition is rendered in Rust, publicly committed, then presented.

@@ -377,7 +377,7 @@ fn single_deck_play_is_graded_using_the_selected_deck_count() {
 }
 
 #[test]
-fn long_run_scenario_settings_preserve_live_play_and_report_focus() {
+fn simulation_inputs_preserve_live_play_and_keep_graph_actions_separate() {
     let mut app = App::new_sticks3(334);
     app.event(NEXT_PAGE);
     let live = (
@@ -387,54 +387,33 @@ fn long_run_scenario_settings_preserve_live_play_and_report_focus() {
         app.game.bankroll,
     );
     navigation::path(&mut app, &["Charts & guide", "Expected results"]);
-    app.event(PREVIOUS_PAGE);
-    app.event(PREVIOUS_PAGE);
-    app.event(NEXT_PAGE);
     app.render();
     let original = app.frame.pixels;
     app.event(Event::Hold(Key::Blue));
+    assert_eq!(app.menu_item(), "Understand results");
+    navigation::choose(&mut app, "Compare & simulate");
+    navigation::choose(&mut app, "Your simulation");
+    navigation::choose(&mut app, "Table");
+    let original_draft = app.simulation_draft();
+    navigation::choose(&mut app, "Decks");
+    assert_ne!(
+        app.simulation_draft().rules.decks,
+        original_draft.rules.decks
+    );
+    navigation::choose(&mut app, "Rules preset");
+    assert_ne!(
+        app.simulation_draft().rules.profile,
+        original_draft.rules.profile
+    );
+    app.event(BACK);
+    app.event(BACK);
+    app.event(BACK);
     assert_eq!(app.view_name(), "LongRunEvSetup");
-    assert_eq!(app.menu_item(), "Decks");
-    app.event(NEXT_PAGE);
-    app.event(NEXT_PAGE);
-    app.event(PREVIOUS_PAGE);
-    assert_eq!(app.menu_item(), "Starting bet");
-    app.event(NEXT_PAGE);
-    app.event(NEXT_PAGE);
+    assert_eq!(app.menu_item(), "Understand results");
     app.event(BACK);
     assert_eq!(app.view_name(), "LongRunEv");
-    assert_eq!(app.focus(), 2);
     app.render();
-    assert_ne!(app.frame.pixels, original);
-    app.event(Event::Hold(Key::Blue));
-    navigation::choose(&mut app, "Rules");
-    app.event(PREVIOUS_PAGE);
-    assert_eq!(app.menu_item(), "Guide & details");
-    app.event(NEXT_PAGE);
-    assert_eq!(app.view_name(), "LongRunEvDetails");
-    app.render();
-    let outcomes = app.frame.pixels;
-    app.event(PREVIOUS_PAGE);
-    app.render();
-    assert_ne!(app.frame.pixels, outcomes);
-    app.event(BACK);
-    assert_eq!(app.view_name(), "LongRunEvSetup");
-    assert_eq!(app.menu_item(), "Guide & details");
-    navigation::choose(&mut app, "Rules");
-    for _ in 0..3 {
-        app.event(NEXT_PAGE);
-    }
-    app.event(BACK);
-    app.event(Event::Hold(Key::Blue));
-    app.event(NEXT_PAGE);
-    app.event(PREVIOUS_PAGE);
-    app.event(NEXT_PAGE);
-    navigation::choose(&mut app, "Back");
-    app.render();
-    assert!(
-        app.frame.pixels == original,
-        "original scenario was not restored"
-    );
+    assert_eq!(app.frame.pixels, original);
     assert_eq!(
         live,
         (
@@ -675,15 +654,14 @@ fn simulation_guide_pages_wrap_and_preserve_the_selected_report() {
                     app.game.bankroll,
                 );
                 navigation::path(&mut app, &["Charts & guide", "Expected results"]);
-                app.event(PREVIOUS_PAGE);
-                app.event(PREVIOUS_PAGE);
-                app.event(NEXT_PAGE);
                 app.render();
                 let report = app.frame.pixels;
                 app.event(Event::Hold(Key::Blue));
-                navigation::choose(&mut app, "Guide & details");
+                navigation::choose(&mut app, "Understand results");
+                app.event(NEXT_PAGE);
+                navigation::choose(&mut app, "Read the graph");
                 let mut pages = Vec::new();
-                for _ in 0..5 {
+                for _ in 0..6 {
                     app.render();
                     assert!(!pages.contains(&app.frame.pixels));
                     pages.push(app.frame.pixels);
@@ -694,8 +672,9 @@ fn simulation_guide_pages_wrap_and_preserve_the_selected_report() {
                 app.event(NEXT_PAGE);
                 assert_eq!(
                     (app.view_name(), app.menu_item()),
-                    ("LongRunEvSetup", "Guide & details")
+                    ("LongRunEvSetup", "Results")
                 );
+                app.event(BACK);
                 app.event(BACK);
                 app.render();
                 assert_eq!(app.frame.pixels, report);

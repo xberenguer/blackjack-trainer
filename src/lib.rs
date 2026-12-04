@@ -52,7 +52,12 @@ pub mod resume_binding;
 pub mod resume_private;
 pub mod resume_ui;
 
-mod long_run_ev;
+mod long_run_ev_codec;
+pub mod simulation;
+pub mod simulation_chart;
+pub mod simulation_ui;
+pub mod simulation_runtime;
+pub mod reference_studies;
 pub mod session_analysis;
 pub mod session_metrics;
 mod wiki;

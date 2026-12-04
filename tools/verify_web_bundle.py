@@ -12,7 +12,9 @@ def inputs():
   for name in ['Cargo.toml','Cargo.lock']:
    p=ROOT/folder/name
    if p.is_file():files.add(p)
- files.update(ROOT/'browser'/p for p in ['index.html','app.js','style.css','journal-host.js','journal-codec.js','build.py'])
+ files.update(ROOT/'browser'/p for p in ['index.html','app.js','arrow-keys.js','style.css','journal-host.js','journal-codec.js','build.py'])
+ # WASM imports this shared platform owner by path outside browser/bridge/src.
+ files.add(ROOT/'firmware/src/simulation_host.rs')
  assert all(p.is_file() and not p.is_symlink() for p in files)
  return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(files)}
 def main():

@@ -120,9 +120,6 @@ fn chord(y: i32, h: i32) -> i32 {
     }
 }
 
-const EV_CAPTIONS: [(i32, u8); 2] = [(93, 16), (112, 16)];
-const EV_PLOT: (i32, i32, i32, i32) = (53, 206, 307, 129);
-const EV_ROUNDS_Y: i32 = 338;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LayoutInfo {
     pub native_table: bool,
@@ -215,11 +212,24 @@ impl RoundRenderer {
         self.compose_canvas(source, frame, 29);
         self.footer(frame, hint);
     }
+    pub fn render_with_simulation(&mut self, app: &App, report: &crate::simulation::Report, frame: &mut RoundCanvas) {
+        if app.view != View::LongRunEv || report.point_count == 0 { self.render(app,frame); return; }
+        frame.set_background(app.background); self.card_back=app.card_back;
+        self.info=LayoutInfo::default();
+        app.simulation_paint(report,true,|command|match command{
+            crate::simulation_chart::Paint::Rect{x,y,w,h,color}=>frame.rect(x,y,w,h,color),
+            crate::simulation_chart::Paint::Text{cx,y,text,size,color,bold,max_width,..}=>{self.text(frame,cx,y,text,size,color,bold,max_width);}
+        });
+    }
     pub fn render(&mut self, app: &App, frame: &mut RoundCanvas) {
         frame.set_background(app.background);
         self.card_back = app.card_back;
         frame.clear();
         self.info = LayoutInfo::default();
+        if app.paint_simulation_ui(true, |command| match command {
+            crate::simulation_chart::Paint::Rect{x,y,w,h,color}=>frame.rect(x,y,w,h,color),
+            crate::simulation_chart::Paint::Text{cx,y,text,size,color,bold,max_width,..}=>{self.text(frame,cx,y,text,size,color,bold,max_width);}
+        }) { return; }
         // The shared controller owns labels, capability rows and semantic-to-
         // visual selection. The round target only composes that single model.
         if let Some(spec) = app.menu_spec() {
@@ -229,6 +239,7 @@ impl RoundRenderer {
             }
             self.info.shared_menu = true;
             self.info.selected_row = spec.selected as u8;
+            let subtitle=if spec.subtitle_text.as_str().is_empty(){spec.subtitle}else{Some(spec.subtitle_text.as_str())};
             let body = if spec.details.as_str().is_empty() {
                 spec.body
             } else {
@@ -238,7 +249,7 @@ impl RoundRenderer {
                 self.confirmation_menu(
                     frame,
                     spec.title,
-                    spec.subtitle,
+                    subtitle,
                     body,
                     &labels[..spec.len],
                     spec.selected,
@@ -250,7 +261,7 @@ impl RoundRenderer {
                     spec.title,
                     &labels[..spec.len],
                     spec.selected,
-                    spec.subtitle,
+                    subtitle,
                 );
             }
             // Translate the controller's exact action hint, including read-only
@@ -289,7 +300,7 @@ impl RoundRenderer {
                 );
                 self.footer(frame, "RIGHT: CHANGE   LEFT: SET");
             }
-            View::LongRunEv | View::LongRunEvDetails => self.long_run_ev(app, frame),
+            View::LongRunEv | View::LongRunEvDetails => {},
             View::ChartGuide => {
                 crate::wiki::paint_chart(app.page, app.game.rules, true, |command| match command {
                     crate::full_strategy_chart::Paint::Rect { x, y, w, h, color } => {
@@ -521,163 +532,6 @@ impl RoundRenderer {
     fn heading(&self, f: &mut RoundCanvas, s: &str) {
         self.text(f, 233, 65, s, 32, GOLD, true, 330);
     }
-    fn long_run_ev(&self, app: &App, f: &mut RoundCanvas) {
-        use crate::long_run_ev::{LEGEND, Report, decode_selection};
-
-        let details = app.view == View::LongRunEvDetails;
-        let assumptions = details && app.selected == 4;
-        let (plan, horizon) = if details {
-            decode_selection(app.page)
-        } else {
-            (app.selected, app.page)
-        };
-        let title = if details && app.selected == 0 {
-            "USE THIS GRAPH  1/5"
-        } else if details && app.selected == 1 {
-            "READ THE LINES  2/5"
-        } else if details && app.selected == 2 {
-            "WORKED EXAMPLE  3/5"
-        } else if assumptions {
-            "ASSUMPTIONS  5/5"
-        } else if details {
-            "OUTCOMES  4/5"
-        } else {
-            "SIMULATION"
-        };
-        self.text(f, 233, 58, title, 32, GOLD, true, 310);
-        let Some(report) = Report::new(app.long_run_scenario, plan, horizon) else {
-            self.text(
-                f,
-                233,
-                142,
-                "Simulation data unavailable",
-                20,
-                WHITE,
-                false,
-                350,
-            );
-            return;
-        };
-        let sessions = report.sessions();
-        let limit = report.limit();
-        for ((y, size), caption) in EV_CAPTIONS
-            .into_iter()
-            .zip([sessions.as_str(), limit.as_str()])
-        {
-            self.text(f, 233, y, caption, size, MUTED, false, 340);
-        }
-        self.text(
-            f,
-            233,
-            130,
-            report.method_name().as_str(),
-            25,
-            WHITE,
-            true,
-            356,
-        );
-        if details {
-            self.text(
-                f,
-                233,
-                165,
-                report.context().as_str(),
-                17,
-                MUTED,
-                false,
-                350,
-            );
-            if app.selected < 3 {
-                for (row, line) in report.reading_help(app.selected).iter().enumerate() {
-                    let text = physical_hint(line.as_str());
-                    self.text(
-                        f,
-                        233,
-                        202 + row as i32 * 33,
-                        text.as_str(),
-                        21,
-                        if row == 0 && app.selected == 2 {
-                            GOLD
-                        } else {
-                            WHITE
-                        },
-                        row == 0 && app.selected == 2,
-                        379,
-                    );
-                }
-                self.footer(f, "RIGHT: PAGE   LEFT: SETUP");
-                return;
-            }
-            for (row, line) in report.details(assumptions).iter().enumerate() {
-                self.text(
-                    f,
-                    233,
-                    204 + row as i32 * 40,
-                    line.as_str(),
-                    21,
-                    if row == 0 { GOLD } else { WHITE },
-                    row == 0,
-                    379,
-                );
-            }
-            self.footer(f, "RIGHT: PAGE   LEFT: SETUP");
-            return;
-        }
-        self.text(f, 233, 158, report.median().as_str(), 24, GOLD, true, 356);
-        self.text(
-            f,
-            233,
-            185,
-            report.context().as_str(),
-            17,
-            MUTED,
-            false,
-            356,
-        );
-
-        let (left, top, width, height) = EV_PLOT;
-        report.plot(EV_PLOT, |x, y, width, height, color| {
-            f.rect(x, y, width, height, color);
-        });
-        report.axes(top, height, 15, |y, tick| {
-            self.text(f, 397, y, tick, 14, MUTED, false, 68);
-        });
-        let end = report.endpoint();
-        let end_width = text_width(end.as_str(), 14, false);
-        self.text(f, left + 5, EV_ROUNDS_Y, "0", 14, MUTED, false, 16);
-        self.text(
-            f,
-            left + width - end_width / 2,
-            EV_ROUNDS_Y,
-            end.as_str(),
-            14,
-            MUTED,
-            false,
-            130,
-        );
-        for (index, (label, color, line)) in LEGEND.into_iter().enumerate() {
-            let x = 55 + index as i32 * 93;
-            f.rect(
-                x,
-                365 + 2 * i32::from(line),
-                14,
-                if line { 3 } else { 8 },
-                color,
-            );
-            self.text(f, x + 52, 361, label, 14, WHITE, false, 73);
-        }
-        self.text(
-            f,
-            233,
-            386,
-            "RIGHT: PLAN   LEFT: ROUNDS",
-            16,
-            MUTED,
-            false,
-            285,
-        );
-        self.text(f, 233, 409, "HOLD LEFT: SETUP", 15, MUTED, false, 240);
-    }
     fn footer(&self, f: &mut RoundCanvas, s: &str) {
         self.text(f, 233, 400, s, 16, MUTED, false, 280);
     }
@@ -775,15 +629,19 @@ impl RoundRenderer {
             a.result_hand
         }
         .min(g.hand_count.saturating_sub(1));
-        let bet = if g.between_rounds() || g.hand_count == 0 {
+        let bet = if g.phase == Phase::Result && g.hand_count > 0 {
+            g.hands[hand_index].bet
+        } else if g.between_rounds() || g.hand_count == 0 {
             g.selected_bet
         } else {
             g.hands[hand_index].bet
         };
         s.clear();
         let _ = write!(s, "BET {}", Cash(bet, false));
-        let px = self.text(f, 233, 428, s.as_str(), 24, WHITE, true, 240);
-        self.info.wager_rect = rendered_rect(233, 428, s.as_str(), px, true);
+        let bet_y = if g.phase == Phase::Result { 421 } else { 428 };
+        let bet_size = if g.phase == Phase::Result { 20 } else { 24 };
+        let px = self.text(f, 233, bet_y, s.as_str(), bet_size, WHITE, true, 240);
+        self.info.wager_rect = rendered_rect(233, bet_y, s.as_str(), px, true);
         let count_setting = a.active_count_display();
         let showing_count =
             count_setting != 0 && queued.is_none() && !(g.extra_seats > 0 && a.reveal.is_some());
@@ -1007,7 +865,7 @@ impl RoundRenderer {
         if queued.is_some() {
             return;
         }
-        if skipped > 0 || dealer_skipped > 0 {
+        if (skipped > 0 || dealer_skipped > 0) && g.phase != Phase::Result {
             s.clear();
             if skipped > 0 {
                 let _ = write!(s, "+{} EARLIER PLAYER CARDS", skipped);
@@ -1158,22 +1016,41 @@ impl RoundRenderer {
             }
         } else if g.phase == Phase::Result {
             s.clear();
-            let _ = write!(s, "{}  {}", outcome(h.outcome), Cash(g.round_net, true));
+            if g.hand_count > 1 {
+                let _ = write!(s, "HAND {}/{}  ", hand_index + 1, g.hand_count);
+            }
+            let hand_net = h.returned - h.bet;
+            let _ = write!(s, "{}  {}", outcome(h.outcome), Cash(hand_net, true));
+            if skipped > 0 || dealer_skipped > 0 {
+                let _ = write!(s, " / +{} earlier cards", skipped + dealer_skipped);
+            }
             self.text(
                 f,
                 233,
-                if predeal.is_some() { 316 } else { 323 },
+                315,
                 s.as_str(),
-                if predeal.is_some() { 20 } else { 27 },
-                if g.round_net >= 0 { GREEN } else { RED },
+                if predeal.is_some() { 17 } else { 20 },
+                if hand_net >= 0 { GREEN } else { RED },
                 true,
                 350,
             );
+            s.clear();
+            let _ = write!(s, "ROUND {}", Cash(g.round_net, true));
+            if g.insured {
+                let insurance_net = if g.dealer.natural() { g.insurance * 2 } else { -g.insurance };
+                let _ = write!(s, " / INS {}", Cash(insurance_net, true));
+            }
+            self.text(f, 233, if predeal.is_some() { 336 } else { 341 }, s.as_str(),
+                if predeal.is_some() { 12 } else { 16 },
+                if g.round_net >= 0 { GREEN } else { RED }, true, 350);
             if let Some(hint) = predeal.as_ref() {
                 let line = hint.line();
                 let px = self.text(f, 233, 351, line.as_str(), 16, GOLD, true, 338);
                 self.info.guide_wager_rect = rendered_rect(233, 351, line.as_str(), px, true);
             }
+            self.text(f, 233, 450,
+                if g.hand_count > 1 { "RIGHT: HAND   LEFT: DEAL" } else { "RIGHT: BET   LEFT: DEAL" },
+                9, MUTED, false, 166);
         } else if g.phase == Phase::Dealer {
             self.text(f, 233, 323, "DEALER PLAYS", 18, GOLD, true, 330);
         } else if g.phase == Phase::OtherPlayers && seat_view.is_none() {
@@ -1288,11 +1165,10 @@ impl RoundRenderer {
         }
         let focus = focus.min(items.len().saturating_sub(1));
         let visible = 7;
-        let top = focus
-            .saturating_sub(visible - 1)
-            .min(items.len().saturating_sub(visible));
+        let window=widgets::menu_window(items.len(),focus,visible);
+        let top=window.first;
         self.info.menu_top = top as u8;
-        for (row, i) in (top..items.len()).take(visible).enumerate() {
+        for (row, i) in (top..items.len()).take(window.rows).enumerate() {
             let y = 131 + row as i32 * 34;
             let active = i == focus;
             let width = 390.min(chord(y, 32));
@@ -1313,10 +1189,16 @@ impl RoundRenderer {
             );
             self.info.visible_rows += 1;
         }
+        if window.wrap_hint {
+            let y=131+window.rows as i32*34;let width=390.min(chord(y,32));let mut next=Text::<128>::new();let _=write!(next,"Next: {}",items[0]);
+            f.rect(233-width/2,y,width,32,PANEL);
+            self.text(f,233,y+6,next.as_str(),21,MUTED,false,width-22);
+            self.info.visible_rows+=1;self.info.peek_row=true;
+        }
         if items.len() > visible {
             let height = 180;
             let thumb = (height * visible as i32 / items.len() as i32).max(12);
-            let offset = (height - thumb) * top as i32 / (items.len() - visible) as i32;
+            let offset = (height - thumb) * top.min(items.len()-visible) as i32 / (items.len() - visible) as i32;
             f.rect(435, 150, 2, height, widgets::LINE);
             f.rect(435, 150 + offset, 2, thumb, MUTED);
         }
@@ -1418,7 +1300,7 @@ impl RoundRenderer {
         self.text(f, 233, 104, page_label.as_str(), 15, MUTED, false, 160);
         let s = match page {
             0 => {
-                "RIGHT: hit during your turn. LEFT: stand. Between rounds, RIGHT selects the wager and LEFT deals."
+                "RIGHT: hit. LEFT: stand/deal. At results, RIGHT changes bet for one hand or reviews split hands."
             }
             1 => {
                 "At the table, hold RIGHT for the menu. In menus, hold RIGHT to go back. RIGHT moves, LEFT selects. Double, split and surrender come first."
@@ -1612,38 +1494,4 @@ fn physical_hint(source: &str) -> Text<512> {
         }
     }
     out
-}
-
-#[cfg(test)]
-mod long_run_layout_tests {
-    use super::*;
-    use crate::long_run_ev::{DEFAULT_SCENARIO, HORIZON_COUNT, Report};
-
-    #[test]
-    fn cohort_and_round_endpoints_fit_their_entire_circular_chord() {
-        for horizon in 0..HORIZON_COUNT {
-            let report = Report::new(DEFAULT_SCENARIO, 2, horizon).unwrap();
-            let sessions = report.sessions();
-            let limit = report.limit();
-            for ((y, px), label) in EV_CAPTIONS
-                .into_iter()
-                .zip([sessions.as_str(), limit.as_str()])
-            {
-                assert!(text_width(label, px, false) <= chord(y, text_height(label, px, false)));
-            }
-            let (left, top, width, height) = EV_PLOT;
-            let end = report.endpoint();
-            let end_width = text_width(end.as_str(), 14, false);
-            let end_cx = left + width - end_width / 2;
-            for (dx, label) in [(left + 5, "0"), (end_cx, end.as_str())] {
-                let label_height = text_height(label, 14, false);
-                assert!(
-                    text_width(label, 14, false)
-                        <= chord(EV_ROUNDS_Y, label_height) - 2 * (dx - 233).abs()
-                );
-                assert!(EV_ROUNDS_Y + label_height < 361);
-            }
-            assert!(top + height <= EV_ROUNDS_Y);
-        }
-    }
 }

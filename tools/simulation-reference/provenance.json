@@ -1,0 +1,1215 @@
+{
+  "schema": 1,
+  "format": "BJSR1",
+  "graphs": 675,
+  "curves": 135,
+  "records": 120,
+  "fields": [
+    "p10",
+    "p25",
+    "median",
+    "p75",
+    "p90",
+    "mean",
+    "below_minimum_count"
+  ],
+  "starting_bankroll_cents": 100000,
+  "master_seed": 20261202,
+  "horizons": [
+    100,
+    1000,
+    10000,
+    100000,
+    1000000
+  ],
+  "profiles": [
+    0,
+    1,
+    3,
+    4,
+    5
+  ],
+  "decks": [
+    1,
+    6,
+    8
+  ],
+  "base_cents": [
+    500,
+    1000,
+    2500
+  ],
+  "unpacked_bytes": 171555,
+  "compressed_bytes": 118175,
+  "record_payload_bytes": 160120,
+  "precision": "All five quantiles and means use nearest cent, ties to even. Endpoint SE is nearest cent. Counts and round indices are exact. Intermediate SE and ahead counts are unavailable in firmware; full values remain in the audited inputs and independent oracle.",
+  "cohorts": "Profile0 horizons<=10000 use10000 sessions; all other graphs use1000. Zoom never changes a selected graph's cohort.",
+  "source_metadata": {
+    "production": {
+      "status": "COMPLETE production native replay; independent endpoint validation pending",
+      "samples_per_curve": 1000,
+      "rules_profile_ids": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "decks": [
+        1,
+        6,
+        8
+      ],
+      "base_cents": [
+        500,
+        1000,
+        2500
+      ],
+      "plans": [
+        "basic_flat",
+        "hilo_flat",
+        "hilo_ramp"
+      ],
+      "horizons": [
+        100,
+        1000,
+        10000,
+        100000,
+        1000000
+      ],
+      "grid": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58,
+        60,
+        62,
+        64,
+        66,
+        68,
+        70,
+        72,
+        74,
+        76,
+        78,
+        80,
+        82,
+        84,
+        86,
+        88,
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300,
+        320,
+        340,
+        360,
+        380,
+        400,
+        420,
+        440,
+        460,
+        480,
+        500,
+        520,
+        540,
+        560,
+        580,
+        600,
+        620,
+        640,
+        660,
+        680,
+        700,
+        720,
+        740,
+        760,
+        780,
+        800,
+        820,
+        840,
+        860,
+        880,
+        900,
+        920,
+        940,
+        960,
+        980,
+        1000,
+        1200,
+        1400,
+        1600,
+        1800,
+        2000,
+        2200,
+        2400,
+        2600,
+        2800,
+        3000,
+        3200,
+        3400,
+        3600,
+        3800,
+        4000,
+        4200,
+        4400,
+        4600,
+        4800,
+        5000,
+        5200,
+        5400,
+        5600,
+        5800,
+        6000,
+        6200,
+        6400,
+        6600,
+        6800,
+        7000,
+        7200,
+        7400,
+        7600,
+        7800,
+        8000,
+        8200,
+        8400,
+        8600,
+        8800,
+        9000,
+        9200,
+        9400,
+        9600,
+        9800,
+        10000,
+        12000,
+        14000,
+        16000,
+        18000,
+        20000,
+        22000,
+        24000,
+        26000,
+        28000,
+        30000,
+        32000,
+        34000,
+        36000,
+        38000,
+        40000,
+        42000,
+        44000,
+        46000,
+        48000,
+        50000,
+        52000,
+        54000,
+        56000,
+        58000,
+        60000,
+        62000,
+        64000,
+        66000,
+        68000,
+        70000,
+        72000,
+        74000,
+        76000,
+        78000,
+        80000,
+        82000,
+        84000,
+        86000,
+        88000,
+        90000,
+        92000,
+        94000,
+        96000,
+        98000,
+        100000,
+        120000,
+        140000,
+        160000,
+        180000,
+        200000,
+        220000,
+        240000,
+        260000,
+        280000,
+        300000,
+        320000,
+        340000,
+        360000,
+        380000,
+        400000,
+        420000,
+        440000,
+        460000,
+        480000,
+        500000,
+        520000,
+        540000,
+        560000,
+        580000,
+        600000,
+        620000,
+        640000,
+        660000,
+        680000,
+        700000,
+        720000,
+        740000,
+        760000,
+        780000,
+        800000,
+        820000,
+        840000,
+        860000,
+        880000,
+        900000,
+        920000,
+        940000,
+        960000,
+        980000,
+        1000000
+      ],
+      "points_per_curve": 231,
+      "master_seed": 20261202,
+      "seed_algorithm": "Exact native seed(id), same first1000 source seeds for all curves, IDs1..1000",
+      "starting_bankroll_cents": 100000,
+      "table_minimum": "Selected base bet",
+      "table_maximum_cents": 50000,
+      "reloads": false,
+      "stopping_rule": "Carry settled ending bankroll forward after it cannot fund selected base bet; never downscale below base.",
+      "single_deck": "Actual solo reserve-limited marker20/52; basic plays and declined insurance for every plan. Counted spread changes bets only; no playing indices.",
+      "shoe_games": "6/8 decks,75percentmarker,one unseen burn,solo. Named BJA2018 shoe indices for Hi-Lo plans.",
+      "profile_order": "0H17/DAS/LS/3:2,1S17/DAS/LS/3:2,3H17/DAS/noLS/3:2,4H17/noDAS/LS/3:2,5H17/DAS/LS/6:5",
+      "ramp": "[1,2,4,8,12] base units at integer TC<=0,+1,+2,+3,+4orhigher; affordable whole units and table max apply.",
+      "numeric_sources_sha256": {
+        "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+        "src/cards.rs": "f1208d46f9eba2b095a1b6a0442f6c7efab37bc0ebeaed7c9543b1d80190c955",
+        "src/engine.rs": "6f4fb30322b6d3d06eb3dc7174ec8eeb467d25d9f5d95da05f96e85339b8e837",
+        "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+        "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+        "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+        "src/wager_practice.rs": "f86d8a273dabdf52aae233a0daf5635e8a44c7d6869047c4800e1482e9526efe"
+      },
+      "runner_source_sha256": "ac494bb5377580b6711744c3c947b8500028e930a2b55164f2d2f3efb21dc8b4",
+      "runner_binary_sha256": "d1a92c0e6b2834ddde197ea6bfc7e495597219fed988fb9cdc6c088c4f683aeb",
+      "compiler": "rustc 1.93.0 (254b59607 2026-01-19)",
+      "host_architecture": "arm64",
+      "started_utc": "2026-12-03T05:09:24.120164+00:00",
+      "cases": [
+        {
+          "id": "1d-5-profile0",
+          "decks": 1,
+          "base_cents": 500,
+          "profile_id": 0,
+          "seconds": 111.05530591700517,
+          "actual_rounds": 765327364,
+          "files": {
+            "1d-5-profile0/final-checkpoints.csv": "3afe655e5d7a163ae74e3386e5bde2ace860bc56179314d64ae64b135fb46878",
+            "1d-5-profile0/final-distribution.csv": "88e6e1ba6a2d864b70c6f801d1903a1e0cd8ad35dfa2258d536aa9367c5799b5",
+            "1d-5-profile0/final-endings.csv": "e66b22264305044d15ba15dffd1f31afc13ed3df670041b8f0a518dfdf163815"
+          }
+        },
+        {
+          "id": "1d-10-profile0",
+          "decks": 1,
+          "base_cents": 1000,
+          "profile_id": 0,
+          "seconds": 64.26842812501127,
+          "actual_rounds": 419949804,
+          "files": {
+            "1d-10-profile0/final-checkpoints.csv": "6ba91f6b261ce32a499e182cc1b2c3a836690f33d801c21829810014226c0c44",
+            "1d-10-profile0/final-distribution.csv": "fc5fa7f237d0af9e6a934772ac1d986aa3559951b77f7b1aefae9932ddaa50aa",
+            "1d-10-profile0/final-endings.csv": "e00c60cb38a44a214caf2788c5600ec278363cfc9131461b4a605fc3c6e8b700"
+          }
+        },
+        {
+          "id": "1d-25-profile0",
+          "decks": 1,
+          "base_cents": 2500,
+          "profile_id": 0,
+          "seconds": 20.965012375003425,
+          "actual_rounds": 159338269,
+          "files": {
+            "1d-25-profile0/final-checkpoints.csv": "2e925af21712d41e9e8d6376c5cd80bd99e4aa2d05a44d519f8d7281e293cf5b",
+            "1d-25-profile0/final-distribution.csv": "f1d019c69911f2c820927ad1bfc0b445da0a8f950354796bd6e6d16b86d04df5",
+            "1d-25-profile0/final-endings.csv": "b9424b98b5757476d94f51b670f635b16f107c814e40d95962c0980e94dac825"
+          }
+        },
+        {
+          "id": "6d-5-profile0",
+          "decks": 6,
+          "base_cents": 500,
+          "profile_id": 0,
+          "seconds": 98.59859479199804,
+          "actual_rounds": 453442543,
+          "files": {
+            "6d-5-profile0/final-checkpoints.csv": "e05e358cf9c45a49488d1ad4abd6f420971c821fa3b9bc4da48ea976df512aa3",
+            "6d-5-profile0/final-distribution.csv": "8c6669e87252b2df7e61facf3d890e50b5ca9731bddced8f2954bb722ab8f994",
+            "6d-5-profile0/final-endings.csv": "898e8f241dc4b25a9471e29dc3e57449cbc63c45f80da0b6ea01181de2c40da0"
+          }
+        },
+        {
+          "id": "6d-10-profile0",
+          "decks": 6,
+          "base_cents": 1000,
+          "profile_id": 0,
+          "seconds": 56.76206829099101,
+          "actual_rounds": 246521769,
+          "files": {
+            "6d-10-profile0/final-checkpoints.csv": "934cb76fda132978a66d871a0dad4d5278bfaa50d99c7bc7c4327cfb8d9ef81f",
+            "6d-10-profile0/final-distribution.csv": "9007fe1e3689e8c562faf0542a479688e85536cd7cae8037732912ad014b0128",
+            "6d-10-profile0/final-endings.csv": "2200407b60ed5d1b62cbddb169dccd59395a1a494680d54dbd89f3a1dc1a37e5"
+          }
+        },
+        {
+          "id": "6d-25-profile0",
+          "decks": 6,
+          "base_cents": 2500,
+          "profile_id": 0,
+          "seconds": 26.552656583007774,
+          "actual_rounds": 109638074,
+          "files": {
+            "6d-25-profile0/final-checkpoints.csv": "679a971b5a3b0a58339fc3fb591af36788e577573b80586611c84a67723ed9ad",
+            "6d-25-profile0/final-distribution.csv": "549ea0a59374c30217088f988565301e8a2cc5be3638670322c2927e2e6945a0",
+            "6d-25-profile0/final-endings.csv": "ad7ac2aad67339e7b9caf78a2bc1d73cd43ec26e2aaed30194c3eb53ae91d472"
+          }
+        },
+        {
+          "id": "8d-5-profile0",
+          "decks": 8,
+          "base_cents": 500,
+          "profile_id": 0,
+          "seconds": 87.29955887500546,
+          "actual_rounds": 377521678,
+          "files": {
+            "8d-5-profile0/final-checkpoints.csv": "892f27862b96bec5c03a22374d9873d71a6cd58ae94366599ebdaff3b7f56dc3",
+            "8d-5-profile0/final-distribution.csv": "145803c160bcd9ed612ec821db44ed307cd1bbf94462073333aaf346c010eda3",
+            "8d-5-profile0/final-endings.csv": "9e968163f87d9507d83746fe695a554b59a01b5621a4c1737f1ab382c6357dea"
+          }
+        },
+        {
+          "id": "8d-10-profile0",
+          "decks": 8,
+          "base_cents": 1000,
+          "profile_id": 0,
+          "seconds": 32.2534099159966,
+          "actual_rounds": 201989318,
+          "files": {
+            "8d-10-profile0/final-checkpoints.csv": "2cdcd4a257ca5fc9fa122e715a8ce9efa093444bc5e67b19513f6540d28f1d83",
+            "8d-10-profile0/final-distribution.csv": "66ba08809f86b8f7afd779b5fe6122e9add49cfe203f9abe3c3d899be8f08a6a",
+            "8d-10-profile0/final-endings.csv": "7807c06233efa30349ef54c0def8b06be7e2b09a3298d29d4b05c9df5871eda8"
+          }
+        },
+        {
+          "id": "8d-25-profile0",
+          "decks": 8,
+          "base_cents": 2500,
+          "profile_id": 0,
+          "seconds": 11.650697874996695,
+          "actual_rounds": 96883236,
+          "files": {
+            "8d-25-profile0/final-checkpoints.csv": "1221620e801df1a392b0910a9fff9231e3f52f5a41a4e8949d8c66f39dc850a4",
+            "8d-25-profile0/final-distribution.csv": "1b46526cecd3a479b5e8631874e2a9e7ea0c9019a29d6c3e264fb2ccb92d5e15",
+            "8d-25-profile0/final-endings.csv": "47cf3d346643ffc3c45e8e65bc31016a1da62f2011588d0fddc84b4763cbde96"
+          }
+        },
+        {
+          "id": "1d-5-profile1",
+          "decks": 1,
+          "base_cents": 500,
+          "profile_id": 1,
+          "seconds": 124.83081812500313,
+          "actual_rounds": 1146406776,
+          "files": {
+            "1d-5-profile1/final-checkpoints.csv": "2d9d58ba05bedbb22a3e84e4b3adff292f42dbfe5edb2b654f261214584af845",
+            "1d-5-profile1/final-distribution.csv": "9620fc3c509048775d3de072c99664eee8c1a94b9165c76b3d2c69a92d4be5ee",
+            "1d-5-profile1/final-endings.csv": "6947a839e651b9f58098f353f8ca999725dec5920de38d95894bcfa6e93c2dac"
+          }
+        },
+        {
+          "id": "1d-10-profile1",
+          "decks": 1,
+          "base_cents": 1000,
+          "profile_id": 1,
+          "seconds": 64.34283100000175,
+          "actual_rounds": 642590332,
+          "files": {
+            "1d-10-profile1/final-checkpoints.csv": "48aae468cf001820ccc9192f6455584b870ee395459bad310dde806878c37bf6",
+            "1d-10-profile1/final-distribution.csv": "b7c767365650ba4b9522735655c925fcc00a600b1bc9ab62f435506a51d895d1",
+            "1d-10-profile1/final-endings.csv": "60dd9f06d70e6c4e7ab630342f5f1d3773e5e7a16cba039b0ec83db0868f1127"
+          }
+        },
+        {
+          "id": "1d-25-profile1",
+          "decks": 1,
+          "base_cents": 2500,
+          "profile_id": 1,
+          "seconds": 31.34201849999954,
+          "actual_rounds": 253224212,
+          "files": {
+            "1d-25-profile1/final-checkpoints.csv": "12b1a78ed9438664317828fc7398cf3483239d813545cfd8a5016d72e027c3a2",
+            "1d-25-profile1/final-distribution.csv": "34ccc409eb3e4d2327f29f034ff29cc02b396151344645931e3700307bbda7a1",
+            "1d-25-profile1/final-endings.csv": "0fe40b2a6f0b48e8003647ead3ccb2505ff2684c837b943359d63ba3926be171"
+          }
+        },
+        {
+          "id": "6d-5-profile1",
+          "decks": 6,
+          "base_cents": 500,
+          "profile_id": 1,
+          "seconds": 53.62080129199603,
+          "actual_rounds": 563543526,
+          "files": {
+            "6d-5-profile1/final-checkpoints.csv": "cac2d46a87e65bd3f4940b0d9e1d7bd5b0e0afc7969b3db749e4111f82522999",
+            "6d-5-profile1/final-distribution.csv": "0d0e3d30690b12796baf4c7d30b9c2b5d61eeb374683234058c23e197de09f4a",
+            "6d-5-profile1/final-endings.csv": "68e531b425274f68ffb21797803a0e3232b88d6c2edff1ff236235138800e1cf"
+          }
+        },
+        {
+          "id": "6d-10-profile1",
+          "decks": 6,
+          "base_cents": 1000,
+          "profile_id": 1,
+          "seconds": 35.687909791988204,
+          "actual_rounds": 314428831,
+          "files": {
+            "6d-10-profile1/final-checkpoints.csv": "be77f78da198f3be0608d9002c16a351a61ad20feb035df129eb91c78c29e511",
+            "6d-10-profile1/final-distribution.csv": "31df5f0cee9de50d6fc4261647d9d2575834b060bfee6be4f4e2fcc024a218e1",
+            "6d-10-profile1/final-endings.csv": "c0b160faf5213381cd107a71f528d8c18f796c637f6e2b8f66dc968622dd275d"
+          }
+        },
+        {
+          "id": "6d-25-profile1",
+          "decks": 6,
+          "base_cents": 2500,
+          "profile_id": 1,
+          "seconds": 14.571401832989068,
+          "actual_rounds": 126480435,
+          "files": {
+            "6d-25-profile1/final-checkpoints.csv": "ee2b94bda14fae2be7fb3eebb50ec60dff22e21d78ef59d33b959fc61a778f5e",
+            "6d-25-profile1/final-distribution.csv": "86c6e3a634591043f1dcaa4d3d58b0d96b33efb7058b46bc74d8570161444fc9",
+            "6d-25-profile1/final-endings.csv": "6a48be81af4e64ac43163676f4bcc84cdc70c1f52ad5c1f25bfcc97dda72a803"
+          }
+        },
+        {
+          "id": "8d-5-profile1",
+          "decks": 8,
+          "base_cents": 500,
+          "profile_id": 1,
+          "seconds": 52.25674187501136,
+          "actual_rounds": 476955516,
+          "files": {
+            "8d-5-profile1/final-checkpoints.csv": "b952daae7e2a2c94ee8dec7c4313c9bab7b2ba029817e07b7833ce97b7f2c895",
+            "8d-5-profile1/final-distribution.csv": "db399b22e746e4ba335a86b4d8dfbd63a4cd75a589e19b99335e117db35c8daf",
+            "8d-5-profile1/final-endings.csv": "876e84f5e48902b2dc3e55d2495815e5f6c623f8c2a758824ba9c78f6b42f68d"
+          }
+        },
+        {
+          "id": "8d-10-profile1",
+          "decks": 8,
+          "base_cents": 1000,
+          "profile_id": 1,
+          "seconds": 26.714314999990165,
+          "actual_rounds": 262507167,
+          "files": {
+            "8d-10-profile1/final-checkpoints.csv": "44e3acdcad0e3ab8a86496f5e680ec0a8854dc22fc2b5b2c8f34683d39e30489",
+            "8d-10-profile1/final-distribution.csv": "5e2f596643c783ade7bc61b2d3e4226542d881309437d7b868855e09bd889374",
+            "8d-10-profile1/final-endings.csv": "6cec506b898a41668f59cf0777351462b8f3da7839e0402d309f3e81b1a4d1b1"
+          }
+        },
+        {
+          "id": "8d-25-profile1",
+          "decks": 8,
+          "base_cents": 2500,
+          "profile_id": 1,
+          "seconds": 14.931767832997139,
+          "actual_rounds": 113522539,
+          "files": {
+            "8d-25-profile1/final-checkpoints.csv": "d65f6ae50b441ae1d53a11df33e57bb9223cc218711dd71e02e87569dd88d5cb",
+            "8d-25-profile1/final-distribution.csv": "3c62d74f941cf0fadd1734545b031bc7c515ffdee45042c47547353cb41a3037",
+            "8d-25-profile1/final-endings.csv": "4001fdd124e60fbc03cb8a76390a26d0028a0995ba5955388ab2f04e5a9aa683"
+          }
+        },
+        {
+          "id": "1d-5-profile3",
+          "decks": 1,
+          "base_cents": 500,
+          "profile_id": 3,
+          "seconds": 89.71996154199587,
+          "actual_rounds": 695337056,
+          "files": {
+            "1d-5-profile3/final-checkpoints.csv": "44c973d7ab2689084b4407e32a46237799e16a52e0e6e34f5f64e149442ec7d3",
+            "1d-5-profile3/final-distribution.csv": "519785f003f273f590c8b227bd31c9e8cd411f2aab1769a56c13db7c3f6803ad",
+            "1d-5-profile3/final-endings.csv": "c4b1756a4d2e5ae85bfbae6e7bca948af936718222e16f79f401f0a0e9c0bd72"
+          }
+        },
+        {
+          "id": "1d-10-profile3",
+          "decks": 1,
+          "base_cents": 1000,
+          "profile_id": 3,
+          "seconds": 72.4199550839985,
+          "actual_rounds": 393427830,
+          "files": {
+            "1d-10-profile3/final-checkpoints.csv": "f6ca2287e767e1ecccc42012d0eba668c709e663dc6ccaca0343a6aa91c14342",
+            "1d-10-profile3/final-distribution.csv": "3e4fe7b84919babb769f0f12bbd2f45560ebf16dd9d617b53510fad7c33dc889",
+            "1d-10-profile3/final-endings.csv": "894962fe7b9e0ed4ad5f58386cb9b7e4e01da57b81dd1714a16affd126d480ef"
+          }
+        },
+        {
+          "id": "1d-25-profile3",
+          "decks": 1,
+          "base_cents": 2500,
+          "profile_id": 3,
+          "seconds": 39.28092079200724,
+          "actual_rounds": 148956766,
+          "files": {
+            "1d-25-profile3/final-checkpoints.csv": "19dea2929b15b57c192c2e172fc751e9a49e04079292b5fa9ecbc81e225c42c8",
+            "1d-25-profile3/final-distribution.csv": "60577be5d76791ed25e0772a8a65569616c780530d1436ea337af7db6a1d1885",
+            "1d-25-profile3/final-endings.csv": "3d4efb3607d689a60e73840e0ac7558a073499e00b3f21326d77877a5ddadc46"
+          }
+        },
+        {
+          "id": "6d-5-profile3",
+          "decks": 6,
+          "base_cents": 500,
+          "profile_id": 3,
+          "seconds": 68.94256683300773,
+          "actual_rounds": 349425391,
+          "files": {
+            "6d-5-profile3/final-checkpoints.csv": "f310b8897a2ae4a80dce143c2ef899b887ba09c1104f3e3758f387675bad2ea7",
+            "6d-5-profile3/final-distribution.csv": "ecf5bb17256729d47bff8fecf397a666e583a1c06910bb3bbdbd526f29746d80",
+            "6d-5-profile3/final-endings.csv": "96c611826d8b6c4891ee165da334c2ed13c0535ba48439b1c885707f6edeab5d"
+          }
+        },
+        {
+          "id": "6d-10-profile3",
+          "decks": 6,
+          "base_cents": 1000,
+          "profile_id": 3,
+          "seconds": 19.636674083012622,
+          "actual_rounds": 175078565,
+          "files": {
+            "6d-10-profile3/final-checkpoints.csv": "1f474cbf268627e454faadee676391f1cbf9d806d7eb4eb4c9e86c63aac66794",
+            "6d-10-profile3/final-distribution.csv": "5a9ab14f2b753391c1856c53a66258537e8834fd548707054d319c4ff5311aa3",
+            "6d-10-profile3/final-endings.csv": "63d867bf82b0f7d0dd4ae565a87269f17da4926911c6128cbb0c96a7e4a6c265"
+          }
+        },
+        {
+          "id": "6d-25-profile3",
+          "decks": 6,
+          "base_cents": 2500,
+          "profile_id": 3,
+          "seconds": 9.603050624995376,
+          "actual_rounds": 70060026,
+          "files": {
+            "6d-25-profile3/final-checkpoints.csv": "867a263b893fea866a412fbb3d31c7f4b26c1008c772e6141d642d0d5affee4b",
+            "6d-25-profile3/final-distribution.csv": "d146ad15f3e33ddcdac956ea37ba64e680625087db113414d85b1b9beb671051",
+            "6d-25-profile3/final-endings.csv": "4fe2edcf3b5062e9754c338cfe5fdb92ec41bbb17b97dc3d960435c5489fdd04"
+          }
+        },
+        {
+          "id": "8d-5-profile3",
+          "decks": 8,
+          "base_cents": 500,
+          "profile_id": 3,
+          "seconds": 33.80724337500578,
+          "actual_rounds": 275901071,
+          "files": {
+            "8d-5-profile3/final-checkpoints.csv": "5862724777a9703e408258881ce4b60e90cc277ac12c071572f7ff59dd71f27a",
+            "8d-5-profile3/final-distribution.csv": "e4bac7224f5253db5f390ed1e9cee8cef092bd7897202ce85e2da080bcc2f5b9",
+            "8d-5-profile3/final-endings.csv": "aa347b057baa09eb90089d0f6fe8be3db92d36526944f05ac17b9df2821bdc7b"
+          }
+        },
+        {
+          "id": "8d-10-profile3",
+          "decks": 8,
+          "base_cents": 1000,
+          "profile_id": 3,
+          "seconds": 19.35965766699519,
+          "actual_rounds": 150426261,
+          "files": {
+            "8d-10-profile3/final-checkpoints.csv": "85709d32db3862ce74c95ee740e0215d16c01cafff7e6ecfae92b60e1eb390e9",
+            "8d-10-profile3/final-distribution.csv": "7a6e49423aef0525a390537f5ae9d7132945e14f662c171f929c6b510d81f07b",
+            "8d-10-profile3/final-endings.csv": "a9b647156456faa0625b16898119de1a1bba4c977313314ce6e4121bd9802715"
+          }
+        },
+        {
+          "id": "8d-25-profile3",
+          "decks": 8,
+          "base_cents": 2500,
+          "profile_id": 3,
+          "seconds": 7.250593207994825,
+          "actual_rounds": 64496287,
+          "files": {
+            "8d-25-profile3/final-checkpoints.csv": "1d5651efebada42f0e0abe82912402f1a8090ef3209f18f9378e33e780cff850",
+            "8d-25-profile3/final-distribution.csv": "0f38384958085cde4416751f79daebd239073e5492c38fd414153bb3d2f78aa6",
+            "8d-25-profile3/final-endings.csv": "d60bf6ac8d4ce5be1630934a0756e4765077c929c6d9ca91262f04ba467af84a"
+          }
+        },
+        {
+          "id": "1d-5-profile4",
+          "decks": 1,
+          "base_cents": 500,
+          "profile_id": 4,
+          "seconds": 65.81089879199862,
+          "actual_rounds": 605839561,
+          "files": {
+            "1d-5-profile4/final-checkpoints.csv": "3ca07440ccece560be32409cd5a8fdb954665a76015601f24fe1bd6fdcf62c15",
+            "1d-5-profile4/final-distribution.csv": "7a7366f3440938e1afbfa9289b5ca99f24414266bbfe4fd064373a9758a50e45",
+            "1d-5-profile4/final-endings.csv": "6625236f3711e9fd3d1e641b6882652434f46218cfcae3048ecd515aae8386d2"
+          }
+        },
+        {
+          "id": "1d-10-profile4",
+          "decks": 1,
+          "base_cents": 1000,
+          "profile_id": 4,
+          "seconds": 38.11806558299577,
+          "actual_rounds": 338577475,
+          "files": {
+            "1d-10-profile4/final-checkpoints.csv": "619a062c9a683fd8717a480d3e98b14fed9fce940284fed94f78f2468f3a0802",
+            "1d-10-profile4/final-distribution.csv": "ab7af34be10d164fbb309d1bf0a654a9d223520fe7480a1640b19346d6c174b7",
+            "1d-10-profile4/final-endings.csv": "8b86aa3a9005e52dbce81412fda4d708df6fe8334124ea8e1f967bf1c5c3f1a7"
+          }
+        },
+        {
+          "id": "1d-25-profile4",
+          "decks": 1,
+          "base_cents": 2500,
+          "profile_id": 4,
+          "seconds": 16.704981499991845,
+          "actual_rounds": 124580300,
+          "files": {
+            "1d-25-profile4/final-checkpoints.csv": "b3b6d83fd48ce4974d11a8b82ad8a9cb22d92cba5df497fc20fa6cbd5e9e82da",
+            "1d-25-profile4/final-distribution.csv": "c6f7ec46adf9535b1c9f3ffb3b240fc92da8d21d0f4e85a56a456f449cb8eb4c",
+            "1d-25-profile4/final-endings.csv": "2abcbf50d95c99cc9dcaf6d837a22fbe89950336e10aed49306ffa887bfd0bd2"
+          }
+        },
+        {
+          "id": "6d-5-profile4",
+          "decks": 6,
+          "base_cents": 500,
+          "profile_id": 4,
+          "seconds": 41.69754162499157,
+          "actual_rounds": 392574443,
+          "files": {
+            "6d-5-profile4/final-checkpoints.csv": "cf58ce8b93aa5be6970cf68c83ff7c928676c9639cfadadb8b45823ff596fb36",
+            "6d-5-profile4/final-distribution.csv": "571b83f15c8c22bc8365d48a77ca7ed9d33ce0c6df7f2a9b9fd51536d500e179",
+            "6d-5-profile4/final-endings.csv": "891a33993ad32ed68e5cf63209a7a1057b3846c4846617024bdf78e31c7ab689"
+          }
+        },
+        {
+          "id": "6d-10-profile4",
+          "decks": 6,
+          "base_cents": 1000,
+          "profile_id": 4,
+          "seconds": 21.24252758300281,
+          "actual_rounds": 213410564,
+          "files": {
+            "6d-10-profile4/final-checkpoints.csv": "b7353a0477003a2fdb76237e3fba5405110e0be4491d49c3037654abcecde3ca",
+            "6d-10-profile4/final-distribution.csv": "f4e172a3081a595d9d9374f6989421ef018615cb1d6111697034be4146892de2",
+            "6d-10-profile4/final-endings.csv": "f0b6b068664f3c49a9e3f20a489b513a9bdbe4968f3fe28ab120ff7203ca8456"
+          }
+        },
+        {
+          "id": "6d-25-profile4",
+          "decks": 6,
+          "base_cents": 2500,
+          "profile_id": 4,
+          "seconds": 8.723990333004622,
+          "actual_rounds": 78892421,
+          "files": {
+            "6d-25-profile4/final-checkpoints.csv": "746c997d9ce5ab0937a79aed2eef55da586cb5c61e09f229898273dbfc7f893f",
+            "6d-25-profile4/final-distribution.csv": "8621d53c47048bbfe9901b1c705bb5c996c1c064905483066d72d557a4aefb95",
+            "6d-25-profile4/final-endings.csv": "362d76884f170e0943cb2890e66efe287956202406dd598159368372a5fdd921"
+          }
+        },
+        {
+          "id": "8d-5-profile4",
+          "decks": 8,
+          "base_cents": 500,
+          "profile_id": 4,
+          "seconds": 30.5299085000006,
+          "actual_rounds": 310640865,
+          "files": {
+            "8d-5-profile4/final-checkpoints.csv": "7d1168b33982f62d3f5c1495021f6e075c67aa698c2927de7c2984f8566791ed",
+            "8d-5-profile4/final-distribution.csv": "aa67e90264a49e50bc1319e6f68c3a0fb7348afd0814e033a5e452ac80d7555a",
+            "8d-5-profile4/final-endings.csv": "3a0a1f1dd5d726ea2d6d87086836b963d582eac315907a2070dc44b2436a5286"
+          }
+        },
+        {
+          "id": "8d-10-profile4",
+          "decks": 8,
+          "base_cents": 1000,
+          "profile_id": 4,
+          "seconds": 17.417900542001007,
+          "actual_rounds": 171338743,
+          "files": {
+            "8d-10-profile4/final-checkpoints.csv": "df52895cac8540b9218bd49d37f2624eb26544de32e03deba19039d6482557c1",
+            "8d-10-profile4/final-distribution.csv": "c63b906cd00c510a0355e56ec4bf31cc88b680a99082d08df52d7c780b7d2a03",
+            "8d-10-profile4/final-endings.csv": "6218ac574930ec03c8383b45518e0bfea80f62acb4fc15f1dd7018742992431b"
+          }
+        },
+        {
+          "id": "8d-25-profile4",
+          "decks": 8,
+          "base_cents": 2500,
+          "profile_id": 4,
+          "seconds": 9.34020912500273,
+          "actual_rounds": 73618455,
+          "files": {
+            "8d-25-profile4/final-checkpoints.csv": "a3112284617c9d1e61a4bd4ff227846ad1542ef9677926f5074fbec4aa100894",
+            "8d-25-profile4/final-distribution.csv": "2cace460ad4b5f770878b771ebd5679823d58f80f63848e3dc9c409887151d21",
+            "8d-25-profile4/final-endings.csv": "275047a7e4eeb1622fa8aa0de3f853ba71161276256520f3760aed294b842e25"
+          }
+        },
+        {
+          "id": "1d-5-profile5",
+          "decks": 1,
+          "base_cents": 500,
+          "profile_id": 5,
+          "seconds": 5.921853457999532,
+          "actual_rounds": 50698576,
+          "files": {
+            "1d-5-profile5/final-checkpoints.csv": "41967df0fbea8f70bbfe182393f4c435c3dc717e3ef3a81fafeca1d3a042ed36",
+            "1d-5-profile5/final-distribution.csv": "7392b3354afff8e6f07438f0175a6b27a652c7014b86492324635a1504e738f4",
+            "1d-5-profile5/final-endings.csv": "156200aa563df9361ba47ff575aae3597e9187d3a5cf8d5eb58868449e545f4c"
+          }
+        },
+        {
+          "id": "1d-10-profile5",
+          "decks": 1,
+          "base_cents": 1000,
+          "profile_id": 5,
+          "seconds": 2.632248541995068,
+          "actual_rounds": 25852036,
+          "files": {
+            "1d-10-profile5/final-checkpoints.csv": "23c09dcedeb6bf1aba29e6d3192c31f3b08c17715fb07b02c30b8f3c9658c2b6",
+            "1d-10-profile5/final-distribution.csv": "80dc211619f9766f4955a5a1b4897314073e1216a4f2f461ba9d4f8acd5f56e6",
+            "1d-10-profile5/final-endings.csv": "942640b691f1eea596b59e46a30c86e4af6b1c76421344d1f2b318eee27094f3"
+          }
+        },
+        {
+          "id": "1d-25-profile5",
+          "decks": 1,
+          "base_cents": 2500,
+          "profile_id": 5,
+          "seconds": 1.11491712499992,
+          "actual_rounds": 9107903,
+          "files": {
+            "1d-25-profile5/final-checkpoints.csv": "7e492ca5e6c785a508888203cb25aef4c53eaa1c6507a9de02dae4039b235f90",
+            "1d-25-profile5/final-distribution.csv": "663ba366609199a8b0e3f45d7b870ad99d48048103419bb4568be7edeedc523c",
+            "1d-25-profile5/final-endings.csv": "e8f79ac0cfd31aff1b910bea7655dcdc022b4567a01fd0ee82a1761f9ac001e4"
+          }
+        },
+        {
+          "id": "6d-5-profile5",
+          "decks": 6,
+          "base_cents": 500,
+          "profile_id": 5,
+          "seconds": 3.3210276250028983,
+          "actual_rounds": 34971682,
+          "files": {
+            "6d-5-profile5/final-checkpoints.csv": "9b2ac4d3d828c2659d63fb4b4e902098db4843c131ddb85f862653de92d79864",
+            "6d-5-profile5/final-distribution.csv": "d5c8620e3f322505f82fb3910976c8864fbdff35406d07fbddf2cb84c0ed13a4",
+            "6d-5-profile5/final-endings.csv": "655e86c0c2b343eb0d860c2e51eeb16ae4b44bbd77b46af8fb45fcecb55ff77f"
+          }
+        },
+        {
+          "id": "6d-10-profile5",
+          "decks": 6,
+          "base_cents": 1000,
+          "profile_id": 5,
+          "seconds": 2.1833657909883186,
+          "actual_rounds": 16936975,
+          "files": {
+            "6d-10-profile5/final-checkpoints.csv": "b299624de213ed78391551a049c3fd464903f4915af6cddc201dddc437242dcf",
+            "6d-10-profile5/final-distribution.csv": "e9e6aeda8d2091805ae5f440856dfa31ea61cc9984b516fae3ada19835b94ee8",
+            "6d-10-profile5/final-endings.csv": "2783dd264060b4d3db140b2ff7ebada87b80a66ea04266ece4ff2b9f37ee1813"
+          }
+        },
+        {
+          "id": "6d-25-profile5",
+          "decks": 6,
+          "base_cents": 2500,
+          "profile_id": 5,
+          "seconds": 0.8638724580087,
+          "actual_rounds": 6759572,
+          "files": {
+            "6d-25-profile5/final-checkpoints.csv": "5818fa55170166de0d452c869af0ca495cc16a27b5b5ae8425b7c65755b6f4ed",
+            "6d-25-profile5/final-distribution.csv": "b94432bde08c57d37126fcfff0b9b29fe3cc865a52cbac64171d31bf3f34a557",
+            "6d-25-profile5/final-endings.csv": "e451fc39fbb65929d110d24a871f03242049e565ffc2538fcfbe9623fe384e2a"
+          }
+        },
+        {
+          "id": "8d-5-profile5",
+          "decks": 8,
+          "base_cents": 500,
+          "profile_id": 5,
+          "seconds": 2.650730334004038,
+          "actual_rounds": 32138775,
+          "files": {
+            "8d-5-profile5/final-checkpoints.csv": "09418bd7b911db79220acb2ac8ad5a18f15eff6113fdd4d8eebfb7804e81f2b3",
+            "8d-5-profile5/final-distribution.csv": "816fa3826c61c2d0e9db18a72d401c0c043aceddbcda3c4a05b965188c0c00d4",
+            "8d-5-profile5/final-endings.csv": "84a4a6123fa863cf9d1d468ce1b4d38d1f9a2d3bf444ae70a4901af2374ab42d"
+          }
+        },
+        {
+          "id": "8d-10-profile5",
+          "decks": 8,
+          "base_cents": 1000,
+          "profile_id": 5,
+          "seconds": 1.3431595419970108,
+          "actual_rounds": 16102344,
+          "files": {
+            "8d-10-profile5/final-checkpoints.csv": "5118fdd149c2a26a2c2060fb5cc04902b64c224528649ce326c47da992de59ea",
+            "8d-10-profile5/final-distribution.csv": "19d3ea9a8af2808495bcc5d9d4f648cb0ec6519bf413a460db4c9d78450eec8b",
+            "8d-10-profile5/final-endings.csv": "f22de925f6a851a1f95ca27904e1c9a732ba930bc85f22f4b246caa0d1476646"
+          }
+        },
+        {
+          "id": "8d-25-profile5",
+          "decks": 8,
+          "base_cents": 2500,
+          "profile_id": 5,
+          "seconds": 0.5322381249861792,
+          "actual_rounds": 6296230,
+          "files": {
+            "8d-25-profile5/final-checkpoints.csv": "b6f13b1979a62a6d6bd246816c67b711e6bd67532160d437a267cf2eded651c8",
+            "8d-25-profile5/final-distribution.csv": "864d099c375674c36aba366f3fb2a7f7c9e2f60b97e7e6fc5cc0e031f131786d",
+            "8d-25-profile5/final-endings.csv": "cd6ae8226c29bf7449e8fb8ee92d5b878c3a8790133b5b657a25b225bd42d053"
+          }
+        }
+      ],
+      "seconds": 1558.1162918750051,
+      "completed_utc": "2026-12-03T05:35:22.138531+00:00"
+    },
+    "short-production": {
+      "status": "COMPLETE short augmentation; independent prefix comparison pending",
+      "samples_per_curve": 10000,
+      "master_seed": 20261202,
+      "profile_id": 0,
+      "decks": [
+        1,
+        6,
+        8
+      ],
+      "base_cents": [
+        500,
+        1000,
+        2500
+      ],
+      "horizons": [
+        100,
+        1000,
+        10000
+      ],
+      "grid": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58,
+        60,
+        62,
+        64,
+        66,
+        68,
+        70,
+        72,
+        74,
+        76,
+        78,
+        80,
+        82,
+        84,
+        86,
+        88,
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200,
+        220,
+        240,
+        260,
+        280,
+        300,
+        320,
+        340,
+        360,
+        380,
+        400,
+        420,
+        440,
+        460,
+        480,
+        500,
+        520,
+        540,
+        560,
+        580,
+        600,
+        620,
+        640,
+        660,
+        680,
+        700,
+        720,
+        740,
+        760,
+        780,
+        800,
+        820,
+        840,
+        860,
+        880,
+        900,
+        920,
+        940,
+        960,
+        980,
+        1000,
+        1200,
+        1400,
+        1600,
+        1800,
+        2000,
+        2200,
+        2400,
+        2600,
+        2800,
+        3000,
+        3200,
+        3400,
+        3600,
+        3800,
+        4000,
+        4200,
+        4400,
+        4600,
+        4800,
+        5000,
+        5200,
+        5400,
+        5600,
+        5800,
+        6000,
+        6200,
+        6400,
+        6600,
+        6800,
+        7000,
+        7200,
+        7400,
+        7600,
+        7800,
+        8000,
+        8200,
+        8400,
+        8600,
+        8800,
+        9000,
+        9200,
+        9400,
+        9600,
+        9800,
+        10000
+      ],
+      "numeric_sources_sha256": {
+        "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+        "src/cards.rs": "f1208d46f9eba2b095a1b6a0442f6c7efab37bc0ebeaed7c9543b1d80190c955",
+        "src/engine.rs": "6f4fb30322b6d3d06eb3dc7174ec8eeb467d25d9f5d95da05f96e85339b8e837",
+        "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+        "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+        "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+        "src/wager_practice.rs": "f86d8a273dabdf52aae233a0daf5635e8a44c7d6869047c4800e1482e9526efe"
+      },
+      "runner_source_sha256": "b952f3dc3fc9e4a2742a49f86ccc4be9053c01aa24b9eafef8cbbd38feb6494c",
+      "started_utc": "2026-12-03T05:12:41.217412+00:00",
+      "cases": [
+        {
+          "id": "1d-5",
+          "decks": 1,
+          "base_cents": 500,
+          "seconds": 56.090833916008705,
+          "files": {
+            "1d-5/final-checkpoints.csv": "b37f05f9d506f22556fd4fe40730a2f72cf257445d5aa2b4cc4d200b637ebf98",
+            "1d-5/final-endings.csv": "a94c522a0f382a28b9fd53003d6c81ab0ea28979b7c409246928ed50531db263",
+            "1d-5/final-distribution.csv": "71ba434c1b3bf8ceb76042f8763138f114cb8f444aaf2efd86d1de956782dcba"
+          }
+        },
+        {
+          "id": "1d-10",
+          "decks": 1,
+          "base_cents": 1000,
+          "seconds": 35.41554712499783,
+          "files": {
+            "1d-10/final-checkpoints.csv": "5df55d760c6973c3b013994cd6666ede6cc24fb11e855269f4e6bc2d8a77630f",
+            "1d-10/final-endings.csv": "3bb438e85f4eaf6cf17a84339d44826a5c18d750828237861c642b85cfa26ed7",
+            "1d-10/final-distribution.csv": "17eb684bc352a08c7d81dc238f74aee7265cf2b10a5050ff90639ea5ba74b459"
+          }
+        },
+        {
+          "id": "1d-25",
+          "decks": 1,
+          "base_cents": 2500,
+          "seconds": 18.751554208007292,
+          "files": {
+            "1d-25/final-checkpoints.csv": "f3d9970ef900b027aef5c1e57a34f8a9885f1da9303631284e2b47ddbdb6bc61",
+            "1d-25/final-endings.csv": "7c9370b04ce8646990f958bb1ca80b7fa7ea3e36d63a38c42c63c7b61b1dadeb",
+            "1d-25/final-distribution.csv": "119f2040e78c1bc8230332ae217af4b801dc41461cca23ec0ba86f44f5e12156"
+          }
+        },
+        {
+          "id": "6d-5",
+          "decks": 6,
+          "base_cents": 500,
+          "seconds": 38.69712320801045,
+          "files": {
+            "6d-5/final-checkpoints.csv": "66733b00827deecd99ad9e10e9799da09c7e8bbe6c02f95ddf9cb7dac268fa4e",
+            "6d-5/final-endings.csv": "e5095d7a412e05ea3328148e2073bd06aa4a33ecd57bdcd88d54338ff92ebe7e",
+            "6d-5/final-distribution.csv": "aaf72b44cbf7c5a48a474db1125f675c86c3a46f7fe77d59f573938a7d4872c0"
+          }
+        },
+        {
+          "id": "6d-10",
+          "decks": 6,
+          "base_cents": 1000,
+          "seconds": 29.131766999998945,
+          "files": {
+            "6d-10/final-checkpoints.csv": "45feacf32f3634ebad5b687e84ee8fa9149a04a96d83fc6c7b505ea2c5ccc586",
+            "6d-10/final-endings.csv": "9b7e3ac48cc833da610268e4b73424988391ee869f7ae3b9facc53fbec5f82e8",
+            "6d-10/final-distribution.csv": "0661f9c1ff3fccafaa0a1876c4c3c0a0dcf40beae80c5d99afd8bc3db73c6d02"
+          }
+        },
+        {
+          "id": "6d-25",
+          "decks": 6,
+          "base_cents": 2500,
+          "seconds": 18.44719887500105,
+          "files": {
+            "6d-25/final-checkpoints.csv": "2c24ee9ad0b87aed4ed8e8169c06701495c436247c359236a034c1e5696c6f8d",
+            "6d-25/final-endings.csv": "d1b92024a084b6e120bedcae93725c887b8c26d57c469603f59878e2ecf6fece",
+            "6d-25/final-distribution.csv": "851ffa324a222b813f4e0680e69b2ca4d5e8a06c4017b5a93e53fd9f77ec8159"
+          }
+        },
+        {
+          "id": "8d-5",
+          "decks": 8,
+          "base_cents": 500,
+          "seconds": 48.41573220898863,
+          "files": {
+            "8d-5/final-checkpoints.csv": "b0a4f0e74283846b22e252b45c6fa57ffd2dd26a10f8140c91477d6e9fa8ed85",
+            "8d-5/final-endings.csv": "0cd0acfecbdfd418769baf3ea4bed9dc103cbaac71c2a30a36f06b09cf72f530",
+            "8d-5/final-distribution.csv": "74ab8a5a30779e6313d0f1aeaba715f9bc307902596fe5f4bd018fea3dfc54f2"
+          }
+        },
+        {
+          "id": "8d-10",
+          "decks": 8,
+          "base_cents": 1000,
+          "seconds": 27.802482290993794,
+          "files": {
+            "8d-10/final-checkpoints.csv": "9b7ddc9f00d0531b4b395184b0360ecedde00c2095954b7bbeff243850df624f",
+            "8d-10/final-endings.csv": "11da2ec2a761406003ab23c9b28fd83cef608bedd1d8f055a4b3331672d4bf66",
+            "8d-10/final-distribution.csv": "e6b5741bc4d3d2346df187d608ed7fd01d490dc7544f9891e7b340e5eddda725"
+          }
+        },
+        {
+          "id": "8d-25",
+          "decks": 8,
+          "base_cents": 2500,
+          "seconds": 16.246081207995303,
+          "files": {
+            "8d-25/final-checkpoints.csv": "fcbdf98aedeac2eddae9f907c8784f034c0152d7f376eda9bb7fd06fe04dbc42",
+            "8d-25/final-endings.csv": "edfc7cc5c69f9dbcd488b846c05e786c1e4bc78b13dd8777c8eb38d66d0aa568",
+            "8d-25/final-distribution.csv": "24e5105baaf92921cbbc34482bd26236da85452dd6997bcc6db5407adee56f95"
+          }
+        }
+      ],
+      "seconds": 289.065978374987,
+      "completed_utc": "2026-12-03T05:17:30.281328+00:00"
+    }
+  },
+  "sha256": {
+    "audit-inputs.json.zlib": "ff165aafa576398ad2c22761e43a4cd45e6eb638c4b8bc716e6e170c196a11b8",
+    "reference_studies_data.bin": "bf58aa8eaf8b9a38d4f1fb0e1f71ca28e8c6e136cece0d244fefa4c4a3ac45c4",
+    "unpacked_bank": "9cdf48b48aafe61a4cbd8835615006319b389a6f8a94c0a522c71313c43b4ec2",
+    "reference-points.bin.zlib": "db6749457b4d23beb3564bf9077648cd27d4012fa3e65ae3bed9def579e3a841",
+    "import_reference.py": "bca128bb79a106d8924b5a3bd9748892e861484aa0b83f42ad71a701c3947c2a"
+  }
+}

@@ -3,6 +3,7 @@
 #[cfg(feature = "sticks3")]
 compile_error!("Waveshare requires --no-default-features --features waveshare175c");
 mod benchmark;
+mod simulation_host;
 
 #[path = "panel_round.rs"]
 mod panel;
@@ -157,6 +158,9 @@ fn main() -> ! {
     let snap_offset = stride * 2;
     let round_offset = (snap_offset + WIDTH * HEIGHT * 2 + 63) & !63;
     assert!(len >= round_offset + core::mem::size_of::<RoundCanvas>());
+    let mut simulation = unsafe {
+        simulation_host::Host::reserve(ptr, len, round_offset + core::mem::size_of::<RoundCanvas>())
+    };
     assert_eq!(ptr.align_offset(core::mem::align_of::<App>()), 0);
     assert!(!core::mem::needs_drop::<App>());
     let boot_seed = entropy(p.RNG, p.ADC1);
@@ -297,6 +301,10 @@ fn main() -> ! {
             amplifier_ready_at = now.wrapping_add(10);
         }
         sound.pump(audible);
+        if !sound.busy() {
+            simulation.service(app, now, 64);
+            sound.pump(audible);
+        }
         if app.brightness != brightness {
             brightness = app.brightness;
             panel.set_brightness(brightness);
@@ -304,11 +312,11 @@ fn main() -> ! {
         if app.dirty {
             let t = us();
             round_frame.set_background(app.background);
-            app.render();
+            simulation.render(app);
             sound.pump(app.sound_enabled);
             debug.render_us = us() - t;
             let t = us();
-            round_renderer.render(app, round_frame);
+            simulation.render_round(&mut round_renderer, app, round_frame);
             sound.pump(app.sound_enabled);
             panel.present(&round_frame.pixels, app.flipped, || {
                 debounce.poll([blue.is_high(), grey.is_low()], ms());
@@ -333,7 +341,11 @@ fn main() -> ! {
             debug.benchmark_requested = false;
             // SAFETY: benchmark owns a disjoint workspace and does not replace the live app.
             unsafe {
-                benchmark::run(benchmark_workspace, core::ptr::addr_of!(APP_TEMPLATE), &mut sound);
+                benchmark::run(
+                    benchmark_workspace,
+                    core::ptr::addr_of!(APP_TEMPLATE),
+                    &mut sound,
+                );
             }
             app.checkpoint_output_clock(ms());
         }

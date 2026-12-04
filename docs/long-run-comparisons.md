@@ -2,13 +2,13 @@
 
 [Blackjack Trainer mini wiki](wiki.md)
 
-Each comparison starts with **$1,000** and uses the trainer engine. Open **Charts & guide → Expected results**. Tap Grey or Right to change the plan, and Blue or Left to change the maximum rounds per session. The choices are **100, 1,000, 10,000, 100,000 and 1,000,000 rounds**. Hold Blue or Left to open **Simulation Setup** and choose **1, 6 or 8 decks**, a **$5, $10 or $25** starting bet, and one of the five rules presets. These choices apply to the simulation. Hold Grey or Right to return to the graph.
+Each recorded comparison starts with **$1,000** and uses the trainer engine. Open **Charts & guide → Expected results**, hold Blue/Left, then choose **Compare & simulate**. The three plan choices open instantly at the setup shown in the heading. **Table & length** selects **100, 1,000, 10,000, 100,000 or 1,000,000 rounds**, **1, 6 or 8 decks**, a **$5, $10 or $25** base and one of five rule presets; **Show this plan** opens it. Grey/Right and Blue/Left move the graph cursor. **Explore graph** holds zoom and inspection; **Your simulation** holds custom numeric inputs. [Full controls](long-run-ev-guide.md)
 
 The H17, DAS, late surrender, 3:2 preset uses 10,000 sessions per plan at the three shortest round limits and 1,000 at the two longest. Every other preset uses 1,000 per plan at all five limits. Each chart uses one cohort throughout. [All 675 outcomes](data/long-run-extended-summary.csv)
 
 The base bet is also the table minimum in these simulations. A $25-base session stops when it cannot make another $25 bet. An ending balance of $15 is therefore below the base bet, while still containing $15. There are no reloads and stopped balances remain in every later checkpoint.
 
-**Median finish** is the middle ending balance. The inner chart band contains the middle 50 percent of balances and the outer band the middle 80 percent at each checkpoint. Open **Guide & details** and page to **Outcomes** for **Average net**, the average gain or loss from the $1,000 start, and the shares that finished above the start or could no longer fund the selected base bet.
+**Median finish** is the middle ending balance. The inner chart band contains the middle 50 percent of balances and the outer band the middle 80 percent at each checkpoint. Open **Understand results** for **Average net**, the average gain or loss from the $1,000 start, and the shares that finished above the start or could no longer fund the selected base bet.
 
 ## Three plans
 

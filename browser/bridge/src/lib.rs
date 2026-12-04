@@ -11,6 +11,7 @@ use stardust_blackjack::{
     persistence::{self, Save},
 };
 
+mod simulation_host;
 mod store;
 
 static mut APP: MaybeUninit<App> = MaybeUninit::uninit();
@@ -29,6 +30,7 @@ fn app() -> &'static mut App {
 }
 // SAFETY: single-threaded ABI, no callbacks; existing task borrows are canceled first.
 unsafe fn replace_app(value: App) {
+    simulation_host::reset();
     unsafe {
         core::ptr::addr_of_mut!(APP).write(MaybeUninit::new(value));
         READY = true;
@@ -40,28 +42,37 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_boot(low: u32, high: u32) {
+    simulation_host::reset();
     unsafe {
         core::ptr::addr_of_mut!(APP)
             .write(MaybeUninit::new(App::new((high as u64) << 32 | low as u64)));
         READY = true;
     }
     store::boot((high as u64) << 32 | low as u64);
-    app().render();
+    simulation_host::render(app());
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_buttons(mask: u32, now: u32) {
     if store::buttons(mask, now) {
         app().buttons([mask & 1 != 0, mask & 2 != 0], now);
     }
+    // The browser's normal 30ms pump uses sb_buttons even without an edge.
+    // Never advance or change simulation output while a journal ACK is pending.
+    if store::can_tick() && !store::output_pending() {
+        simulation_host::service(app(), now, 4096);
+    }
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_tick(now: u32) {
     store::tick(now);
+    if store::can_tick() && !store::output_pending() {
+        simulation_host::service(app(), now, 4096);
+    }
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn sb_render() {
     if !store::render() {
-        app().render();
+        simulation_host::render(app());
     }
     store::rendered_frame();
 }
@@ -120,7 +131,10 @@ pub extern "C" fn sb_save_import(len: u32) -> u32 {
         return 0;
     };
     let loaded = app().load(save);
-    app().render();
+    if loaded {
+        simulation_host::reset();
+    }
+    simulation_host::render(app());
     u32::from(loaded)
 }
 #[unsafe(no_mangle)]

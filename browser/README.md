@@ -6,7 +6,7 @@ From the repository root, serve the browser directory over HTTP:
 python3 -m http.server 8000 --bind 127.0.0.1 --directory browser
 ```
 
-The display is native 240×135 RGB565, with smoothing disabled. Grey/Left hits or advances; Blue/Right stands, deals or selects. Hold for 850 ms: Grey opens the menu and Blue cycles Off/Test/Coach/Guide. Both submit a count answer. Tab+Enter/Space activates an accessible button tap. All rules, controls, screens, grading, advice and save migration run in safe Rust. JavaScript transports input, pixels, audio and opaque storage records.
+The display is native 240×135 RGB565, with smoothing disabled. Grey/Left hits or advances; Blue/Right stands, deals or selects. Hold for 850 ms: Grey opens the menu and Blue cycles Off/Test/Coach/Guide. Both submit a count answer. Tab+Enter/Space activates an accessible button tap. On the interactive simulation graph, keyboard left selects the previous point and right the next; other screens keep the Grey/Blue mapping. All rules, controls, screens, grading, advice and save migration run in safe Rust. JavaScript transports input, pixels, audio and opaque storage records.
 
 Resume is OFF by default. Enable **Settings → Resume session** to save a private checkpoint on this browser. On the next load choose **Resume saved session** or **Start a new session**. Normal boot and a deliberate new session always start training Off; only explicit resume restores the exact saved live mode. Resume preserves active hands, chip session, ordered card reveals, pending questions/help, first recorded grades, reviews and current session analysis. A restored face/review receives a fresh readable dwell, and held keys are consumed until neutral. No old audio cue replays on resume.
 
@@ -19,8 +19,11 @@ When resume is enabled, a failed public acknowledgment shows **SAVE RETRY**, hol
 This is a standalone `no_std` `wasm32v1-none` module with zero runtime imports, no C++, Emscripten, allocator or memory growth. See [BUILD.md](../docs/BUILD.md) for tested toolchains, project-local caches and explicit environment overrides. With those prerequisites prepared, run from the repository root:
 
 ```sh
+rustup toolchain install 1.93.0 --profile minimal --target wasm32v1-none
+python3 browser/build.py --fetch  # prepare exact locked dependencies once
 python3 browser/build.py
 node browser/tests/wasm.cjs
+node browser/tests/arrow-keys.mjs
 node browser/tests/platform.cjs
 node browser/tests/audio.cjs
 node browser/tests/settings.cjs
@@ -28,7 +31,7 @@ node browser/tests/settings.cjs
 python3 browser/tests/acceptance.py
 ```
 
-The read-only `--print-paths` option shows resolved paths without creating caches. Override `STARDUST_TOOLCHAIN`, `CARGO_HOME` and `CARGO_TARGET_DIR` for another environment. The build needs nightly `-Zbuild-std=core`, `wasm32v1-none` and `rust-lld`. The bridge depends on the safe core and the auxiliary safe `journal/` crate shipped inside this browser folder.
+The read-only `--print-paths` option shows resolved paths without creating caches. Override `STARDUST_TOOLCHAIN`, `CARGO_HOME` and `CARGO_TARGET_DIR` for another environment. The build uses pinned Rust 1.93.0, its prebuilt `wasm32v1-none` target, and exact locked Cargo dependencies. `--fetch` prepares the cache once; ordinary builds are offline. Other compiler versions are rejected. The bridge depends on the safe core and the auxiliary safe `journal/` crate shipped inside this browser folder.
 
 `wasm.cjs` exercises 7200 normal rounds across 48 seeds, 60 deep seven-seat rounds, controls, pixels, raw PCM, bounded imports and legacy saves. `platform.cjs` runs the real JavaScript journal and actual WASM through pending questions, independent continuation, power loss, quota, read I/O, corruption, nonce and multi-tab conflicts. `audio.cjs` compares every raw/scaled sample against independent original-C++ golden hashes. `chrome.cjs` drives the actual page, reload chooser, failed-write recovery and frame/status/audio acknowledgment order, saving screenshots. These are software checks; device validation is separate.
 

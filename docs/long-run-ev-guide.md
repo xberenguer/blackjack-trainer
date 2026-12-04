@@ -2,32 +2,68 @@
 
 [Blackjack Trainer mini wiki](wiki.md)
 
-Compare one, six, or eight decks, $5, $10, or $25 starting bets, and the five supported rule presets. [Comparisons across decks, wagers and rules](long-run-comparisons.md)
+The first graph opens a recorded study: **$1,000 to start, up to 10,000 rounds**, six decks and Hi-Lo $5–$60 bets. It shows **balance**, including the starting money. A $1,536.93 average balance means a **$536.93 average gain**. The median balance was $1,040: half the sessions finished above that balance and half below it.
 
 1. Open **Charts & guide → Expected results**.
-2. Tap **Grey** or **Right** to change how the player plays and bets. Tap **Blue** or **Left** to change the maximum rounds per session.
-3. Hold **Blue** or **Left** for **Simulation Setup** to choose decks, starting bet and table rules.
-4. Open **Guide & details**. Tap Grey or Right from **Use this graph** through **Read the lines**, **Worked example**, **Outcomes** and **Assumptions**. The example follows your selected setup and round limit. Tap Blue or Left to go back.
+2. Tap **Grey/Right** for the next stored round, or **Blue/Left** for the previous one. The readout gives that checkpoint’s actual round and balance.
+3. Hold **Blue/Left** for four choices:
 
-![Comparison of bankroll paths, using the same simulation as the device charts](media/reference/long-run-bankroll.png)
+| Choice | What it does |
+| --- | --- |
+| Understand results | Opens the useful summary immediately: average, median, chance of falling below the minimum, and sample count. Blue/Left opens **Topics**, including **Why the lines move** and **Read the graph**. |
+| Compare & simulate | Opens three instant example plans at the table and length shown in the heading. **Table & length** changes those examples; **Your simulation** accepts your own inputs. |
+| Explore graph | Inspect a round, zoom, reset the graph, go to a round, or change **Scale & bands**. |
+| Back to graph | Closes the menu. |
+
+After a comparison or exploration action, holding Blue/Left reopens that same group at the same choice. The graph footer says **COMPARE** or **EXPLORE**, so repeated zooms need only hold, then select. Hold **Grey/Right** in the group to return to the four choices. Leaving Expected results resets that shortcut.
+
+Menus keep the next complete choice visible before you press Grey/Right again. At the end, a **Next: …** row names the first item reached by wrapping. Hold Grey/Right to go back; no two-button combinations are needed.
+
+## Read the graph
+
+- **Gold: average balance.** Add the simulated balances and divide by the number of sessions. A few large wins can pull this above the median.
+- **Blue dashes: median balance.** Half the balances at that round are higher and half lower. This line is not one player’s session.
+- **Dark band: middle 80%.** About 8 in 10 balances were in this range at that checkpoint. The lighter inner band contains the middle 50%.
+- **Dashed grey reference:** the starting balance, when it lies inside the visible scale.
+- **White strip below the graph:** the visible part of the whole run. Its gold tick marks the selected round.
+
+**Explore graph → Scale & bands → Focus average / median** makes the two lines easier to see when a wide outcome band flattens them. **Above view** or **Below view** warns when data extends beyond that scale. **Fit all outcomes** restores automatic scaling. You can also enter **Lower balance** and **Upper balance**, then **Apply balance range**. Bounds are nonnegative dollar amounts. **Keep scale across plans** preserves that scale for comparisons; **Reset graph** resets both axes.
+
+The graph’s Recorded/Custom badge gives its completed sample count. Outcome bands describe individual balances at each checkpoint. They are not confidence intervals for the average or a promise about a whole session.
+
+## Enter your own inputs
+
+Open **Compare & simulate → Your simulation**. The custom draft starts at **128 sessions, 1,000 rounds each**, separately from the recorded study currently displayed.
+
+| Menu | What you can change |
+| --- | --- |
+| Session | Rounds per session, from 1 to 100,000,000; starting balance |
+| Betting | Basic/Hi-Lo plan, base unit, table minimum/maximum, five count-ramp multipliers and bet increment |
+| Table | 1, 6 or 8 decks, supported rule preset and cut marker |
+| Sampling | 1–1,024 sessions and the replay seed |
+
+Select a number to open its digit editor. **Grey/Right** moves through the digits, then **Save** and **Cancel**. **Blue/Left** changes the highlighted digit or activates Save/Cancel. Hold Grey/Right to cancel. Wagers and bet increments use $5 steps; the base, minimum and maximum must also fit the selected bet increment. Invalid inputs show an error. One-deck cut settings must be at least 4%; their effective depth can still be capped by the simulator reserve.
+
+Choose **Run simulation** to compute a new cohort with the trainer’s game engine. Editing inputs alone leaves the displayed results intact. **Current run** appears while a custom run is active. On its progress screen, hold Blue/Left for controls: pause/resume, **Stop and keep results**, or **Update results now**. Updating displays newly completed sessions and continues the run. An unfinished session never enters the displayed cohort. Leaving the simulation pauses custom work; returning continues it. Private saved games do not retain unfinished simulation work.
+
+Zoom changes the view, not the simulation’s rules, seed, sample count or round limit. **More points here (replay)** replays a custom run with more checkpoints inside the visible range. A refined window can end before the full run limit: **AT ROUND …** labels its balance summary, while the cohort page separately labels whole-run stopping totals.
+
+## Recorded studies
+
+**Compare & simulate** provides all **675** original combinations: three plans, five round limits (100 through 1,000,000), three deck counts, three bases ($5/$10/$25) and five rule presets. The three plan choices open instantly. In **Table & length**, choose **Show this plan** after changing the setup. **Use setup for your run** creates an editable draft using those rules and wagers with 128 custom sessions. Recorded cohorts keep their original sample counts and results. If a custom run is active, opening a recorded example asks whether to keep that run first; **Keep current run** is the default. [Comparisons across decks, wagers and rules](long-run-comparisons.md)
 
 ## On the devices
 
 | Screen | M5Stack StickS3 | Waveshare 1.75C |
 | --- | :---: | :---: |
-| Hi-Lo spread graph | <a href="media/reference/long-run-sticks3.png"><img src="media/reference/long-run-sticks3.png" alt="StickS3 Hi-Lo spread graph" width="280"></a> | <a href="media/reference/long-run-waveshare.png"><img src="media/reference/long-run-waveshare.png" alt="Waveshare Hi-Lo spread graph" width="280"></a> |
-| Simulation Setup | <a href="media/reference/simulation-setup-sticks3.png"><img src="media/reference/simulation-setup-sticks3.png" alt="StickS3 Simulation Setup" width="280"></a> | <a href="media/reference/simulation-setup-waveshare.png"><img src="media/reference/simulation-setup-waveshare.png" alt="Waveshare Simulation Setup" width="280"></a> |
-| Read the lines | <a href="media/reference/simulation-reading-sticks3.png"><img src="media/reference/simulation-reading-sticks3.png" alt="StickS3 Read the lines" width="280"></a> | <a href="media/reference/simulation-reading-waveshare.png"><img src="media/reference/simulation-reading-waveshare.png" alt="Waveshare Read the lines" width="280"></a> |
-| Worked example | <a href="media/reference/simulation-example-sticks3.png"><img src="media/reference/simulation-example-sticks3.png" alt="StickS3 Worked example" width="280"></a> | <a href="media/reference/simulation-example-waveshare.png"><img src="media/reference/simulation-example-waveshare.png" alt="Waveshare Worked example" width="280"></a> |
-| Outcomes | <a href="media/reference/long-run-sticks3-details.png"><img src="media/reference/long-run-sticks3-details.png" alt="StickS3 Outcomes" width="280"></a> | <a href="media/reference/long-run-waveshare-details.png"><img src="media/reference/long-run-waveshare-details.png" alt="Waveshare Outcomes" width="280"></a> |
-
-## Read the chart
-
-- **Starting line** marks the $1,000 each player begins with. Read the balance scale on the right and follow rounds from left to right.
-- **Median** shows the middle balance at each point. It is the midpoint when you sort all sessions by their balance at that round.
-- **Middle 50%** is the inner band. About 5 in 10 simulated balances fell in this range at each checkpoint.
-- **Middle 80%** is the outer band. About 8 in 10 simulated balances fell in this range at each checkpoint.
-- In **Outcomes**, **Average net** shows the average gain or loss from $1,000. **Ran below $5** shows how often a player ran out of enough money to make the $5 minimum bet. The report uses the minimum you've selected.
+| Recorded $1,000 / 10,000-round graph | <a href="media/reference/long-run-sticks3.png"><img src="media/reference/long-run-sticks3.png" alt="StickS3 average and median balances" width="280"></a> | <a href="media/reference/long-run-waveshare.png"><img src="media/reference/long-run-waveshare.png" alt="Waveshare average and median balances" width="280"></a> |
+| Four clear tasks | <a href="media/reference/simulation-actions-sticks3.png"><img src="media/reference/simulation-actions-sticks3.png" alt="StickS3 four Expected Results tasks" width="280"></a> | <a href="media/reference/simulation-actions-waveshare.png"><img src="media/reference/simulation-actions-waveshare.png" alt="Waveshare four Expected Results tasks" width="280"></a> |
+| Three instant example plans | <a href="media/reference/simulation-compare-sticks3.png"><img src="media/reference/simulation-compare-sticks3.png" alt="StickS3 compare plans at the displayed table and length" width="280"></a> | <a href="media/reference/simulation-compare-waveshare.png"><img src="media/reference/simulation-compare-waveshare.png" alt="Waveshare compare plans at the displayed table and length" width="280"></a> |
+| Next choice before wrapping | <a href="media/reference/menu-next-sticks3.png"><img src="media/reference/menu-next-sticks3.png" alt="StickS3 complete next-item wrap cue" width="280"></a> | <a href="media/reference/menu-next-waveshare.png"><img src="media/reference/menu-next-waveshare.png" alt="Waveshare complete next-item wrap cue" width="280"></a> |
+| Your simulation inputs | <a href="media/reference/simulation-setup-sticks3.png"><img src="media/reference/simulation-setup-sticks3.png" alt="StickS3 Your Simulation" width="280"></a> | <a href="media/reference/simulation-setup-waveshare.png"><img src="media/reference/simulation-setup-waveshare.png" alt="Waveshare Your Simulation" width="280"></a> |
+| Enter a number | <a href="media/reference/simulation-number-sticks3.png"><img src="media/reference/simulation-number-sticks3.png" alt="StickS3 numeric input" width="280"></a> | <a href="media/reference/simulation-number-waveshare.png"><img src="media/reference/simulation-number-waveshare.png" alt="Waveshare numeric input" width="280"></a> |
+| Read average and median | <a href="media/reference/simulation-reading-sticks3.png"><img src="media/reference/simulation-reading-sticks3.png" alt="StickS3 Read Graph" width="280"></a> | <a href="media/reference/simulation-reading-waveshare.png"><img src="media/reference/simulation-reading-waveshare.png" alt="Waveshare Read Graph" width="280"></a> |
+| Results | <a href="media/reference/long-run-sticks3-details.png"><img src="media/reference/long-run-sticks3-details.png" alt="StickS3 Results" width="280"></a> | <a href="media/reference/long-run-waveshare-details.png"><img src="media/reference/long-run-waveshare-details.png" alt="Waveshare Results" width="280"></a> |
 
 ## Compare the same table three ways
 
@@ -41,7 +77,23 @@ All figures below use up to **10,000 rounds**, starting with **$1,000**.
 
 The $5–$60 strategy gained $537 on average, while the middle finish gained $40. Larger winning sessions pulled the average up. Half the ending balances were between $2.50 and $2,832.50. Nearly half the sessions fell under the table minimum.
 
-Tap the round button to compare limits of 100, 1,000, 10,000, 100,000 and 1,000,000 rounds per simulated session. The rule set in the table above uses 10,000 sessions at the three shortest limits and 1,000 at the two longest limits. The other rule sets use 1,000 sessions at every limit.
+In **Compare & simulate → Table & length**, change **Round limit** to compare 100, 1,000, 10,000, 100,000 and 1,000,000 rounds per simulated session. The rule set in the table above uses 10,000 sessions at the three shortest limits and 1,000 at the two longest limits. The other rule sets use 1,000 sessions at every limit.
+
+## Why can the line fall over 100,000 rounds?
+
+Counting does not make every session profitable. Flat Hi-Lo bets can still face a house edge. Count-sized bets can raise the average, while a small bankroll still runs out in many sessions. Once a balance falls below the table minimum, it remains stopped at later checkpoints.
+
+The recorded six-deck, $5-base, 100,000-round study used 1,000 sessions:
+
+| Plan | Average balance | Median balance | Below the $5 minimum |
+| --- | ---: | ---: | ---: |
+| Basic flat $5 | $110.13 | $2.50 | 92.90% |
+| Hi-Lo flat $5 | $168.96 | $2.50 | 89.80% |
+| Hi-Lo $5–$60 | $4,195.33 | $2.50 | 62.00% |
+
+The counted-bet plan’s blue median falls to $2.50 while its gold average reaches $4,195.33. Those are the same sessions: a smaller share of large winners lifts the average while most stop below the minimum. [Recorded endpoint data](data/long-run-extended-summary.csv)
+
+For one deck, the simulator uses basic playing decisions without playing or insurance count indices; the count can still size bets. Its reserve for long split rounds caps effective cut depth at 38%. That is a simulator protection, not a claim about typical casino penetration. **Results**, page 6, states these limits.
 
 ## Try the same bet ramp in the trainer
 
@@ -59,4 +111,4 @@ Each strategy used the trainer’s game engine with the same 10,000 starting shu
 
 [Download the audited simulation results and provenance](data/results-fan.json). The JSON includes the rules, fixed simulation seed, engine revision, source hashes, percentile method and balance checkpoints behind these charts. Percentile bands describe balances at each checkpoint rather than confidence intervals for the mean or a guarantee for an entire path.
 
-The device previews are native application renders. The comparison plot uses the same audited simulation data.
+The device previews are native application renders from the [current App capture example](../examples/simulation_app_screens.rs). The [image manifest](media/reference/manifest.json) records each refreshed image, source hashes and its capture batch. The legacy `long_run_ev_screens` example forwards to this same workflow. The comparison plot uses the same audited simulation data.

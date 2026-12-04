@@ -6,6 +6,7 @@ mod benchmark;
 mod boot_palette;
 mod panel;
 mod power;
+mod simulation_host;
 mod speaker;
 mod usb;
 
@@ -137,6 +138,10 @@ fn main() -> ! {
     let stride = (app_bytes + 63) & !63;
     let snap_offset = stride * 2;
     assert!(len >= snap_offset + WIDTH * HEIGHT * 2);
+    // The high simulation reservation is disjoint from Apps/USB snapshots and
+    // from the compact build's separately checked low decoded asset banks.
+    let mut simulation =
+        unsafe { simulation_host::Host::reserve(ptr, len, snap_offset + WIDTH * HEIGHT * 2) };
     assert_eq!(ptr.align_offset(core::mem::align_of::<App>()), 0);
     assert!(!core::mem::needs_drop::<App>());
     let (boot_seed, (felt, back)) = boot_entropy(p.RNG, p.ADC1);
@@ -287,6 +292,10 @@ fn main() -> ! {
             amplifier_ready_at = now.wrapping_add(10);
         }
         sound.pump(audible);
+        if !sound.busy() {
+            simulation.service(app, now, 64);
+            sound.pump(audible);
+        }
         if app.brightness != brightness {
             brightness = app.brightness;
             backlight
@@ -295,7 +304,7 @@ fn main() -> ! {
         }
         if app.dirty {
             let t = us();
-            app.render();
+            simulation.render(app);
             debug.render_us = us() - t;
             let t = us();
             panel.present(&app.frame.pixels, app.flipped, || {

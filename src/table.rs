@@ -393,7 +393,9 @@ pub fn draw(
         o.result_hand
     }
     .min(g.hand_count.saturating_sub(1));
-    let bet = if g.between_rounds() {
+    let bet = if g.phase == Phase::Result && g.hand_count > 0 {
+        g.hands[show].bet
+    } else if g.between_rounds() {
         g.selected_bet
     } else if g.hand_count > 0 {
         g.hands[show].bet
@@ -545,30 +547,18 @@ pub fn draw(
     if g.hand_count > 1 {
         text.clear();
         let _ = write!(text, "HAND {}/{}", show + 1, g.hand_count);
-        p.label((164, 58), text.as_str(), 13, GOLD, true, Align::Left);
+        p.label(
+            (164, if g.phase == Phase::Result { 55 } else { 58 }),
+            text.as_str(), if g.phase == Phase::Result { 11 } else { 13 },
+            GOLD, true, Align::Left,
+        );
     } else if start > 0 {
         text.clear();
         let _ = write!(text, "+{} CARDS", start);
         p.label((164, 58), text.as_str(), 13, MUTED, false, Align::Left);
     }
     if o.reveal.is_none() && g.phase == Phase::Result {
-        text.clear();
-        let _ = write!(text, "{}", Cash(g.round_net, true));
-        size = if predeal.is_some() { 19 } else { 22 };
-        while size > 10 && text_width(text.as_str(), size, true) > 77 {
-            size -= 1
-        }
-        p.label(
-            (237, if predeal.is_some() { 76 } else { 82 }),
-            text.as_str(),
-            size,
-            if g.round_net >= 0 { GREEN } else { RED },
-            true,
-            Align::Right,
-        );
-        let outcome = if g.insured && g.dealer.natural() {
-            "INSURED"
-        } else if h.outcome == Outcome::Blackjack {
+        let outcome = if h.outcome == Outcome::Blackjack {
             if g.rules.blackjack_numerator == 6 {
                 "BJ 6:5"
             } else {
@@ -579,18 +569,38 @@ pub fn draw(
         } else {
             outcome_name(h.outcome)
         };
-        size = if predeal.is_some() { 14 } else { 18 };
-        while size > 10 && text_width(outcome, size, true) > 77 {
+        p.label(
+            (237, 70),
+            if g.hand_count > 1 { "GREY:HAND BLUE:DEAL" } else { "GREY:BET BLUE:DEAL" },
+            7, MUTED, false, Align::Right,
+        );
+        let hand_net = h.returned - h.bet;
+        text.clear();
+        let _ = write!(text, "{outcome} {}", Cash(hand_net, true));
+        size = 12;
+        while size > 8 && text_width(text.as_str(), size, true) > 77 {
             size -= 1
         }
         p.label(
-            (237, if predeal.is_some() { 97 } else { 111 }),
-            outcome,
-            size,
-            GOLD,
-            true,
-            Align::Right,
+            (237, 82), text.as_str(), size,
+            if hand_net >= 0 { GREEN } else { RED }, true, Align::Right,
         );
+        text.clear();
+        let _ = write!(text, "ROUND {}", Cash(g.round_net, true));
+        size = 10;
+        while size > 7 && text_width(text.as_str(), size, true) > 77 { size -= 1; }
+        p.label(
+            (237, 98), text.as_str(), size,
+            if g.round_net >= 0 { GREEN } else { RED }, true, Align::Right,
+        );
+        if g.insured && predeal.is_none() {
+            text.clear();
+            let insurance_net = if g.dealer.natural() { g.insurance * 2 } else { -g.insurance };
+            let _ = write!(text, "INS {}", Cash(insurance_net, true));
+            let mut px = 9;
+            while px > 7 && text_width(text.as_str(), px, false) > 77 { px -= 1; }
+            p.label((237, 115), text.as_str(), px, MUTED, false, Align::Right);
+        }
         if let Some(hint) = predeal.as_ref() {
             if let Some(approach) = hint.approach {
                 p.label((237, 111), approach, 8, MUTED, true, Align::Right);

@@ -1,0 +1,20 @@
+[package]
+name = "blackjack-simulation-reference"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+stardust-blackjack = { path = "../.." }
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[[bin]]
+name = "reference-long"
+path = "src/main.rs"
+
+[[bin]]
+name = "reference-short"
+path = "src/bin/short_replay.rs"

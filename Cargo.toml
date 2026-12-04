@@ -1,9 +1,12 @@
 [package]
 name = "stardust-blackjack"
-version = "0.12.14"
+version = "0.12.15"
 edition = "2024"
 license = "MIT"
 description = "Fresh no_std Rust implementation of the Stardust StickS3 blackjack trainer"
+
+[dependencies]
+miniz_oxide = { version = "=0.8.9", default-features = false }
 
 [features]
 validation = []

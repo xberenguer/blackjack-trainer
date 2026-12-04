@@ -2,7 +2,7 @@
 """Build and qualify exactly one frozen standalone browser/core source set."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-import hashlib, json, os, tomllib
+import hashlib, importlib.util, json, os, tomllib
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -18,23 +18,18 @@ ENV=os.environ.copy()
 BUILD=Path(ENV.get('STARDUST_BUILD_DIR',CORE/'.build')).expanduser().resolve()
 for key,default in [('CARGO_HOME',BUILD/'cargo'),('CARGO_TARGET_DIR',BUILD/'browser-target')]:
     ENV[key]=str(Path(ENV.get(key,default)).expanduser().resolve())
-toolchain=ENV.get('STARDUST_TOOLCHAIN')
-if not toolchain:
-    names={line.split()[0] for line in subprocess.check_output(['rustup','toolchain','list'],text=True).splitlines() if line.strip()}
-    toolchain=next((name for name in ('roulette-esp','esp') if name in names),None)
-if not toolchain:raise SystemExit('Set STARDUST_TOOLCHAIN; see docs/BUILD.md.')
+toolchain=ENV.get('STARDUST_TOOLCHAIN','1.93.0')
 ENV['STARDUST_TOOLCHAIN']=toolchain
-sysroot=Path(subprocess.check_output(['rustup','run',toolchain,'rustc','--print','sysroot'],text=True).strip())
-vendor=sysroot/'lib/rustlib/src/rust/library/vendor'
-if not vendor.is_dir():raise SystemExit('The selected toolchain needs vendored rust-src; see docs/BUILD.md.')
-CARGO_SOURCE=['--config','source.crates-io.replace-with="rust-sysroot-vendor"','--config','source.rust-sysroot-vendor.directory='+json.dumps(str(vendor))]
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def guard():
-    paths=sorted([CORE/'Cargo.toml',CORE/'Cargo.lock',*CORE.glob('src/**/*.rs'),*(p for p in (CORE/'assets').rglob('*') if p.is_file())])
-    digest=hashlib.sha256()
-    for p in paths:digest.update(p.relative_to(CORE).as_posix().encode()+b'\0'+p.read_bytes()+b'\0')
-    return digest.hexdigest(),{p.relative_to(CORE).as_posix():sha(p) for p in paths}
+    # Same authority as the shipped source binding, including binary reference
+    # data, bridge sources/locks, browser host and the shared firmware owner.
+    spec=importlib.util.spec_from_file_location('browser_binding',CORE/'tools/verify_web_bundle.py')
+    binding=importlib.util.module_from_spec(spec);spec.loader.exec_module(binding)
+    files=binding.inputs();digest=hashlib.sha256()
+    for name,value in sorted(files.items()):digest.update(name.encode()+b'\0'+value.encode()+b'\0')
+    return digest.hexdigest(),files
 def run(item):
     name,cmd=item
     result=subprocess.run(cmd,cwd=BROWSER,env=ENV,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
@@ -52,7 +47,7 @@ checks=[
  ('chrome',[NODE,str(BROWSER/'tests/chrome.cjs')]),
  ('journal',['cargo','test','--manifest-path',str(BROWSER/'journal/Cargo.toml'),'--offline']),
  ('journal-clippy',['cargo','clippy','--manifest-path',str(BROWSER/'journal/Cargo.toml'),'--all-targets','--offline','--','-D','warnings']),
- ('bridge-clippy',['cargo','+'+toolchain,'clippy','--manifest-path',str(BROWSER/'bridge/Cargo.toml'),'-Zbuild-std=core','--target','wasm32v1-none','--release','--offline',*CARGO_SOURCE,'--','-D','warnings']),
+ ('bridge-clippy',['cargo','+'+toolchain,'clippy','--manifest-path',str(BROWSER/'bridge/Cargo.toml'),'--target','wasm32v1-none','--release','--locked','--offline','--','-D','warnings']),
 ]
 # Actual DOM tests get a private ephemeral localhost origin; no external server required.
 class QuietHandler(SimpleHTTPRequestHandler):

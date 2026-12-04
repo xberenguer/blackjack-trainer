@@ -293,6 +293,8 @@ pub(crate) struct SeatReveal {
     pub hand: crate::cards::Hand,
 }
 pub struct App {
+    /// Ephemeral simulation controls only; reports and samples belong to the host.
+    pub simulation: crate::simulation_ui::Model,
     pub session_analysis: crate::session_analysis::Model,
     pub session_metrics: crate::session_metrics::Metrics,
     analysis_last_round: u32,
@@ -400,6 +402,7 @@ impl App {
     /// Rust value without any runtime whole-App construction. Call boot once
     /// before gameplay; an unbooted image has no shuffled shoe or funded session.
     pub const EMPTY: Self = Self {
+        simulation: crate::simulation_ui::Model::EMPTY,
         session_analysis: crate::session_analysis::Model::EMPTY,
         session_metrics: crate::session_metrics::Metrics::EMPTY,
         analysis_last_round: 0,
@@ -474,7 +477,7 @@ impl App {
         minimum_edit: true,
         amount: 500,
         page: 0,
-        long_run_scenario: crate::long_run_ev::DEFAULT_SCENARIO,
+        long_run_scenario: crate::reference_studies::DEFAULT_SCENARIO,
         card_group: 0,
         card_page: 0,
         pending: None,
@@ -591,6 +594,7 @@ impl App {
         self.view == View::FullStrategyChart && self.full_chart_zoom_page().is_none()
     }
     pub fn menu_item(&self) -> &str {
+        if let Some(label) = self.simulation_focused_label() { return label; }
         if let Some(label) = menu_ui::focused_label(self) {
             return label;
         }
@@ -658,7 +662,7 @@ impl App {
             self.sounds.push(cue)
         }
     }
-    fn set(&mut self, v: View) {
+    pub(crate) fn set(&mut self, v: View) {
         self.checkpoint_changed();
         if !matches!(v, View::Cut | View::OpeningDecks) {
             self.opening_cut_volume = None;
@@ -1013,6 +1017,7 @@ impl App {
             if grade.pause {
                 self.pending = grade.decision;
                 self.set(View::CoachCheck);
+                self.selected = 1;
                 return;
             }
         }
@@ -1399,6 +1404,7 @@ impl App {
     pub fn event(&mut self, event: Event) {
         self.checkpoint_changed();
         self.load_allowed = false;
+        if self.handle_simulation_event(event) { self.dirty = true; return; }
         if event == Event::Hold(Key::Blue) && self.opening_deck_choice_available() {
             let selected = deck_index(self.game.rules.decks);
             self.set(View::OpeningDecks);
@@ -1512,6 +1518,9 @@ impl App {
                 match self.game.phase {
                     Phase::Player => self.perform(Choice::Play(Action::Hit)),
                     Phase::Insurance => self.selected = (self.selected + 1) % 2,
+                    Phase::Result if self.game.hand_count > 1 => {
+                        self.result_hand = (self.result_hand + 1) % self.game.hand_count;
+                    }
                     Phase::Ready | Phase::Result => self.set(View::Wager),
                     Phase::Cut => self.set(View::Cut),
                     _ => {}

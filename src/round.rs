@@ -395,6 +395,7 @@ impl RoundRenderer {
                 self.heading(frame, "COLORS");
                 self.sprite(frame, 179, 105, 108, 157, 104);
                 for (i, row) in rows.iter().enumerate() {
+                    let label = widgets::menu_label(row.as_str());
                     let y = 274 + i as i32 * 36;
                     let active = app.selected == i;
                     frame.rect(83, y, 300, 30, if active { SELECT } else { PANEL });
@@ -405,7 +406,7 @@ impl RoundRenderer {
                         frame,
                         233,
                         y + 5,
-                        row.as_str(),
+                        label.as_str(),
                         22,
                         if active { GOLD } else { WHITE },
                         true,
@@ -1165,6 +1166,7 @@ impl RoundRenderer {
         let size = widgets::menu_text_size(items, 23, text_width_limit, 26);
         self.info.menu_top = top as u8;
         for (row, i) in (top..items.len()).take(window.rows).enumerate() {
+            let label = widgets::menu_label(items[i]);
             let y = 131 + row as i32 * 34;
             let active = i == focus;
             let width = 390.min(chord(y, 32));
@@ -1175,9 +1177,9 @@ impl RoundRenderer {
             }
             self.text(
                 f,
-                text_left + text_width(items[i], size, true) / 2,
+                text_left + text_width(label.as_str(), size, true) / 2,
                 y + 6,
-                items[i],
+                label.as_str(),
                 size,
                 if active { GOLD } else { WHITE },
                 true,
@@ -1188,7 +1190,7 @@ impl RoundRenderer {
         if let Some(next) = window.preview {
             let mut label = Text::<128>::new();
             if window.wrap_hint {
-                let _ = label.write_str("Next: ");
+                let _ = label.write_str("NEXT: ");
             }
             let _ = label.write_str(items[next]);
             self.peek(f, label.as_str(), text_left);
@@ -1204,6 +1206,8 @@ impl RoundRenderer {
         self.footer(f, "RIGHT: NEXT   LEFT: SELECT");
     }
     fn peek(&self, f: &mut RoundCanvas, label: &str, left: i32) {
+        let label = widgets::menu_label(label);
+        let label = label.as_str();
         let y = 375;
         let height = 16;
         let width = 390.min(chord(y, height));
@@ -1250,6 +1254,7 @@ impl RoundRenderer {
             );
         }
         for (i, item) in items.iter().enumerate().take(2) {
+            let label = widgets::menu_label(item);
             let y = 306 + i as i32 * 38;
             let width = 360.min(chord(y, 32));
             let x = 233 - width / 2;
@@ -1262,7 +1267,7 @@ impl RoundRenderer {
                 f,
                 233,
                 y + 6,
-                item,
+                label.as_str(),
                 23,
                 if active { GOLD } else { WHITE },
                 true,
@@ -1559,20 +1564,21 @@ mod menu_typography_tests {
     #[test]
     fn native_rows_keep_one_font_and_left_edge_across_selection_and_scroll() {
         std::thread::Builder::new().stack_size(8 * 1024 * 1024).spawn(|| {
-            let labels = ["Table", "Settings", "Bet", "Session", "Training", "Back", "AgjQ$123", "An exceptionally long menu choice"];
+            let labels = ["Table", "Speed: Fast", "Volume: 20%", "Hi-Lo, $5 to $60", "Bankroll $1k vs $10k", "Back", "8D / $25 / 1,000,000", "An exceptionally long menu choice"];
             let size = widgets::menu_text_size(&labels, 23, 308, 26);
-            assert!(labels.iter().all(|s| text_width(s, size, true) <= 308));
-            assert!(text_height("AgjQ$123", size, true) <= 26);
+            assert!(labels.iter().all(|s| text_width(widgets::menu_label(s).as_str(), size, true) <= 308));
+            assert!(text_height("AGJQ$123", size, true) <= 26);
             let mut renderer = RoundRenderer::new();
             for focus in 0..labels.len() {
                 let mut actual = Box::new(RoundCanvas::EMPTY);
                 renderer.list(&mut actual, "MENU", &labels, focus, None);
                 let window = widgets::menu_window(labels.len(), focus, 7);
                 for (row, i) in (window.first..window.first + window.rows).enumerate() {
+                    let label = widgets::menu_label(labels[i]);
                     let y = 131 + row as i32 * 34;
                     let mut expected = Box::new(RoundCanvas::EMPTY);
                     expected.rect(79, y, 308, 32, if i == focus { SELECT } else { PANEL });
-                    let rendered_size = renderer.text(&mut expected, 79 + text_width(labels[i], size, true) / 2, y + 6, labels[i], size, if i == focus { GOLD } else { WHITE }, true, 308);
+                    let rendered_size = renderer.text(&mut expected, 79 + text_width(label.as_str(), size, true) / 2, y + 6, label.as_str(), size, if i == focus { GOLD } else { WHITE }, true, 308);
                     assert_eq!(rendered_size, size, "Left placement must not trigger another fit");
                     for yy in y..y + 32 {
                         let start = yy as usize * WIDTH + 79;
@@ -1580,6 +1586,30 @@ mod menu_typography_tests {
                     }
                 }
             }
+        }).unwrap().join().unwrap();
+    }
+
+    #[test]
+    fn peek_and_confirmation_choices_are_caps_but_explanations_keep_their_case() {
+        std::thread::Builder::new().stack_size(8 * 1024 * 1024).spawn(|| {
+            let mut renderer = RoundRenderer::new();
+            let mut mixed = Box::new(RoundCanvas::EMPTY);
+            let mut caps = Box::new(RoundCanvas::EMPTY);
+            renderer.peek(&mut mixed, "Next: Hi-Lo, $5 to $60", 79);
+            renderer.peek(&mut caps, "NEXT: HI-LO, $5 TO $60", 79);
+            assert_eq!(mixed.pixels.as_slice(), caps.pixels.as_slice());
+
+            let body = "Keep rules and scores. Start fresh?";
+            let draw = |renderer: &mut RoundRenderer, choices: &[&str], body| {
+                let mut frame = Box::new(RoundCanvas::EMPTY);
+                renderer.confirmation_menu(&mut frame, "CONFIRM", Some("A new session"), Some(body), choices, 0);
+                frame
+            };
+            let mixed = draw(&mut renderer, &["Cancel", "Start new session"], body);
+            let caps = draw(&mut renderer, &["CANCEL", "START NEW SESSION"], body);
+            assert_eq!(mixed.pixels.as_slice(), caps.pixels.as_slice());
+            let changed_body = draw(&mut renderer, &["Cancel", "Start new session"], "KEEP RULES AND SCORES. START FRESH?");
+            assert_ne!(&mixed.pixels[128 * WIDTH..300 * WIDTH], &changed_body.pixels[128 * WIDTH..300 * WIDTH], "Only choices are capitalized; explanatory prose stays mixed case");
         }).unwrap().join().unwrap();
     }
 }

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "provenance": "Native Rust App via real buttons/ticks at frozen0.12.20 source; all six presentation frames independently match actual Host integration captures. Separate scratch reports preserve the raw graph/cohort; raw paired graphs, Summary, POINT, range editors and actual hand-result button tapes remain independently captured. No injected cards, money, or private WASM memory.",
+  "provenance": "Native Rust App via real buttons/ticks at frozen0.12.21 source. Display-only uppercase changes are confined to Topics menu and the SAVE/CANCEL paint labels in two numeric editor fixtures. All other raw story/graph/summary/point/result/reveal frames and all button/cue/config/statistic records are byte-identical to the independently qualified0.12.20 native oracle. Semantic menu labels and routes remain mixed case. No injected cards, money, or private WASM memory.",
   "harness_sha256": "33fc28d12d8894097cdea06c2c33c9acc2234e6d18aeabbf7851c08b591f8ab5",
   "opening": {
     "scenario": 46,
@@ -487,8 +487,8 @@
     "loss_default": 1752,
     "gain_default": 3256,
     "digits": 8,
-    "loss-editor_sha256": "b74b311ef5fba5f462ec2ae35087e0d1863520c6dede1079f31daf37175c0e5f",
-    "gain-editor_sha256": "1e62db2bbd1596b65be24f1d8e3a3864c03ae9929d8af8687f5814d1b030bf8c",
+    "loss-editor_sha256": "587f822fe18be07d62bea232f919f6cb3b3a196c1c64ee9d9a358333563d95a8",
+    "gain-editor_sha256": "8061e3521a295f64da126d0743037c19f007a5e2c17fc7273120e4e1ca4485f9",
     "paired-locked_sha256": "79fbdbbe7d1f9909b44c0cc6c8ce3e2e0461d998d584306dc6192774e175c28d",
     "paired-locked-next_sha256": "f4c7b9f8e304488580e97713372a54e8aa8631c8b8a20047c69e5971fa961eac",
     "normal-auto-after-pair_sha256": "6b78b47996d1c0198db2cf08ca8215b55cfd251125565ea8690eaa956132a5e6"
@@ -519,7 +519,7 @@
       "frame_sha256": "00573f41484e7679b632aacbeb7502ea315a39a63c3b024d31df0ac2cce3f177"
     }
   ],
-  "story_topics_sha256": "0c8530b42cdb780f69632c6fa1842c5e81a3334db612870003c2677daa875c64",
+  "story_topics_sha256": "afeb8d5f600c62d48d7d5f2b85b2dd2e5e69097c8ffa59b7782651f52e1a587f",
   "split_flows": [
     {
       "kind": "normal-dwell",

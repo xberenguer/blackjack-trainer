@@ -15,13 +15,26 @@ pub const LINE: u16 = rgb(61, 49, 98);
 pub const GOLD: u16 = rgb(255, 255, 0);
 pub const WHITE: u16 = rgb(255, 255, 255);
 pub const MUTED: u16 = rgb(168, 155, 193);
+/// Capitalize rendered choices without changing their semantic labels/IDs.
+pub(crate) fn menu_label(source: &str) -> Text<128> {
+    let mut label = Text::new();
+    let mut end = source.len().min(128);
+    while !source.is_char_boundary(end) {
+        end -= 1;
+    }
+    let _ = label.write_str(&source[..end]);
+    label.make_ascii_uppercase();
+    label
+}
 /// Choose once from the complete menu, including labels outside its viewport.
 /// A fixed ascender/descender metric prevents short words changing font size.
 pub(crate) fn menu_text_size(items: &[&str], maximum: u8, width: i32, height: i32) -> u8 {
     let mut size = maximum;
-    while size > 10
+    while size > 9
         && (text_height("AgjQ$123", size, true) > height
-            || items.iter().any(|s| text_width(s, size, true) > width))
+            || items
+                .iter()
+                .any(|s| text_width(menu_label(s).as_str(), size, true) > width))
     {
         size -= 1;
     }
@@ -141,6 +154,8 @@ impl Widgets<'_> {
         enabled: bool,
         menu_size: Option<u8>,
     ) {
+        let label = menu_label(text);
+        let text = label.as_str();
         self.frame.round_rect(
             (x, y, width, height),
             if selected { SELECT } else { PANEL },
@@ -238,9 +253,11 @@ impl Widgets<'_> {
         self.peek_at(next, 112, 9, false);
     }
     fn peek_at(&mut self, next: &str, y: i32, height: i32, wrap: bool) {
+        let next_label = menu_label(next);
+        let next = next_label.as_str();
         let mut label = Text::<128>::new();
         if wrap {
-            let _ = label.write_str("Next: ");
+            let _ = label.write_str("NEXT: ");
         }
         let _ = label.write_str(next);
         self.frame.rect(8, y, 224, height, PANEL);
@@ -366,8 +383,12 @@ mod menu_typography_tests {
             "A long choice beyond this viewport",
         ];
         let size = menu_text_size(&labels, 14, 208, 12);
-        assert!((10..=12).contains(&size));
-        assert!(labels.iter().all(|s| text_width(s, size, true) <= 208));
+        assert!((9..=12).contains(&size));
+        assert!(
+            labels
+                .iter()
+                .all(|s| text_width(&s.to_ascii_uppercase(), size, true) <= 208)
+        );
         assert!(text_height("AgjQ$123", size, true) <= 12);
         for focus in 0..labels.len() {
             let mut actual = Canvas::default();
@@ -386,7 +407,7 @@ mod menu_typography_tests {
                 renderer.text(
                     &mut expected,
                     (16, y + (16 - text_height("AgjQ$123", size, true)) / 2),
-                    labels[i],
+                    &labels[i].to_ascii_uppercase(),
                     TextStyle {
                         size,
                         bold: true,

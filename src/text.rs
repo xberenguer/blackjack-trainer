@@ -22,6 +22,10 @@ impl<const N: usize> Text<N> {
     pub fn clear(&mut self) {
         self.len = 0
     }
+    /// Display casing only; ASCII uppercasing preserves UTF-8 and byte length.
+    pub(crate) fn make_ascii_uppercase(&mut self) {
+        self.bytes[..self.len].make_ascii_uppercase();
+    }
 }
 impl<const N: usize> Write for Text<N> {
     fn write_str(&mut self, s: &str) -> fmt::Result {

@@ -1815,7 +1815,7 @@ fn paint_ui<F: for<'a> FnMut(Paint<'a>)>(m: &Model, view: View, round: bool, mut
             false,
             if round { 350 } else { 224 },
         );
-        for (offset, label) in ["Save", "Cancel"].iter().enumerate() {
+        for (offset, label) in ["SAVE", "CANCEL"].iter().enumerate() {
             let selected = e.focus == e.len + offset as u8;
             let y = if round {
                 275 + offset as i32 * 43

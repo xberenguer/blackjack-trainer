@@ -216,6 +216,27 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   select('Controls');assert.equal(view(),'Controls');uniquePages(6, 2);tap();assert.equal(view(),'Reference');
   select('Training modes');assert.equal(view(),'TrainingModes');uniquePages(4, 2);tap();assert.equal(view(),'Reference');
   home();select('Back to game');assert.equal(view(),'Cut');
+  // Generic high-limit examples are pending settings, then apply through the
+  // same table controller. They are not a new strategy family or casino claim.
+  boot(7);tap();home();select('Table');select('Table setup');tap();
+  assert.equal(view(),'ProfilePreset');const beforeHighLimit=save(),beforeHighBank=w.sb_bankroll();
+  focus(6);tap();assert.equal(view(),'TableProfile');
+  assert.deepEqual(save(),beforeHighLimit,'choosing the example changes pending settings only');
+  assert.equal(w.sb_bankroll(),beforeHighBank,'a table example never adds money automatically');
+  focus(6);tap();assert.equal(view(),'Cut');
+  const highLimitPrefs=save();assert.equal(highLimitPrefs[11],1);assert.equal(highLimitPrefs[334],0,'S17 uses its original six-deck default without an override');
+  assert.equal(highLimitPrefs.readUInt32LE(16),10000);assert.equal(highLimitPrefs.readUInt32LE(20),1000000);
+  home();select('Session');select('Bankroll');
+  assert.deepEqual(rows(),['Balance details','Add $1000','Add $10,000','Add $100,000','Back']);
+  const beforeFunding=w.sb_bankroll();select('Add $10,000');select('Add $100,000');
+  assert.equal(w.sb_bankroll(),beforeFunding+11000000n,'larger buy-ins add exactly the selected virtual chips');
+  assert.equal(w.sb_rounds(),0,'funding does not play or settle a hand');
+  focus(2);assert.equal(item(),'Back','legacy Bankroll Back keeps semantic ID2');tap();assert.equal(view(),'SessionMenu');
+  for(const [index,amount]of [10000n,20000n,50000n,200000n].entries()){
+    home();select('Bet');focus(index);tap();assert.equal(w.sb_wager(),amount,'quick wagers scale with the actual table minimum');
+  }
+  home();select('Bet');focus(0);tap();home();select('Bet');focus(4);tap();assert.equal(view(),'Amount');
+  focus(2);tap();focus(4);tap();assert.equal(w.sb_wager(),60000n,'custom large step is five $100 minimum units');
   // Real confirmation actions have distinct bankroll/score scopes. Supply only
   // valid synthetic lifetime counters, keeping the fresh table/preferences.
   const ranges=[[24,200],[204,332],[356,580],[584,2632]];
@@ -288,5 +309,5 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     w.sb_render();
     assert.notDeepEqual(Buffer.from(new Uint8Array(w.memory.buffer, w.sb_frame(), 64800)), initialFrame);
   }
-  console.log(`PASS: standalone Rust WASM, next/previous whole-graph cycle with stable horizon, explicit checkpoint inspection preserved across browsing, four-task simulation menu, immediate three-plan comparison, repeat zoom and remembered focus, immutable recorded cohort, grouped discovery and safe session/score confirmations, RGB565 frame, holds/chords/cancellation, count submission, wager first-answer/application, ${seatedRounds} seven-seat deep rounds, 14 PCM clips, V1–V8 exact migrations, bounded imports, ${totalRounds} normal rounds / 48 seeds.`);
+  console.log(`PASS: standalone Rust WASM, pending high-limit example and exact larger buy-ins, scaled quick/custom wagers and legacy Back, next/previous whole-graph cycle with stable horizon, explicit checkpoint inspection preserved across browsing, four-task simulation menu, immediate three-plan comparison, repeat zoom and remembered focus, immutable recorded cohort, grouped discovery and safe session/score confirmations, RGB565 frame, holds/chords/cancellation, count submission, wager first-answer/application, ${seatedRounds} seven-seat deep rounds, 14 PCM clips, V1–V8 exact migrations, bounded imports, ${totalRounds} normal rounds / 48 seeds.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

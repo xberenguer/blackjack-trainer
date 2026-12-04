@@ -267,7 +267,15 @@ fn ev(
         false,
     );
     if history.is_some_and(|d| d.attempt.policy == Policy::HiLo) && v.complete() && available {
-        label(w, 8, 110, "Count-free EV; Hi-Lo graded separately", 9, MUTED, false)
+        label(
+            w,
+            8,
+            110,
+            "Count-free EV; Hi-Lo graded separately",
+            9,
+            MUTED,
+            false,
+        )
     } else if history.is_some() && v.complete() && available {
         let mut best = f64::NEG_INFINITY;
         for i in 0..5 {
@@ -434,7 +442,9 @@ fn count_result(w: &mut Widgets<'_>, a: Option<count_practice::Attempt>, history
 /// Drawing table advice/counts returns explicit aid bits; once viewed, the
 /// decision/checkpoint remains assisted even after that aid is switched off.
 pub fn draw(a: &mut App) {
-    if a.draw_simulation_compact() { return; }
+    if a.draw_simulation_compact() {
+        return;
+    }
     // The round compositor substitutes its own background for compact felt pixels.
     let background = if a.round_display {
         1
@@ -618,6 +628,13 @@ pub fn draw(a: &mut App) {
     } else {
         None
     };
+    let wagers = [
+        a.quick_wager(0),
+        a.quick_wager(1),
+        a.quick_wager(2),
+        a.quick_wager(3),
+    ];
+    let amount_steps = [a.amount_step(false), a.amount_step(true)];
     let mut w = Widgets {
         frame: &mut a.frame,
         renderer: &mut a.renderer,
@@ -663,24 +680,23 @@ pub fn draw(a: &mut App) {
             w.list(&items[..n + 11], a.selected, None)
         }
         View::Wager => {
-            w.title(
-                "SELECT WAGER",
-                Some("Virtual chips / $5 table steps"),
-                false,
-            );
+            w.title("SELECT WAGER", Some("Virtual chips / table limits"), false);
+            let mut amounts = [const { Text::<48>::new() }; 4];
+            for (i, amount) in amounts.iter_mut().enumerate() {
+                let _ = write!(amount, "Wager {}", Cash(wagers[i], false));
+            }
             let items = [
-                "Wager $5",
-                "Wager $10",
-                "Wager $25",
-                "Wager $100",
+                amounts[0].as_str(),
+                amounts[1].as_str(),
+                amounts[2].as_str(),
+                amounts[3].as_str(),
                 "Custom wager",
                 "Return",
             ];
             let top = a.selected.saturating_sub(3).min(2);
             for i in top..(top + 4).min(6) {
                 let enabled = i >= 4
-                    || ([500, 1000, 2500, 10000][i] >= a.game.rules.minimum
-                        && [500, 1000, 2500, 10000][i] <= a.game.rules.maximum);
+                    || (wagers[i] >= a.game.rules.minimum && wagers[i] <= a.game.rules.maximum);
                 w.row(
                     30 + (i - top) as i32 * 19,
                     items[i],
@@ -708,12 +724,25 @@ pub fn draw(a: &mut App) {
                 )),
                 false,
             );
+            let mut steps = [const { Text::<48>::new() }; 4];
+            for (i, step) in steps.iter_mut().enumerate() {
+                let _ = write!(
+                    step,
+                    "{} {}",
+                    if i.is_multiple_of(2) {
+                        "Add"
+                    } else {
+                        "Subtract"
+                    },
+                    Cash(amount_steps[usize::from(i >= 2)], false)
+                );
+            }
             w.list(
                 &[
-                    "Add $5",
-                    "Subtract $5",
-                    "Add $25",
-                    "Subtract $25",
+                    steps[0].as_str(),
+                    steps[1].as_str(),
+                    steps[2].as_str(),
+                    steps[3].as_str(),
                     "Accept amount",
                 ],
                 a.selected,
@@ -1135,7 +1164,10 @@ pub fn draw(a: &mut App) {
                 "CHOOSE PRESET",
                 Some(text(
                     &mut b,
-                    format_args!("{}D shoe", a.pending_rules.decks),
+                    format_args!(
+                        "{}D / high limit = training examples",
+                        a.pending_rules.decks
+                    ),
                 )),
                 false,
             );

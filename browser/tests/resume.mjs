@@ -54,6 +54,14 @@ async function roundTrip(a,label){
  // One neutral sample is consumed before allowing saved clock to run.
  await b.neutral();cases++;return b;
 }
+for(const [id,amount]of [[3,1000000n],[4,10000000n]]){
+ const a=await machine();await a.enable();await a.menu();await a.select('Session');await a.select('Bankroll');await a.focus(id);
+ const b=await roundTrip(a,`new funding focus ${id} is a valid private checkpoint`);
+ assert.equal(b.view(),'BankrollMenu');assert.equal(b.w.sb_focus(),id);
+ const chips=b.w.sb_bankroll();await b.tap();assert.equal(b.w.sb_bankroll(),chips+amount);
+ const c=await roundTrip(b,`funding ${id} resumes its exact larger virtual balance`);
+ assert.equal(c.w.sb_bankroll(),chips+amount);assert.equal(c.w.sb_rounds(),0);
+}
 {
  const a=await machine();await a.enable();await a.menu();await a.select('Charts & guide');await a.select('Strategy charts');
  assert.equal(a.view(),'FullStrategyChart');assert.equal(a.w.sb_frame_is_portrait(),1);

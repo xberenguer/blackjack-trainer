@@ -61,7 +61,7 @@ A `>` opens another screen. A row showing a value, such as **Speed: Fast**, chan
 | Table → Review cards | Inspect already revealed cards. |
 | Session → Overview | Current bankroll, rounds, net and win/loss/push totals. Grey/right changes page. |
 | Session → Reports | Session statistics, Net history, Round records, Decision accuracy, Decision EV, Decision history and About these reports. |
-| Session → Bankroll | Balance details and Add $1000. Deposits are separate from winnings. |
+| Session → Bankroll | Balance details and virtual deposits of $1,000, $10,000 or $100,000 between rounds. Deposits are separate from winnings. |
 | Session → New session | Confirm a fresh $1000 session and shoe. |
 | Settings → Display | Brightness, screen orientation, background color and a live card-back preview on both models. |
 | Settings → Sound | Master sound and volume. Categories and Test sounds each have their own submenu. |

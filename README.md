@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.15.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.16.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -366,9 +366,9 @@ EV does not inspect future order, the hidden dealer hole or an exact remaining-s
 
 ### Manual wagers and virtual funding
 
-**Select wager** offers $5/$10/$25/$100, Custom wager and Return. Presets outside table limits are disabled. Custom wager has Add/Subtract $5/$25 and Accept amount. The engine still enforces legal limits and available chips. At a single-hand result, Grey opens wager selection; at split results, Grey reviews each hand. Blue deals with the selected amount. The displayed **BET** includes a double; each hand has its own net, with **ROUND** showing the combined result including insurance.
+**Select wager** offers one, two, five and twenty table-minimum units, capped at the maximum, plus Custom wager and Return. The default $5 table keeps $5/$10/$25/$100. Custom wager adds or subtracts one or five minimum units before accepting. The engine still enforces legal limits and available chips. At a single-hand result, Grey opens wager selection; at split results, Grey reviews each hand. Blue deals with the selected amount. The displayed **BET** includes a double; each hand has its own net, with **ROUND** showing the combined result including insurance.
 
-**Session → Bankroll → Add $1000** adds a virtual deposit after the round. If there are too few chips for play, the refill screen offers the same funding. Funding is recorded separately from gambling net: a $1,000 deposit is not a $1,000 win.
+**Session → Bankroll** offers **Add $1000**, **Add $10,000** and **Add $100,000** between rounds. If there are too few chips for play, the refill screen still offers $1,000. Funding is recorded separately from gambling net: a $1,000 deposit is not a $1,000 win.
 
 **Session → New session** asks before starting at $1,000 with a fresh shoe and clearing session reports. It keeps the current table/seating, preferences and lifetime training scores. **Training → Progress → Reset training stats** separately clears hand/count/bet/deviation scores and learning histories, keeping the current bankroll, table, preferences and financial session reports. Both default to **Cancel**, work between rounds, and are different from one another. There is no cash-out/“Color up & leave” step in the normal menu.
 
@@ -399,8 +399,16 @@ Open **Table → Table setup** between rounds. Choose a preset, edit minimum/max
 | H17 / DAS / no surrender | No surrender. |
 | H17 / no DAS / LS / 3:2 | No doubling after a split. |
 | H17 / DAS / LS / 6:5 | Natural blackjack pays 6:5. |
+| Six-deck high limit / H17 | $100 minimum, $10,000 maximum, 3:2, DAS, late surrender, 75% marker. |
+| Six-deck high limit / S17 | Same high-limit example; dealer stands on soft 17. |
 
-These presets keep the deck count you chose. On the opening **Cut the Shoe** screen, hold **Blue** on StickS3 or **Left** on Waveshare. Tap Grey or Right to cycle **1**, **6**, or **8** decks and tap Blue or Left to confirm. The game returns to the cut screen so you can make the cut. The [full chart gallery](docs/full-strategy-charts.md) shows each rules and deck combination.
+The first five rule presets keep your deck count, limits and marker. The two high-limit examples set six decks, their stated limits and marker; they add no money automatically. [High-limit setup and verified video details](docs/table-and-bankroll.md#private-and-high-limit-tables).
+
+| StickS3 high-limit setup | Waveshare high-limit setup |
+| :---: | :---: |
+| <img src="docs/media/reference/high-limit-profile-sticks3.png" alt="Stick pending six-deck $100 to $10000 table" width="240"> | <img src="docs/media/reference/high-limit-profile-waveshare.png" alt="Round pending six-deck $100 to $10000 table" width="240"> |
+
+On the opening **Cut the Shoe** screen, hold **Blue** on StickS3 or **Left** on Waveshare. Tap Grey or Right to cycle **1**, **6**, or **8** decks and tap Blue or Left to confirm. The game returns to the cut screen so you can make the cut. The [full chart gallery](docs/full-strategy-charts.md) shows each rules and deck combination.
 
 The presets provide generic practice conditions. They use US hole-card/peek rules, any-two-card doubling, up to four hands, one-card split aces and no resplitting aces. Unsupported variations such as European no-hole-card, early surrender and side bets are not configurable. See [complete table conditions](docs/TABLE_RULES.md).
 
@@ -453,7 +461,7 @@ Initial faces and later draws are presented before a dependent player decision/c
 
 ## Session totals and analysis
 
-**Session → Overview** shows current bankroll, rounds and net, with more totals on the next page. **Reports** opens session analysis. **Bankroll → Balance details** shows chips/deposits/cashouts/net, then win/loss/push/round counts and committed stakes. **Bankroll → Add $1000** adds virtual funds separately from gambling winnings. New session and Reset training stats have their own confirmations.
+**Session → Overview** shows current bankroll, rounds and net, with more totals on the next page. **Reports** opens session analysis. **Bankroll → Balance details** shows chips/deposits/cashouts/net, then win/loss/push/round counts and committed stakes. The Bankroll menu's three deposit choices add virtual funds separately from gambling winnings. New session and Reset training stats have their own confirmations.
 
 **Session analysis** describes the controlled player's settled rounds and first answers in the current session. It does not simulate future profit. Grey changes pages/categories/history inside a report; Blue returns to analysis.
 
@@ -637,7 +645,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.15.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.16.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

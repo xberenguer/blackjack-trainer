@@ -27,12 +27,14 @@ pub(crate) const STRATEGY_PRESETS: [Profile; 5] = [
 pub(crate) const FULL_CHART_PAGES: usize = STRATEGY_PRESETS.len() * SHOE_DECKS.len();
 pub(crate) const CONTROLS_HELP_PAGES: usize = 6;
 
-pub(crate) const TABLE_PRESET_LABELS: [&str; 6] = [
+pub(crate) const TABLE_PRESET_LABELS: [&str; 8] = [
     "H17 / DAS / LS / 3:2",
     "S17 / DAS / LS / 3:2",
     "H17 / DAS / no surrender",
     "H17 / no DAS / LS / 3:2",
     "H17 / DAS / LS / 6:5",
+    "High limit 6D H17 / $100-$10k",
+    "High limit 6D S17 / $100-$10k",
     "Return",
 ];
 
@@ -398,6 +400,23 @@ pub struct App {
     aid_mask: u8,
 }
 impl App {
+    pub(crate) fn quick_wager(&self, index: usize) -> i64 {
+        self.game
+            .rules
+            .minimum
+            .checked_mul([1, 2, 5, 20][index])
+            .unwrap_or(self.game.rules.maximum)
+            .min(self.game.rules.maximum)
+    }
+    pub(crate) fn amount_step(&self, large: bool) -> i64 {
+        let unit = if self.view == View::Amount {
+            self.game.rules.minimum
+        } else {
+            500
+        };
+        unit.checked_mul(if large { 5 } else { 1 })
+            .unwrap_or(self.game.rules.maximum)
+    }
     /// Static storage image for direct flash-to-PSRAM copying. This is a valid
     /// Rust value without any runtime whole-App construction. Call boot once
     /// before gameplay; an unbooted image has no shuffled shoe or funded session.
@@ -594,7 +613,9 @@ impl App {
         self.view == View::FullStrategyChart && self.full_chart_zoom_page().is_none()
     }
     pub fn menu_item(&self) -> &str {
-        if let Some(label) = self.simulation_focused_label() { return label; }
+        if let Some(label) = self.simulation_focused_label() {
+            return label;
+        }
         if let Some(label) = menu_ui::focused_label(self) {
             return label;
         }
@@ -1403,7 +1424,10 @@ impl App {
     pub fn event(&mut self, event: Event) {
         self.checkpoint_changed();
         self.load_allowed = false;
-        if self.handle_simulation_event(event) { self.dirty = true; return; }
+        if self.handle_simulation_event(event) {
+            self.dirty = true;
+            return;
+        }
         if event == Event::Hold(Key::Blue) && self.opening_deck_choice_available() {
             let selected = deck_index(self.game.rules.decks);
             self.set(View::OpeningDecks);
@@ -1602,7 +1626,7 @@ impl App {
             View::Menu => self.select_menu(),
             View::Wager => {
                 if self.selected < 4 {
-                    let v = [500, 1000, 2500, 10000][self.selected];
+                    let v = self.quick_wager(self.selected);
                     if self.game.set_bet(v) {
                         self.emit(Cue::Chip);
                         self.open_table()
@@ -1628,8 +1652,17 @@ impl App {
                     (self.game.rules.minimum, self.game.rules.maximum)
                 };
                 if self.selected < 4 {
-                    self.amount =
-                        (self.amount + [500, -500, 2500, -2500][self.selected]).clamp(low, high)
+                    let step = self.amount_step(self.selected >= 2);
+                    let delta = if self.selected.is_multiple_of(2) {
+                        step
+                    } else {
+                        -step
+                    };
+                    self.amount = self
+                        .amount
+                        .checked_add(delta)
+                        .unwrap_or(if delta > 0 { high } else { low })
+                        .clamp(low, high)
                 } else if profile {
                     if self.minimum_edit {
                         self.pending_rules.minimum = self.amount
@@ -1794,6 +1827,16 @@ impl App {
                         maximum: self.pending_rules.maximum,
                         penetration: self.pending_rules.penetration,
                         ..Rules::for_profile(preset)
+                    };
+                } else if matches!(self.selected, 5 | 6) {
+                    self.pending_rules = Rules {
+                        minimum: 10_000,
+                        maximum: 1_000_000,
+                        ..Rules::for_profile(if self.selected == 5 {
+                            Profile::SixH17
+                        } else {
+                            Profile::SixS17
+                        })
                     };
                 }
                 self.set(View::Profile)

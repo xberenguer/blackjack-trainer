@@ -133,7 +133,13 @@ fn labels(view: View) -> Option<&'static [(usize, &'static str)]> {
             (6, "About these reports"),
             (7, "Back"),
         ],
-        View::BankrollMenu => &[(0, "Balance details"), (1, "Add $1000"), (2, "Back")],
+        View::BankrollMenu => &[
+            (0, "Balance details"),
+            (1, "Add $1000"),
+            (3, "Add $10,000"),
+            (4, "Add $100,000"),
+            (2, "Back"),
+        ],
         View::HelpMenu => &[(0, "Controls"), (1, "Training modes"), (2, "Back")],
         View::LiveCounts => &[
             (0, "Normal play"),
@@ -1110,18 +1116,24 @@ pub(crate) fn handle(a: &mut App, event: Event) -> bool {
         },
         View::BankrollMenu => match a.selected {
             0 => a.set(View::Bankroll),
-            1 => {
+            1 | 3 | 4 => {
+                let selected = a.selected;
+                let amount = match selected {
+                    3 => 1_000_000,
+                    4 => 10_000_000,
+                    _ => 100_000,
+                };
                 if !safe_to_reset(a) {
                     note(
                         a,
                         "Finish the round before adding money",
                         View::BankrollMenu,
-                        1,
+                        selected,
                     );
-                } else if a.game.buy_in(100_000) {
+                } else if a.game.buy_in(amount) {
                     a.emit(Cue::Chip);
                 } else {
-                    note(a, "Bankroll limit reached", View::BankrollMenu, 1);
+                    note(a, "Bankroll limit reached", View::BankrollMenu, selected);
                 }
             }
             _ => {

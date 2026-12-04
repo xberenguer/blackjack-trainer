@@ -10,6 +10,35 @@ For example, [Ellis Island advertises $5 blackjack with a $100 maximum on that t
 
 The trainer supports **1, 6 and 8 decks**. It does not yet model a two-deck game. Use a supported setup with its matching strategy chart, rather than treating a six-deck chart as a substitute for double deck.
 
+## Private and high-limit tables
+
+A room's privacy does not specify its blackjack rules. Check the same table details: limits, decks, payout, soft 17, surrender and split/double rules.
+
+[Red Rock's published high-limit room](https://redrockresort.com/play/table-games/high-limit-table-games/) lists **$100 minimum / $10,000 maximum for blackjack**, with double-deck and shoe games. Its [general instructions](https://redrockresort.com/play/table-games/table-games-how-to/) describe one-, two- and six-deck blackjack. [SAHARA advertises an eight-deck high-limit game](https://www.saharalasvegas.com/casino/table-games). High limit therefore does not mean a particular shoe size. Limits and availability can change; these pages were checked on December 4, 2026.
+
+In the [Adin Ross / Dana White video at 2:10](https://www.youtube.com/watch?v=F53qMSnBqxs&t=130), the felt states **dealer hits soft 17** and **insurance pays 2:1**. Soft 17 includes A+6. The main blackjack payout, exact limits, deck count and other table rules are not established by that view. The insurance payout is separate from the payout on a natural blackjack. Current published casino limits do not establish the terms of that 2023 session.
+
+### Set up a high-limit practice game
+
+1. Finish the current round. Open **Table → Table setup → Choose preset**.
+2. Choose the six-deck high-limit H17 or S17 example. Each sets a **$100 minimum, $10,000 maximum, 3:2 blackjack, double after split, late surrender and 75% dealer marker**. H17 hits soft 17; S17 stands. These are complete training examples, not a claim that every private table uses those rules.
+3. Review the pending rules, limits and depth, then choose **Apply profile** and accept the new opening cut. Selecting a preset alone does not change the live game or add money.
+4. On the shoe-ready notice, hold Grey/Right to open **Session → Bankroll** and add **$1,000, $10,000 or $100,000** in virtual chips. These choices add to the current balance and recorded buy-ins; they do not erase losses. Funding is available only between rounds.
+5. Change the wager. Quick choices scale with the table minimum, up to its maximum. At a $100 minimum they are **$100, $200, $500 and $2,000**. The custom wager controls step by $100 or $500. The original $5 table keeps its $5/$10/$25/$100 quick choices.
+
+Increasing the stakes does not create a better game or bankroll advantage. Use **Compare & simulate → Your simulation** to enter the actual bankroll, base wager, table limits and ramp. The recorded $1,000 / $5 examples remain their original studies; they are not rescaled into high-limit forecasts.
+
+The current engine uses a US hole card and dealer peek, doubles on the first two cards, permits up to four split hands and gives split aces one card without resplitting. Other private-table arrangements need corresponding engine and strategy support. Double deck and additional split/double-rule combinations remain outside the supported setup.
+
+| Screen | StickS3 | Waveshare |
+| --- | :---: | :---: |
+| Choose a high-limit example | <img src="media/reference/high-limit-preset-sticks3.png" alt="Stick high-limit preset picker" width="240"> | <img src="media/reference/high-limit-preset-waveshare.png" alt="Round high-limit preset picker" width="240"> |
+| Review before applying | <img src="media/reference/high-limit-profile-sticks3.png" alt="Stick pending six-deck S17 profile" width="240"> | <img src="media/reference/high-limit-profile-waveshare.png" alt="Round pending six-deck S17 profile" width="240"> |
+| Wagers follow the minimum | <img src="media/reference/high-limit-wager-sticks3.png" alt="Stick $100 minimum wager choices" width="240"> | <img src="media/reference/high-limit-wager-waveshare.png" alt="Round $100 minimum wager choices" width="240"> |
+| Deposits remain separate | <img src="media/reference/high-limit-bankroll-sticks3.png" alt="Stick $111000 chips and deposits with zero net" width="240"> | <img src="media/reference/high-limit-bankroll-waveshare.png" alt="Round $111000 chips and deposits with zero net" width="240"> |
+
+These are [native application captures](media/reference/high-limit-manifest.json) from actual menu actions, with the capture source and image hashes recorded.
+
 ## Two different cuts
 
 - **Your opening cut** rotates the shuffled pack. It does not set when the next shuffle occurs.

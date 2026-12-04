@@ -128,7 +128,7 @@ Legal Double, Split and Surrender entries precede the ordinary menu when availab
 
 [![Select wager — synthetic native screen](media/screens/wager.png)](media/screens/native/wager.png)
 
-Preset $5/$10/$25/$100 rows are enabled according to the current table limits. Custom wager opens the amount editor. This menu does not grade a wager-practice answer.
+Quick wagers use one, two, five or twenty table-minimum units, capped at the maximum. The default table keeps $5/$10/$25/$100. Custom wager opens an editor that steps by one or five minimum units. This menu does not grade a wager-practice answer.
 
 **Buttons:** Grey selects a row; Blue applies it or opens Custom wager. Return goes back to the table.
 

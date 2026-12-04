@@ -52,6 +52,8 @@ pub enum Field {
     GoToRound,
     YLower,
     YUpper,
+    YLoss,
+    YGain,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Editor {
@@ -124,6 +126,8 @@ impl Editor {
             Field::GoToRound => "GO TO ROUND",
             Field::YLower => "LOWER BALANCE ($)",
             Field::YUpper => "UPPER BALANCE ($)",
+            Field::YLoss => "MAXIMUM LOSS ($)",
+            Field::YGain => "MAXIMUM GAIN ($)",
         }
     }
     fn purpose(&self) -> &'static str {
@@ -141,6 +145,8 @@ impl Editor {
             Field::GoToRound => "Select the nearest stored round",
             Field::YLower => "Balance at the bottom of the graph",
             Field::YUpper => "Balance at the top of the graph",
+            Field::YLoss => "Amount shown below zero gain/loss",
+            Field::YGain => "Amount shown above zero gain/loss",
         }
     }
 }
@@ -230,27 +236,49 @@ impl Data for ChartReport<'_> {
     }
     fn point(&self, index: usize) -> chart::Point {
         let p = self.0.points[index];
+        let offset = if self.changes() {
+            self.0.config.starting_bankroll
+        } else {
+            0
+        };
         chart::Point {
             round: p.round,
-            mean: p.mean,
-            median: p.median,
-            p10: p.p10,
-            p25: p.p25,
-            p75: p.p75,
-            p90: p.p90,
+            mean: p.mean - offset,
+            median: p.median - offset,
+            p10: p.p10 - offset,
+            p25: p.p25 - offset,
+            p75: p.p75 - offset,
+            p90: p.p90 - offset,
         }
     }
     fn start_cents(&self) -> i64 {
-        self.0.config.starting_bankroll
+        if self.changes() {
+            0
+        } else {
+            self.0.config.starting_bankroll
+        }
     }
     fn title(&self) -> &str {
-        self.0.config.plan.label()
+        if matches!(self.1, Origin::Recorded(selection) if reference_studies::is_comparison(selection))
+        {
+            if self.0.config.starting_bankroll == 100_000 {
+                "Start $1,000"
+            } else {
+                "Start $10,000"
+            }
+        } else {
+            self.0.config.plan.label()
+        }
     }
     fn badge(&self) -> Option<(&str, u16)> {
         Some((
             match self.1 {
                 Origin::Recorded(_) => {
-                    if self.3 {
+                    if self.3
+                        && matches!(self.1, Origin::Recorded(s) if reference_studies::is_comparison(s))
+                    {
+                        "PAIRED"
+                    } else if self.3 {
                         "EXAMPLES"
                     } else {
                         "POINTS"
@@ -271,12 +299,41 @@ impl Data for ChartReport<'_> {
             self.0.config.starting_bankroll,
         ))
     }
+    fn common_bounds(&self) -> Option<chart::Bounds> {
+        match self.1 {
+            Origin::Recorded(selection) if reference_studies::is_comparison(selection) => {
+                reference_studies::comparison_change_bounds(selection.horizon)
+                    .ok()
+                    .map(|(low, high)| chart::Bounds::new(low, high))
+            }
+            _ => None,
+        }
+    }
+    fn stopping(&self, index: usize) -> Option<(u16, u16)> {
+        match self.1 {
+            Origin::Recorded(selection) if reference_studies::is_comparison(selection) => self
+                .0
+                .points()
+                .get(index)
+                .map(|point| (point.below_minimum, self.0.completed_sessions)),
+            _ => None,
+        }
+    }
+    fn changes(&self) -> bool {
+        change_origin(self.1)
+    }
     fn menu_label(&self) -> &str {
         self.2
     }
     fn round_limit(&self) -> u32 {
         self.0.config.rounds
     }
+}
+fn change_origin(origin: Origin) -> bool {
+    matches!(origin, Origin::Recorded(selection) if reference_studies::is_comparison(selection))
+}
+fn change_model(model: &Model) -> bool {
+    model.metadata.is_some_and(|m| change_origin(m.origin))
 }
 fn plan_next(plan: Plan) -> Plan {
     match plan {
@@ -353,6 +410,7 @@ fn menu_labels(menu: Menu) -> &'static [&'static str] {
             "Basic, fixed bet",
             "Hi-Lo, fixed bet",
             "Hi-Lo, counted bets",
+            "Bankroll $1k vs $10k",
             "Table & length",
             "Your simulation",
             "Current run",
@@ -423,12 +481,23 @@ fn menu_labels(menu: Menu) -> &'static [&'static str] {
         ],
     }
 }
+fn menu_label(model: &Model, menu: Menu, id: usize) -> Option<&'static str> {
+    if menu == Menu::Balance && change_model(model) {
+        match id {
+            3 => return Some("Maximum loss ($)"),
+            4 => return Some("Maximum gain ($)"),
+            5 => return Some("Apply gain/loss range"),
+            _ => {}
+        }
+    }
+    menu_labels(menu).get(id).copied()
+}
 fn menu_title(menu: Menu) -> &'static str {
     match menu {
         Menu::ReplaceRun => "STOP CURRENT RUN?",
         Menu::Actions => "EXPECTED RESULTS",
         Menu::Learn => "RESULTS & GUIDE",
-        Menu::Compare => "COMPARE PLANS",
+        Menu::Compare => "COMPARE RESULTS",
         Menu::Explore => "EXPLORE GRAPH",
         Menu::Run => "YOUR RUN",
         Menu::Balance => "SCALE & BANDS",
@@ -445,7 +514,7 @@ fn menu_purpose(menu: Menu) -> &'static str {
         Menu::ReplaceRun => "Choose whether to replace the run",
         Menu::Actions => "Choose what you want to learn or try",
         Menu::Learn => "About the results currently displayed",
-        Menu::Compare => "Instant comparisons at the chosen table",
+        Menu::Compare => "Compare play, bets or starting money",
         Menu::Explore => "Move through rounds; inspect balances",
         Menu::Run => "Controls for the current custom run",
         Menu::Balance => "Change the view, not the simulation",
@@ -462,7 +531,7 @@ fn run_active(model: &Model) -> bool {
 }
 fn menu_visible(model: &Model, menu: Menu, id: usize) -> bool {
     match (menu, id) {
-        (Menu::Compare, 5) | (Menu::Run, 0 | 1) => run_active(model),
+        (Menu::Compare, 6) | (Menu::Run, 0 | 1) => run_active(model),
         (Menu::Run, 2) => {
             run_active(model)
                 && model
@@ -558,6 +627,15 @@ impl App {
         self.sim_detail(Detail::Number);
     }
     pub fn simulation_publish_metadata(&mut self, report: &Report, origin: Origin) {
+        // A locked numerical range is meaningful only within its axis domain.
+        // Do this before an empty new custom cohort clears the old metadata.
+        if self
+            .simulation
+            .metadata
+            .is_some_and(|m| change_origin(m.origin) != change_origin(origin))
+        {
+            self.simulation.viewport.auto_y();
+        }
         self.simulation.custom_context = matches!(origin, Origin::Computed);
         if self.simulation.custom_context {
             self.simulation.inspect_graph = true;
@@ -710,9 +788,7 @@ impl App {
     }
     pub(crate) fn simulation_focused_label(&self) -> Option<&'static str> {
         if self.view == View::LongRunEvSetup {
-            return menu_labels(self.simulation.menu)
-                .get(self.selected)
-                .copied();
+            return menu_label(&self.simulation, self.simulation.menu, self.selected);
         }
         if self.view == View::LongRunEvDetails && self.simulation.detail == Detail::Number {
             return Some(
@@ -740,7 +816,7 @@ impl App {
         out.subtitle = m
             .error
             .or(Some(if m.menu == Menu::Compare && run_active(m) {
-                "Plan choice replaces the current run"
+                "Study choice replaces the current run"
             } else {
                 menu_purpose(m.menu)
             }));
@@ -748,13 +824,19 @@ impl App {
             && m.error.is_none()
             && let Ok(c) = reference_studies::configuration(m.recorded)
         {
-            let _ = write!(
-                out.subtitle_text,
-                "Examples: {}D / {} / {} rounds",
-                c.rules.decks,
-                Money(c.base_unit),
-                Grouped(u64::from(c.rounds))
-            );
+            if self.selected == 3 {
+                let _ = out
+                    .subtitle_text
+                    .write_str("6D H17 / $5-$60 / 1,000 paired runs");
+            } else {
+                let _ = write!(
+                    out.subtitle_text,
+                    "Examples: {}D / {} / {} rounds",
+                    c.rules.decks,
+                    Money(c.base_unit),
+                    Grouped(u64::from(c.rounds))
+                );
+            }
         }
         if m.menu == Menu::ReplaceRun {
             out.confirmation = true;
@@ -767,13 +849,15 @@ impl App {
                 continue;
             }
             let mut value = Text::<64>::new();
-            let _ = value.write_str(label);
+            let _ = value.write_str(menu_label(m, m.menu, id).unwrap_or(label));
             match (m.menu, id) {
                 (Menu::Balance, 3 | 4) => {
                     let _ = write!(
                         value,
                         ": {}",
-                        Money(if id == 3 {
+                        Money(if change_model(m) && id == 3 {
+                            m.manual_y.low.min(0).saturating_neg()
+                        } else if id == 3 {
                             m.manual_y.low
                         } else {
                             m.manual_y.high
@@ -988,6 +1072,18 @@ impl App {
         let Origin::Recorded(current) = meta.origin else {
             return;
         };
+        if reference_studies::is_comparison(current) {
+            let at = usize::from(current.horizon == 3) * 2
+                + usize::from(meta.config.starting_bankroll == 1_000_000);
+            let next = (at + if forward { 1 } else { 3 }) % 4;
+            if let Ok(selection) =
+                reference_studies::comparison_selection(next % 2 == 1, 2 + next / 2)
+            {
+                self.simulation.command = Some(Command::Recorded(selection));
+                self.dirty = true;
+            }
+            return;
+        }
         let base = self.simulation.recorded;
         let count = if base.horizon < reference_studies::HORIZONS.len() - 1 {
             4
@@ -1035,7 +1131,7 @@ impl App {
     fn sim_return_graph(&mut self) {
         let (menu, focus) = match self.simulation.menu {
             Menu::Compare => (Menu::Compare, self.selected),
-            Menu::Recorded => (Menu::Compare, 3),
+            Menu::Recorded => (Menu::Compare, 4),
             Menu::Explore => (Menu::Explore, self.selected),
             Menu::Balance => (Menu::Explore, 5),
             Menu::ReplaceRun => (
@@ -1061,7 +1157,9 @@ impl App {
     }
     fn sim_load_study(&mut self, selection: Selection) {
         self.simulation.inspect_graph = false;
-        self.simulation.recorded = selection;
+        if !reference_studies::is_comparison(selection) {
+            self.simulation.recorded = selection;
+        }
         self.simulation.custom_context = false;
         self.simulation.progress = None;
         self.simulation.command = Some(Command::Recorded(selection));
@@ -1072,7 +1170,7 @@ impl App {
         self.simulation.graph_focus = if self.simulation.menu == Menu::Compare {
             self.selected as u8
         } else {
-            3
+            4
         };
         if run_active(&self.simulation) {
             self.simulation.pending_study = Some(selection);
@@ -1140,9 +1238,14 @@ impl App {
                 };
                 self.sim_choose_study(selection);
             }
-            (Menu::Compare, 3) => self.sim_menu(Menu::Recorded),
-            (Menu::Compare, 4) => self.sim_menu(Menu::Inputs),
-            (Menu::Compare, 5) => self.sim_detail(Detail::Progress),
+            (Menu::Compare, 3) => {
+                if let Ok(selection) = reference_studies::comparison_selection(false, 2) {
+                    self.sim_choose_study(selection);
+                }
+            }
+            (Menu::Compare, 4) => self.sim_menu(Menu::Recorded),
+            (Menu::Compare, 5) => self.sim_menu(Menu::Inputs),
+            (Menu::Compare, 6) => self.sim_detail(Detail::Progress),
             (Menu::Compare, _) => self.sim_return_graph(),
             (Menu::Explore, 0) => self.sim_return_graph(),
             (Menu::Explore, 7) => self.sim_detail(Detail::Inspect),
@@ -1178,6 +1281,10 @@ impl App {
             }
             (Menu::Explore, 5) => {
                 self.simulation.manual_y = self.simulation.last_y;
+                if change_model(&self.simulation) {
+                    self.simulation.manual_y.low = self.simulation.manual_y.low.min(0);
+                    self.simulation.manual_y.high = self.simulation.manual_y.high.max(0);
+                }
                 self.sim_menu(Menu::Balance);
             }
             (Menu::Explore, 6) => {
@@ -1210,20 +1317,32 @@ impl App {
                     Bands::Both => Bands::None,
                 };
             }
-            (Menu::Balance, 3) => self.sim_number(
-                Field::YLower,
-                (self.simulation.manual_y.low.max(0) / 100) as u64,
-                0,
-                (MAX_BANK / 50) as u64,
-                1,
-            ),
-            (Menu::Balance, 4) => self.sim_number(
-                Field::YUpper,
-                (self.simulation.manual_y.high.max(0) / 100) as u64,
-                0,
-                (MAX_BANK / 50) as u64,
-                1,
-            ),
+            (Menu::Balance, 3 | 4) => {
+                let lower = self.selected == 3;
+                let paired = change_model(&self.simulation);
+                let cents = if lower {
+                    self.simulation.manual_y.low
+                } else {
+                    self.simulation.manual_y.high
+                };
+                let (field, value) = if paired {
+                    (
+                        if lower { Field::YLoss } else { Field::YGain },
+                        if lower {
+                            cents.min(0).unsigned_abs()
+                        } else {
+                            cents.max(0) as u64
+                        }
+                        .div_ceil(100),
+                    )
+                } else {
+                    (
+                        if lower { Field::YLower } else { Field::YUpper },
+                        (cents.max(0) / 100) as u64,
+                    )
+                };
+                self.sim_number(field, value, 0, (MAX_BANK / 50) as u64, 1);
+            }
             (Menu::Balance, 5 | 6) => {
                 let bounds = self.simulation.manual_y;
                 if bounds.low >= bounds.high {
@@ -1416,6 +1535,8 @@ impl App {
         match e.field {
             Field::YLower => self.simulation.manual_y.low = value as i64 * 100,
             Field::YUpper => self.simulation.manual_y.high = value as i64 * 100,
+            Field::YLoss => self.simulation.manual_y.low = -(value as i64 * 100),
+            Field::YGain => self.simulation.manual_y.high = value as i64 * 100,
             Field::Rounds => c.rounds = value as u32,
             Field::Bankroll => c.starting_bankroll = value as i64 * 100,
             Field::Increment => c.wager_increment = value as i64 * 100,
@@ -1836,8 +1957,13 @@ fn paint_ui<F: for<'a> FnMut(Paint<'a>)>(m: &Model, view: View, round: bool, mut
                         m.detail_page + 1
                     );
                     if m.detail_page == 0 {
-                        let _ = write!(rows[0], "Average {}", Money(point.mean));
-                        let _ = write!(rows[1], "Median {}", Money(point.median));
+                        let ending = if change_origin(meta.origin) {
+                            "ending balance "
+                        } else {
+                            ""
+                        };
+                        let _ = write!(rows[0], "Average {ending}{}", Money(point.mean));
+                        let _ = write!(rows[1], "Median {ending}{}", Money(point.median));
                         let _ = write!(
                             rows[2],
                             "Middle 80%: {} to {}",
@@ -2236,6 +2362,35 @@ mod tests {
         );
     }
     #[test]
+    fn paired_point_details_explicitly_name_ending_balances_and_fit_both_devices() {
+        let mut model = fixture();
+        model.detail = Detail::Inspect;
+        model.metadata.as_mut().unwrap().origin =
+            Origin::Recorded(reference_studies::comparison_selection(false, 2).unwrap());
+        let rendered = words(&model);
+        assert!(
+            rendered
+                .iter()
+                .any(|s| s == "Average ending balance $1,100")
+        );
+        assert!(rendered.iter().any(|s| s == "Median ending balance $1,000"));
+        for round in [false, true] {
+            paint_ui(&model, View::LongRunEvDetails, round, |command| {
+                if let Paint::Text {
+                    text,
+                    size,
+                    bold,
+                    clip,
+                    ..
+                } = command
+                {
+                    assert!(text_width(text, size, bold) <= clip.w, "{text}");
+                    assert!(text_height(text, size, bold) <= clip.h, "{text}");
+                }
+            });
+        }
+    }
+    #[test]
     fn native_details_fit_their_text_budgets() {
         let mut model = fixture();
         for detail in [
@@ -2280,7 +2435,15 @@ mod tests {
             model.detail_page = page;
             for round in [false, true] {
                 paint_ui(&model, View::LongRunEvDetails, round, |command| {
-                    if let Paint::Text { text, size, bold, clip, y, .. } = command {
+                    if let Paint::Text {
+                        text,
+                        size,
+                        bold,
+                        clip,
+                        y,
+                        ..
+                    } = command
+                    {
                         assert!(text_width(text, size, bold) <= clip.w, "{text}");
                         assert!(text_height(text, size, bold) <= clip.h, "{text}");
                         if y != if round { 405 } else { 124 } {
@@ -2303,7 +2466,11 @@ mod tests {
         }
         assert!(!rendered.iter().any(|line| line.contains("9,000")));
         model.detail_page = 1;
-        assert!(words(&model).iter().any(|line| line == "Stake share, NOT chance of ruin."));
+        assert!(
+            words(&model)
+                .iter()
+                .any(|line| line == "Stake share, NOT chance of ruin.")
+        );
     }
     #[test]
     fn single_session_uncertainty_requires_more_samples_and_one_deck_notes_are_clear() {

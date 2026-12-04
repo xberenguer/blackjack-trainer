@@ -4,7 +4,7 @@ After accepting the cut, hold **Grey** on StickS3 or **Right** on Waveshare to o
 
 **Next:** tap Grey/right. **Select:** tap Blue/large left. **Back one level:** hold Grey/right. The parent selection is remembered. Hold the same button from the main menu to return to play. Hold Blue/left at the table to change teaching modes without opening a menu.
 
-A `>` opens another screen. A row showing a value, such as **Speed: Fast**, changes that value. StickS3 shows up to five complete rows and Waveshare up to seven. A dim, partly clipped preview below them hints at the next hidden choice; the selected row stays whole. Tap through the list to reach later rows.
+A `>` opens another screen. A row showing a value, such as **Speed: Fast**, changes that value. Full menu labels are left-aligned, with one text size across each list. StickS3 shows up to five complete rows and Waveshare up to seven. A dim, partly clipped preview below them hints at the next hidden choice; the selected row stays whole. Tap through the list to reach later rows.
 
 ![Actual menu walkthrough](media/menus/menu-walk-round.gif)
 

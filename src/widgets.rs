@@ -15,6 +15,18 @@ pub const LINE: u16 = rgb(61, 49, 98);
 pub const GOLD: u16 = rgb(255, 255, 0);
 pub const WHITE: u16 = rgb(255, 255, 255);
 pub const MUTED: u16 = rgb(168, 155, 193);
+/// Choose once from the complete menu, including labels outside its viewport.
+/// A fixed ascender/descender metric prevents short words changing font size.
+pub(crate) fn menu_text_size(items: &[&str], maximum: u8, width: i32, height: i32) -> u8 {
+    let mut size = maximum;
+    while size > 10
+        && (text_height("AgjQ$123", size, true) > height
+            || items.iter().any(|s| text_width(s, size, true) > width))
+    {
+        size -= 1;
+    }
+    size
+}
 /// Complete rows keep the selection visible; the next hidden choice gets a
 /// separate partial preview. A scrolled list previews its first item at wrap.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -118,7 +130,7 @@ impl Widgets<'_> {
         selected: bool,
         enabled: bool,
     ) {
-        self.row_rect((x, y, width, 17), text, selected, enabled);
+        self.row_rect((x, y, width, 17), text, selected, enabled, None);
     }
 
     fn row_rect(
@@ -127,6 +139,7 @@ impl Widgets<'_> {
         text: &str,
         selected: bool,
         enabled: bool,
+        menu_size: Option<u8>,
     ) {
         self.frame.round_rect(
             (x, y, width, height),
@@ -134,15 +147,33 @@ impl Widgets<'_> {
             if selected { GOLD } else { LINE },
             if selected { 2 } else { 1 },
         );
-        let mut size = 14;
-        while size > 10
+        let mut size = menu_size.unwrap_or(14);
+        while menu_size.is_none()
+            && size > 10
             && (text_width(text, size, true) > width - 12
                 || text_height(text, size, true) > height - 3)
         {
             size -= 1
         }
         self.label(
-            (x + width / 2, y + (height - text_height(text, size, true)) / 2),
+            (
+                if menu_size.is_some() {
+                    x + 8
+                } else {
+                    x + width / 2
+                },
+                y + (height
+                    - text_height(
+                        if menu_size.is_some() {
+                            "AgjQ$123"
+                        } else {
+                            text
+                        },
+                        size,
+                        true,
+                    ))
+                    / 2,
+            ),
             text,
             TextStyle {
                 size,
@@ -154,7 +185,11 @@ impl Widgets<'_> {
                 } else {
                     WHITE
                 },
-                align: Align::Center,
+                align: if menu_size.is_some() {
+                    Align::Left
+                } else {
+                    Align::Center
+                },
             },
         );
     }
@@ -165,7 +200,8 @@ impl Widgets<'_> {
         }
         let visible = if note.is_some() { 4 } else { 5 };
         let pitch = if note.is_some() { 18 } else { 16 };
-        let height = if note.is_some() { 17 } else { 15 };
+        let height = if note.is_some() { 17 } else { 16 };
+        let size = menu_text_size(items, 14, 208, height - 4);
         let focus = focus.min(items.len() - 1);
         let window = menu_window(items.len(), focus, visible);
         let top = window.first;
@@ -175,6 +211,7 @@ impl Widgets<'_> {
                 item,
                 focus == i,
                 true,
+                Some(size),
             );
         }
         if let Some(next) = window.preview {
@@ -208,17 +245,17 @@ impl Widgets<'_> {
         let _ = label.write_str(next);
         self.frame.rect(8, y, 224, height, PANEL);
         let mut size = 13;
-        while size > 8 && text_width(label.as_str(), size, false) > 216 {
+        while size > 8 && text_width(label.as_str(), size, false) > 208 {
             size -= 1;
         }
         self.label(
-            (120, y),
+            (16, y),
             label.as_str(),
             TextStyle {
                 size,
                 bold: false,
                 color: MUTED,
-                align: Align::Center,
+                align: Align::Left,
             },
         );
         // The lower part of the next row disappears behind the viewport edge.
@@ -311,5 +348,64 @@ impl Widgets<'_> {
                 align: Align::Center,
             },
         );
+    }
+}
+
+#[cfg(test)]
+mod menu_typography_tests {
+    use super::*;
+
+    #[test]
+    fn all_full_rows_use_one_left_aligned_font_even_when_the_longest_is_hidden() {
+        let labels = [
+            "Table",
+            "Settings",
+            "AgjQ$123",
+            "Bet",
+            "Back",
+            "A long choice beyond this viewport",
+        ];
+        let size = menu_text_size(&labels, 14, 208, 12);
+        assert!((10..=12).contains(&size));
+        assert!(labels.iter().all(|s| text_width(s, size, true) <= 208));
+        assert!(text_height("AgjQ$123", size, true) <= 12);
+        for focus in 0..labels.len() {
+            let mut actual = Canvas::default();
+            let mut renderer = Renderer::default();
+            actual.clear(BG);
+            Widgets {
+                frame: &mut actual,
+                renderer: &mut renderer,
+            }
+            .list(&labels, focus, None);
+            let window = menu_window(labels.len(), focus, 5);
+            for (row, i) in (window.first..window.first + window.rows).enumerate() {
+                let y = 30 + row as i32 * 16;
+                let mut expected = Canvas::default();
+                expected.clear(if i == focus { SELECT } else { PANEL });
+                renderer.text(
+                    &mut expected,
+                    (16, y + (16 - text_height("AgjQ$123", size, true)) / 2),
+                    labels[i],
+                    TextStyle {
+                        size,
+                        bold: true,
+                        color: if i == focus { GOLD } else { WHITE },
+                        align: Align::Left,
+                    },
+                );
+                // Borders are intentionally different; every interior glyph
+                // must match the common font, fixed inset and vertical metric.
+                for yy in y + 2..y + 14 {
+                    let start = yy as usize * 240 + 16;
+                    assert_eq!(
+                        &actual.pixels[start..start + 208],
+                        &expected.pixels[start..start + 208],
+                        "focus {focus}, label {}",
+                        labels[i]
+                    );
+                }
+            }
+        }
     }
 }

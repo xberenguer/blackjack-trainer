@@ -562,31 +562,39 @@ pub fn draw(
             7, MUTED, false, Align::Right,
         );
         let hand_net = h.returned - h.bet;
+        let split = g.hand_count > 1;
+        let combined = g.insured && !split;
+        let result_net = if combined { g.round_net } else { hand_net };
         text.clear();
-        let _ = write!(text, "{outcome} {}", Cash(hand_net, true));
+        let _ = write!(text, "{} {}", if combined { "NET" } else { outcome }, Cash(result_net, true));
         size = 12;
         while size > 8 && text_width(text.as_str(), size, true) > 77 {
             size -= 1
         }
         p.label(
             (237, 82), text.as_str(), size,
-            if hand_net >= 0 { GREEN } else { RED }, true, Align::Right,
+            if result_net >= 0 { GREEN } else { RED }, true, Align::Right,
         );
-        text.clear();
-        let _ = write!(text, "ROUND {}", Cash(g.round_net, true));
-        size = 10;
-        while size > 7 && text_width(text.as_str(), size, true) > 77 { size -= 1; }
-        p.label(
-            (237, 98), text.as_str(), size,
-            if g.round_net >= 0 { GREEN } else { RED }, true, Align::Right,
-        );
+        if split {
+            text.clear();
+            let _ = write!(text, "ROUND {}", Cash(g.round_net, true));
+            size = 10;
+            while size > 7 && text_width(text.as_str(), size, true) > 77 { size -= 1; }
+            p.label(
+                (237, 98), text.as_str(), size,
+                if g.round_net >= 0 { GREEN } else { RED }, true, Align::Right,
+            );
+        }
         if g.insured {
             text.clear();
             let insurance_net = if g.dealer.natural() { g.insurance * 2 } else { -g.insurance };
+            if !split {
+                let _ = write!(text, "{outcome} / ");
+            }
             let _ = write!(text, "INS {}", Cash(insurance_net, true));
             let mut px = 9;
             while px > 7 && text_width(text.as_str(), px, false) > 77 { px -= 1; }
-            p.label((237, 115), text.as_str(), px, MUTED, false, Align::Right);
+            p.label((237, if split { 115 } else { 98 }), text.as_str(), px, MUTED, false, Align::Right);
         }
     }
     if o.reveal.is_some() {

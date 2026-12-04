@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.17.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.18.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -135,7 +135,7 @@ Hold Grey. Legal **DOUBLE**, **SPLIT** and **SURRENDER** actions still appear fi
 | Session | Current results, reports, bankroll and starting a new session. |
 | Settings | Display, sound and speed. |
 
-A **>** opens another screen. Toggles show their current value. Tap Grey to advance and wrap, tap Blue to select, or hold Grey to go back with the parent row still selected. Hold Grey from the main menu to return to play. StickS3 shows up to five complete rows and Waveshare up to seven, with a dim, partly hidden preview of the next offscreen choice below them.
+A **>** opens another screen. Toggles show their current value. Tap Grey to advance and wrap, tap Blue to select, or hold Grey to go back with the parent row still selected. Hold Grey from the main menu to return to play. Menu labels are left-aligned and use one text size across each list. StickS3 shows up to five complete rows and Waveshare up to seven, with a dim, partly hidden preview of the next offscreen choice below them.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -366,7 +366,7 @@ EV does not inspect future order, the hidden dealer hole or an exact remaining-s
 
 ### Manual wagers and virtual funding
 
-**Select wager** offers one, two, five and twenty table-minimum units, capped at the maximum, plus Custom wager and Return. The default $5 table keeps $5/$10/$25/$100. Custom wager adds or subtracts one or five minimum units before accepting. The engine still enforces legal limits and available chips. At a single-hand result, Grey opens wager selection; at split results, Grey reviews each hand. Blue deals with the selected amount. The displayed **BET** includes a double; each hand has its own net, with **ROUND** showing the combined result including insurance.
+**Select wager** offers one, two, five and twenty table-minimum units, capped at the maximum, plus Custom wager and Return. The default $5 table keeps $5/$10/$25/$100. Custom wager adds or subtracts one or five minimum units before accepting. The engine still enforces legal limits and available chips. At a single-hand result, Grey opens wager selection; at split results, Grey reviews each hand. Blue deals with the selected amount. The displayed **BET** includes a double. Ordinary hands show one result; only splits add a combined **ROUND** total. An insured single hand shows combined **NET** with its separate **INS** contribution.
 
 **Session → Bankroll** offers **Add $1000**, **Add $10,000** and **Add $100,000** between rounds. If there are too few chips for play, the refill screen still offers $1,000. Funding is recorded separately from gambling net: a $1,000 deposit is not a $1,000 win.
 
@@ -514,6 +514,8 @@ After an Explore or Compare action, the graph footer names that group and holdin
 
 **Understand results → Topics → Bankroll & risk** opens a four-page walkthrough. It explains why a $5 minimum can still involve $60 bets, how those bets use more of a shrinking bankroll, and why the recorded example can have a positive average with a $2.50 median. It also gives the steps for comparing starting balances while keeping the wagers and rules fixed. [Bankroll lesson](docs/bankroll-risk.md)
 
+**Compare & simulate → Bankroll $1k vs $10k** opens four matched examples: two starting bankrolls over 10,000 and 100,000 rounds, with the same $5–$60 betting plan. Their gain/loss graphs share scales and show how often sessions fell below $5. [Bankroll comparison](docs/bankroll-comparison.md)
+
 **Compare & simulate → Your simulation** accepts custom round limits, bankroll, wagers, count ramp, table rules, repeats and seed. Select a number, move through its digits with Grey/Right, change one with Blue/Left, then choose Save. Each editor explains the number’s purpose. **Run simulation** computes new results; editing the draft leaves existing results intact. All 675 recorded comparisons remain available through the three plan choices and **Table & length**. [Controls, worked examples and assumptions](docs/long-run-ev-guide.md)
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
@@ -647,7 +649,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.17.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.18.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

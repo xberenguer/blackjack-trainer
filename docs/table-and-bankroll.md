@@ -50,7 +50,7 @@ The one-deck model reserves enough cards to finish the supported split/double se
 
 A buy-in is the money put on the table. A bankroll is the total amount assigned to the strategy. They need not be equal; [Blackjack Apprenticeship explains this distinction and how rules, spread and bankroll affect risk](https://www.blackjackapprenticeship.com/recommended-blackjack-bankroll/).
 
-Here, $1,000 is 200 $5 base units, but only about 17 maximum $60 bets in the example counting ramp. This makes losing runs important to the result. To investigate it, run the same rules, seed and bet ramp with $1,000 and $5,000 starting balances. Read **average, median, outcome bands and below-minimum frequency together**.
+Here, $1,000 is 200 $5 base units, but only about 17 maximum $60 bets in the example counting ramp. This makes losing runs important to the result. Open **Compare & simulate → Bankroll $1k vs $10k** for a [matched starting-bankroll comparison](bankroll-comparison.md), or enter your own inputs. Read **average, median, outcome bands and below-minimum frequency together**.
 
 “Below table minimum” means a simulated session stopped within the chosen round limit. It is not an estimate of lifetime risk of ruin. A positive average is also compatible with many losing or stopped sessions.
 
@@ -59,9 +59,10 @@ Here, $1,000 is 200 $5 base units, but only about 17 maximum $60 bets in the exa
 - **Double:** one additional card on that hand; its stake becomes twice the original stake. It remains one hand.
 - **Split:** each hand has its own stake and result. At the result screen, Grey/Right cycles the hands; Blue/Left deals the next round.
 - **BET:** the displayed hand's actual stake, including a double.
-- **WIN / LOSS / PUSH:** the displayed hand's result and net.
-- **ROUND:** all hands and insurance combined. A winning split hand can appear alongside a negative whole-round total.
-- **INS:** the separate insurance net, where shown. **ROUND** includes insurance.
+- **WIN / LOSS / PUSH:** the ordinary hand's result and net. A double remains one hand and one result.
+- **ROUND:** shown only for splits; all hands and insurance combined. A winning split hand can appear alongside a negative whole-round total.
+- **NET:** for an insured single hand, the combined result including insurance.
+- **INS:** the separate insurance contribution. It is included in **NET**, or in **ROUND** for splits.
 
 Session win/loss/push totals classify each completed round by its combined net. Four split hands still count as one round.
 

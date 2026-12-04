@@ -12,8 +12,8 @@ use crate::{
 };
 pub use miniz_oxide::inflate::core::DecompressorOxide;
 use miniz_oxide::inflate::{
-    TINFLStatus,
     core::{decompress, inflate_flags},
+    TINFLStatus,
 };
 
 use crate::long_run_ev_codec as codec;
@@ -36,6 +36,9 @@ const MAP: usize = HEADER;
 const OFFSETS: usize = MAP + CURVES;
 const ENDPOINTS: usize = OFFSETS + (RECORDS + 1) * 4;
 const PAYLOAD: usize = ENDPOINTS + CURVES * HORIZONS.len() * 16;
+const PAIRED_ENDPOINTS: usize = generated::LEGACY_BYTES + 8;
+const PAIRED_OFFSETS: usize = PAIRED_ENDPOINTS + 4 * 14;
+const PAIRED_PAYLOAD: usize = PAIRED_OFFSETS + 5 * 4;
 const COMPRESSED: &[u8] = include_bytes!("reference_studies_data.bin");
 const DENOMINATORS: [i64; 5] = [10, 4, 2, 4, 10];
 
@@ -53,6 +56,45 @@ impl Selection {
         plan: Plan::HiLoRamp,
         horizon: 2,
     };
+}
+
+/// The separate, matched 1,000-session bankroll study. Horizon is an index in
+/// HORIZONS (2 = 10,000 rounds, 3 = 100,000 rounds), as for the legacy catalog.
+pub fn comparison_selection(large: bool, horizon: usize) -> Result<Selection, Error> {
+    let selection = Selection {
+        scenario: SCENARIO_COUNT + u8::from(large),
+        plan: Plan::HiLoRamp,
+        horizon,
+    };
+    if is_comparison(selection) {
+        Ok(selection)
+    } else {
+        Err(Error::InvalidSelection)
+    }
+}
+
+pub fn is_comparison(selection: Selection) -> bool {
+    matches!(selection.scenario, 45 | 46)
+        && selection.plan == Plan::HiLoRamp
+        && matches!(selection.horizon, 2 | 3)
+}
+
+/// Exact extent of both stored outcome bands, means and starting balances.
+/// A caller can pad/lock this common range when switching the paired graphs.
+pub fn comparison_bounds(horizon: usize) -> Result<(i64, i64), Error> {
+    generated::COMPARISON_BOUNDS
+        .get(horizon.wrapping_sub(2))
+        .copied()
+        .ok_or(Error::InvalidSelection)
+}
+
+/// Shared gain/loss extent after subtracting each report's own initial balance.
+/// Subtracting only the selected bankroll from comparison_bounds is incorrect.
+pub fn comparison_change_bounds(horizon: usize) -> Result<(i64, i64), Error> {
+    generated::COMPARISON_CHANGE_BOUNDS
+        .get(horizon.wrapping_sub(2))
+        .copied()
+        .ok_or(Error::InvalidSelection)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -74,8 +116,12 @@ pub fn scenario_choices(scenario: u8) -> Option<(u8, u8, i64)> {
 }
 
 pub fn configuration(selection: Selection) -> Result<Config, Error> {
-    let (profile, decks, base) =
-        scenario_choices(selection.scenario).ok_or(Error::InvalidSelection)?;
+    let paired = is_comparison(selection);
+    let (profile, decks, base) = if paired {
+        (0, 6, 500)
+    } else {
+        scenario_choices(selection.scenario).ok_or(Error::InvalidSelection)?
+    };
     let rounds = *HORIZONS
         .get(selection.horizon)
         .ok_or(Error::InvalidSelection)?;
@@ -83,7 +129,7 @@ pub fn configuration(selection: Selection) -> Result<Config, Error> {
         .with_decks(decks)
         .ok_or(Error::InvalidSelection)?;
     rules.minimum = base;
-    let samples = if profile == 0 && selection.horizon <= 2 {
+    let samples = if !paired && profile == 0 && selection.horizon <= 2 {
         10_000
     } else {
         1_000
@@ -93,7 +139,11 @@ pub fn configuration(selection: Selection) -> Result<Config, Error> {
         plan: selection.plan,
         rounds,
         sessions: samples,
-        starting_bankroll: 100_000,
+        starting_bankroll: if paired && selection.scenario == 46 {
+            1_000_000
+        } else {
+            100_000
+        },
         base_unit: base,
         wager_increment: base,
         ramp: [1, 2, 4, 8, 12],
@@ -160,9 +210,10 @@ impl<'a> Bank<'a> {
             || u16_at(data, 6) != Some(CURVES as u16)
             || u16_at(data, 8) != Some(RECORDS as u16)
             || u16_at(data, 10) != Some(7)
-            || u32_at(data, 12).map(|n| n as usize) != Some(data.len() - PAYLOAD)
+            || u32_at(data, 12).map(|n| n as usize) != Some(generated::LEGACY_BYTES - PAYLOAD)
             || u32_at(data, OFFSETS) != Some(0)
-            || u32_at(data, OFFSETS + RECORDS * 4).map(|n| n as usize) != Some(data.len() - PAYLOAD)
+            || u32_at(data, OFFSETS + RECORDS * 4).map(|n| n as usize)
+                != Some(generated::LEGACY_BYTES - PAYLOAD)
             || data[MAP..OFFSETS]
                 .iter()
                 .any(|&record| usize::from(record) >= RECORDS)
@@ -174,29 +225,59 @@ impl<'a> Bank<'a> {
                 return Err(Error::InvalidBank);
             }
         }
+        if data.get(generated::LEGACY_BYTES..PAIRED_ENDPOINTS) != Some(b"BJBR\x01\x33\x07\x04")
+            || u32_at(data, PAIRED_OFFSETS) != Some(0)
+            || u32_at(data, PAIRED_OFFSETS + 16).map(|n| n as usize)
+                != Some(data.len() - PAIRED_PAYLOAD)
+        {
+            return Err(Error::InvalidBank);
+        }
+        for i in 0..4 {
+            if u32_at(data, PAIRED_OFFSETS + i * 4) >= u32_at(data, PAIRED_OFFSETS + (i + 1) * 4) {
+                return Err(Error::InvalidBank);
+            }
+        }
         Ok(Self { data })
     }
 
     /// Fills an existing small report; never returns a bank-sized stack value.
     pub fn fill_report(&self, selection: Selection, out: &mut Report) -> Result<(), Error> {
         let config = configuration(selection)?;
-        let curve = usize::from(selection.scenario) * 3
-            + match selection.plan {
-                Plan::Basic => 0,
-                Plan::HiLoFlat => 1,
-                Plan::HiLoRamp => 2,
-            };
-        let record = usize::from(self.data[MAP + curve]);
-        let begin = u32_at(self.data, OFFSETS + record * 4).ok_or(Error::InvalidBank)? as usize;
-        let end = u32_at(self.data, OFFSETS + (record + 1) * 4).ok_or(Error::InvalidBank)? as usize;
+        let paired = is_comparison(selection);
+        let curve = if paired {
+            (selection.horizon - 2) * 2 + usize::from(selection.scenario - SCENARIO_COUNT)
+        } else {
+            usize::from(selection.scenario) * 3
+                + match selection.plan {
+                    Plan::Basic => 0,
+                    Plan::HiLoFlat => 1,
+                    Plan::HiLoRamp => 2,
+                }
+        };
+        let record = if paired {
+            curve
+        } else {
+            usize::from(self.data[MAP + curve])
+        };
+        let offsets = if paired { PAIRED_OFFSETS } else { OFFSETS };
+        let payload = if paired { PAIRED_PAYLOAD } else { PAYLOAD };
+        let begin = u32_at(self.data, offsets + record * 4).ok_or(Error::InvalidBank)? as usize;
+        let end = u32_at(self.data, offsets + (record + 1) * 4).ok_or(Error::InvalidBank)? as usize;
         let bytes = self
             .data
-            .get(PAYLOAD + begin..PAYLOAD + end)
+            .get(payload + begin..payload + end)
             .ok_or(Error::InvalidBank)?;
-        let profile = scenario_choices(selection.scenario)
-            .ok_or(Error::InvalidSelection)?
-            .0;
+        let profile = if paired {
+            0
+        } else {
+            scenario_choices(selection.scenario)
+                .ok_or(Error::InvalidSelection)?
+                .0
+        };
         let selected = core::array::from_fn::<_, CHECKPOINTS, _>(|i| {
+            if paired {
+                return i as u16;
+            }
             let round = config.rounds * i as u32 / 50;
             (if profile == 0 && selection.horizon >= 3 {
                 141 + if round <= 100_000 {
@@ -211,17 +292,33 @@ impl<'a> Bank<'a> {
         let mut values = [[0i32; 8]; CHECKPOINTS];
         codec::decode_selected(
             bytes,
-            if profile == 0 { 237 } else { 231 },
+            if paired {
+                CHECKPOINTS
+            } else if profile == 0 {
+                237
+            } else {
+                231
+            },
             7,
             &selected,
             &mut values,
         )
         .map_err(|_| Error::InvalidCurve)?;
-        let endpoint = ENDPOINTS + (curve * 5 + selection.horizon) * 16;
+        let endpoint = if paired {
+            PAIRED_ENDPOINTS + curve * 14
+        } else {
+            ENDPOINTS + (curve * 5 + selection.horizon) * 16
+        };
         let actual_rounds = u64_at(self.data, endpoint).ok_or(Error::InvalidBank)?;
-        let stopped = u16_at(self.data, endpoint + 8).ok_or(Error::InvalidBank)?;
-        let ahead = u16_at(self.data, endpoint + 10).ok_or(Error::InvalidBank)?;
-        let standard_error = u32_at(self.data, endpoint + 12).ok_or(Error::InvalidBank)?;
+        let stopped = if paired {
+            u16::try_from(values[50][6]).map_err(|_| Error::InvalidCurve)?
+        } else {
+            u16_at(self.data, endpoint + 8).ok_or(Error::InvalidBank)?
+        };
+        let ahead =
+            u16_at(self.data, endpoint + if paired { 8 } else { 10 }).ok_or(Error::InvalidBank)?;
+        let standard_error =
+            u32_at(self.data, endpoint + if paired { 10 } else { 12 }).ok_or(Error::InvalidBank)?;
         if stopped > config.sessions || ahead > config.sessions {
             return Err(Error::InvalidCurve);
         }
@@ -234,15 +331,20 @@ impl<'a> Bank<'a> {
         out.point_count = 0;
         for (i, row) in values.iter().enumerate() {
             let quantiles: [i64; 5] = core::array::from_fn(|f| {
-                100_000 + round_even(i64::from(row[f]) * gcd, DENOMINATORS[f])
+                config.starting_bankroll + round_even(i64::from(row[f]) * gcd, DENOMINATORS[f])
             });
             let below = u16::try_from(row[6]).map_err(|_| Error::InvalidCurve)?;
-            if !quantiles.is_sorted() || quantiles[0] < 0 || below > config.sessions || row[5] < 0 {
+            let mean = i64::from(row[5]) + if paired { config.starting_bankroll } else { 0 };
+            if !quantiles.is_sorted() || quantiles[0] < 0 || below > config.sessions || mean < 0 {
                 return Err(Error::InvalidCurve);
             }
             out.points[i] = Point {
-                round: config.rounds * i as u32 / 50,
-                mean: i64::from(row[5]),
+                round: if paired {
+                    config.rounds * (128 * i as u32 / 50) / 128
+                } else {
+                    config.rounds * i as u32 / 50
+                },
+                mean,
                 median: quantiles[2],
                 p10: quantiles[0],
                 p25: quantiles[1],

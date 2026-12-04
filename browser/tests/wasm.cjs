@@ -2,6 +2,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const {createHash} = require('node:crypto');
+const pairedGolden = require('./paired-golden.json');
 const root = path.resolve(__dirname, '..');
 const core=fs.existsSync(path.join(root,'../src/lib.rs'))?path.resolve(root,'..'):path.resolve(root,'../../rust-v010-proto');
 const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
@@ -208,7 +210,62 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   hold(2);select('Back');
   hold(2);assert.equal(item(),'Understand results','the existing Back hold returns to the four tasks');
   select('Compare & simulate');
-  assert.deepEqual(rows(),['Basic, fixed bet','Hi-Lo, fixed bet','Hi-Lo, counted bets','Table & length','Your simulation','Back to graph']);
+  assert.deepEqual(rows(),['Basic, fixed bet','Hi-Lo, fixed bet','Hi-Lo, counted bets','Bankroll $1k vs $10k','Table & length','Your simulation','Back to graph']);
+  select('Bankroll $1k vs $10k');assert.equal(view(),'LongRunEv');
+  const pairedGraphs=[];
+  assert.deepEqual(pairedGolden.paired.map(p=>[p.start_cents,p.rounds,p.sessions,p.stopped,p.raw_mean_cents,p.raw_median_cents,p.display_mean_change_cents,p.display_median_change_cents]),[
+    [100000,10000,1000,447,152234,105250,52234,5250],
+    [1000000,10000,1000,0,1075129,1078375,75129,78375],
+    [100000,100000,1000,620,419533,250,319533,-99750],
+    [1000000,100000,1000,7,1745503,1735500,745503,735500],
+  ],'native fixture preserves raw ending balances and explicitly subtracts each starting balance for gain/loss');
+  const digest = base64 => createHash('sha256').update(Buffer.from(base64,'base64')).digest('hex');
+  const actions = () => {hold(1);if(!rows().includes('Understand results'))hold(2);assert(rows().includes('Understand results'));};
+  const number = (current,wanted,digits) => {
+    const from=String(current).padStart(digits,'0'),to=String(wanted).padStart(digits,'0');
+    assert.equal(from.length,digits);assert.equal(to.length,digits);
+    for(let d=0;d<digits;d++){
+      assert.equal(item(),'Digit');
+      for(let n=0;n<(Number(to[d])-Number(from[d])+10)%10;n++)tap();
+      tap(2);
+    }
+    assert.equal(item(),'Save');tap();
+  };
+  for(let page=0;page<4;page++){
+    pairedGraphs.push(graph());
+    assert.equal(digest(graph()),pairedGolden.paired[page].graph_sha256,'WASM gain/loss graph matches the native raw-balance adapter');
+    assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],reportTable,'paired examples preserve the live table');
+    actions();select('Understand results');
+    assert.equal(digest(capture()),pairedGolden.paired[page].summary_sha256,'Summary reports ending balances, not gain/loss');
+    hold(1);select('Explore graph');select('Round details');
+    assert.equal(digest(capture()),pairedGolden.paired[page].point_sha256,'POINT explicitly labels average and median ending balances');
+    tap();select('Browse graphs');
+    tap(2);
+  }
+  assert.equal(new Set(pairedGraphs).size,4,'four real paired pages distinguish both starting bankrolls and horizons');
+  assert.equal(graph(),pairedGraphs[0],'four Grey taps wrap the paired pages without changing their horizons');
+  for(const expected of [pairedGraphs[3],pairedGraphs[2],pairedGraphs[1],pairedGraphs[0]]){
+    tap(1);assert.equal(graph(),expected,'Blue exactly reverses the four paired pages');
+  }
+  actions();select('Explore graph');select('Scale & bands');
+  assert.deepEqual(rows(),['Fit all outcomes','Focus average / median','Outcome bands','Maximum loss ($)','Maximum gain ($)','Apply gain/loss range','Keep scale across plans','Back']);
+  select('Maximum loss ($)');
+  assert.equal(digest(capture()),pairedGolden.range['loss-editor_sha256'],'loss editor shows a positive magnitude below zero');
+  number(pairedGolden.range.loss_default,2000,pairedGolden.range.digits);
+  select('Maximum gain ($)');
+  assert.equal(digest(capture()),pairedGolden.range['gain-editor_sha256'],'gain editor names the amount above zero');
+  number(pairedGolden.range.gain_default,4000,pairedGolden.range.digits);
+  select('Keep scale across plans');
+  assert.equal(digest(graph()),pairedGolden.range['paired-locked_sha256'],'positive loss magnitude applies a negative $2000 bound and positive $4000 gain');
+  actions();select('Explore graph');select('Browse graphs');tap(2);
+  assert.equal(digest(graph()),pairedGolden.range['paired-locked-next_sha256'],'a locked gain/loss scale survives a starting-bankroll comparison');
+  actions();select('Compare & simulate');select('Hi-Lo, counted bets');
+  assert.equal(digest(graph()),pairedGolden.range['normal-auto-after-pair_sha256'],'switching to balance restores auto scale rather than reusing gain/loss bounds');
+  actions();select('Compare & simulate');select('Bankroll $1k vs $10k');
+  assert.equal(graph(),pairedGraphs[0],'switching back to gain/loss also clears the old balance-domain scale');
+  hold(1);assert.equal(item(),'Bankroll $1k vs $10k');assert.equal(w.sb_focus(),3,'the paired comparison retains its semantic row');
+  select('Hi-Lo, counted bets');assert.equal(graph(),recordedData,'paired examples do not replace the regular recorded comparison setup');
+  hold(1);
   select('Basic, fixed bet');assert.equal(view(),'LongRunEv');const basicData=graph();assert.equal(basicData,browsedBasic,'the menu and fast carousel use the same real recorded study');
   hold(1);assert.equal(item(),'Basic, fixed bet');tap(2);assert.equal(item(),'Hi-Lo, fixed bet');tap();
   assert.equal(view(),'LongRunEv');assert.notEqual(graph(),basicData,'the next plan opens its own recorded outcomes immediately');
@@ -289,6 +346,38 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     seatedRounds+=w.sb_rounds();
     assert.equal(save()[200],6);assert.equal(save()[201],seat);
   }
+  // A long custom run remains protected from the instant recorded examples.
+  boot(331);tap();home();select('Charts & guide');select('Expected results');
+  const beforeCustom=[w.sb_rounds(),w.sb_bankroll(),w.sb_wager()];
+  actions();select('Compare & simulate');select('Your simulation');select('Session');select('Rounds');
+  number(1000,100000000,9);select('Back');select('Run simulation');
+  assert.equal(view(),'LongRunEvDetails');hold(1);
+  assert(rows().includes('Pause / resume'));select('View graph');
+  actions();select('Compare & simulate');select('Bankroll $1k vs $10k');
+  assert.equal(view(),'LongRunEvSetup');assert.deepEqual(rows(),['Keep current run','Open study and stop run']);
+  assert.equal(item(),'Keep current run','replacement defaults to preserving the active custom run');tap();
+  assert(rows().includes('Current run'),'cancelling replacement preserves the running job');
+  select('Current run');hold(1);assert(rows().includes('Pause / resume'));
+  select('Stop and keep results');hold(1);
+  assert(!rows().includes('Pause / resume')&&!rows().includes('Stop and keep results'),'inactive runs hide dead controls');
+  assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],beforeCustom,'simulation setup, replacement and stop preserve the live table');
+  // Replay genuine native button/tick tapes through the public WASM ABI.
+  // Ordinary and doubled hands have one result; split totals and insurance
+  // retain distinct accounting rather than disappearing with the extra row.
+  for(const result of pairedGolden.results){
+    boot(result.seed);
+    for(const [op,mask,dt]of result.steps){if(op===0)buttons(mask,dt);else tick(dt);}
+    assert.equal(w.sb_phase(),5);assert.equal(w.sb_rounds(),result.rounds);
+    assert.equal(w.sb_bankroll(),BigInt(result.bankroll_cents));assert.equal(w.sb_wager(),BigInt(result.wager_cents));
+    assert.equal(digest(capture()),result.frame_sha256,`${result.kind}: native result text, stake and insurance accounting survive WASM`);
+    const money=w.sb_bankroll();
+    tap(2);
+    if(result.kind==='split'){
+      assert.equal(view(),'Table');assert.equal(digest(capture()),result.other_hand_sha256,'Grey reviews the other split hand with its separate round total');
+      assert.equal(w.sb_bankroll(),money);tap(2);assert.equal(digest(capture()),result.frame_sha256,'reviewing all split hands returns to the same result');
+    }else assert.equal(view(),'Wager','an ordinary result retains the familiar wager shortcut');
+    assert.equal(w.sb_bankroll(),money,'reviewing results or selecting a wager never settles twice');
+  }
   // Lots of actual shuffle/deal/stand/settle/cut cycles through the public ABI.
   let totalRounds = 0;
   for (let seed = 1; seed <= 48; seed++) {
@@ -319,5 +408,5 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     w.sb_render();
     assert.notDeepEqual(Buffer.from(new Uint8Array(w.memory.buffer, w.sb_frame(), 64800)), initialFrame);
   }
-  console.log(`PASS: standalone Rust WASM, four-page bankroll lesson wrap/Topics/holds with immutable live table and recorded cohort, faded menu-preview focus and wrap, pending high-limit example and exact larger buy-ins, scaled quick/custom wagers and legacy Back, next/previous whole-graph cycle with stable horizon, explicit checkpoint inspection preserved across browsing, four-task simulation menu, immediate three-plan comparison, repeat zoom and remembered focus, immutable recorded cohort, grouped discovery and safe session/score confirmations, RGB565 frame, holds/chords/cancellation, count submission, wager first-answer/application, ${seatedRounds} seven-seat deep rounds, 14 PCM clips, V1–V8 exact migrations, bounded imports, ${totalRounds} normal rounds / 48 seeds.`);
+  console.log(`PASS: standalone Rust WASM, four paired gain/loss graphs with native raw-balance Summary/POINT parity, positive loss/gain editors and locked scale domain transitions, guarded custom-run replacement, native ordinary/double/insured/split result tapes, four-page bankroll lesson wrap/Topics/holds with immutable live table and recorded cohort, faded menu-preview focus and wrap, pending high-limit example and exact larger buy-ins, scaled quick/custom wagers and legacy Back, next/previous whole-graph cycle with stable horizon, explicit checkpoint inspection preserved across browsing, four-task simulation menu, immediate three-plan comparison, repeat zoom and remembered focus, immutable recorded cohort, grouped discovery and safe session/score confirmations, RGB565 frame, holds/chords/cancellation, count submission, wager first-answer/application, ${seatedRounds} seven-seat deep rounds, 14 PCM clips, V1–V8 exact migrations, bounded imports, ${totalRounds} normal rounds / 48 seeds.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

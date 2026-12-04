@@ -11,7 +11,7 @@ The first graph opens a recorded study: **$1,000 to start, up to 10,000 rounds**
 | Choice | What it does |
 | --- | --- |
 | Understand results | Opens the useful summary immediately: average, median, share below the table minimum, and sample count. Blue/Left opens **Topics**, starting with **Bankroll & risk**, followed by the numerical results, **Why the lines move** and **Read the graph**. |
-| Compare & simulate | Opens three instant example plans at the table and length shown in the heading. **Table & length** changes those examples; **Your simulation** accepts your own inputs. |
+| Compare & simulate | Opens three instant example plans at the table and length shown in the heading, plus **Bankroll $1k vs $10k**, a fixed matched study. **Table & length** changes the three plan examples; **Your simulation** accepts your own inputs. |
 | Explore graph | Choose **Inspect graph** for stored-round cursor controls. **Round details** gives the selected values and uncertainty. Zoom, go to a round, reset and **Scale & bands** remain available. |
 | Back to graph | Closes the menu. |
 
@@ -24,6 +24,8 @@ In inspection mode the badge says **POINTS**, and Grey/Right and Blue/Left move 
 Menus show a dim, partly clipped preview of the next hidden choice below the complete rows. When a scrolled list reaches its end, **Next: …** previews the first item reached by wrapping. Hold Grey/Right to go back; no two-button combinations are needed.
 
 New to bankroll management? Open **Understand results → Topics → Bankroll & risk** for the four-page worked example and comparison steps. [Bankroll lesson](bankroll-risk.md)
+
+**Compare & simulate → Bankroll $1k vs $10k** cycles four [matched bankroll graphs](bankroll-comparison.md). These show **gain/loss from the starting money**, with the same scales and an observed below-$5 percentage. Their Details pages retain ending balances. The ordinary recorded studies and custom simulations continue to show balances.
 
 ## Read the graph
 

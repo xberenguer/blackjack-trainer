@@ -1,0 +1,210 @@
+{
+  "source_commit": "4134ecd78aa94e944cb64df7b6974b841aafd1dd",
+  "paired": true,
+  "sessions": 1000,
+  "master_seed": 20261202,
+  "only_changed_model_parameter": "starting_bankroll_cents",
+  "rules": {
+    "decks": 6,
+    "profile": 0,
+    "H17": true,
+    "DAS": true,
+    "late_surrender": true,
+    "blackjack": "3:2",
+    "penetration_percent": 75,
+    "table_minimum_cents": 500,
+    "table_maximum_cents": 50000
+  },
+  "policy": {
+    "name": "Hi-Lo counted bets",
+    "base_cents": 500,
+    "wager_increment_cents": 500,
+    "count_bands": [
+      "<=0",
+      "+1",
+      "+2",
+      "+3",
+      ">=+4"
+    ],
+    "ramp": [
+      1,
+      2,
+      4,
+      8,
+      12
+    ],
+    "reload": false,
+    "stop": "settled bankroll below 500 cents; carry balance forward"
+  },
+  "sampling": "129 exact evenly spaced integer checkpoints in each horizon; no interpolation",
+  "caveats": [
+    "Same session seeds pair initial random streams. Funding-dependent actions can subsequently change card consumption.",
+    "Pointwise outcome quantiles are not confidence intervals or one continuous session path.",
+    "Monte Carlo comparison of a fixed example ramp, not an optimized betting or capital recommendation."
+  ],
+  "replay_tool": "tools/simulator",
+  "numerical_source_hashes": {
+    "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+    "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+    "src/engine.rs": "6f4fb30322b6d3d06eb3dc7174ec8eeb467d25d9f5d95da05f96e85339b8e837",
+    "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+    "src/simulation.rs": "a06d7e18eb3985828e33f319adff520ffe9f9d010e927c3e811cc8257082e592",
+    "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+    "src/wager_practice.rs": "39728e8f136265abb70624cd223e0b67993555e838c557789700b07f49a5315e"
+  },
+  "verification": {
+    "all_checks_passed": true,
+    "independent_algorithm": "Python integer/Fraction sums, centered sample variance, exact R7, ties-to-even cents",
+    "sessions_per_graph": 1000,
+    "points_per_graph": 129,
+    "graphs": [
+      {
+        "study": "bank-100000-rounds-10000",
+        "starting_bankroll_cents": 100000,
+        "round_limit": 10000,
+        "round": 10000,
+        "sessions": 1000,
+        "mean_balance_cents": 152234,
+        "p10_cents": 0,
+        "p25_cents": 250,
+        "median_cents": 105250,
+        "p75_cents": 274562,
+        "p90_cents": 395500,
+        "below_minimum": 447,
+        "ahead": 502,
+        "exact_mean_cents": "304469/2",
+        "exact_r7_cents": {
+          "p10_cents": "0",
+          "p25_cents": "250",
+          "median_cents": "105250",
+          "p75_cents": "549125/2",
+          "p90_cents": "395500"
+        },
+        "sum_cents": 152234500,
+        "sum_squares_cents2": 50963541750000,
+        "mean_se_cents": 5274.088999488397,
+        "actual_rounds": 6976214,
+        "stop_percent": 44.7,
+        "mean_net_cents": 52234,
+        "median_net_cents": 5250
+      },
+      {
+        "study": "bank-1000000-rounds-10000",
+        "starting_bankroll_cents": 1000000,
+        "round_limit": 10000,
+        "round": 10000,
+        "sessions": 1000,
+        "mean_balance_cents": 1075129,
+        "p10_cents": 847975,
+        "p25_cents": 959938,
+        "median_cents": 1078375,
+        "p75_cents": 1187562,
+        "p90_cents": 1302825,
+        "below_minimum": 0,
+        "ahead": 654,
+        "exact_mean_cents": "4300517/4",
+        "exact_r7_cents": {
+          "p10_cents": "847975",
+          "p25_cents": "1919875/2",
+          "median_cents": "1078375",
+          "p75_cents": "2375125/2",
+          "p90_cents": "1302825"
+        },
+        "sum_cents": 1075129250,
+        "sum_squares_cents2": 1186986532562500,
+        "mean_se_cents": 5578.059080006014,
+        "actual_rounds": 10000000,
+        "stop_percent": 0.0,
+        "mean_net_cents": 75129,
+        "median_net_cents": 78375
+      },
+      {
+        "study": "bank-100000-rounds-100000",
+        "starting_bankroll_cents": 100000,
+        "round_limit": 100000,
+        "round": 100000,
+        "sessions": 1000,
+        "mean_balance_cents": 419533,
+        "p10_cents": 0,
+        "p25_cents": 0,
+        "median_cents": 250,
+        "p75_cents": 828500,
+        "p90_cents": 1417000,
+        "below_minimum": 620,
+        "ahead": 378,
+        "exact_mean_cents": "1678133/4",
+        "exact_r7_cents": {
+          "p10_cents": "0",
+          "p25_cents": "0",
+          "median_cents": "250",
+          "p75_cents": "828500",
+          "p90_cents": "1417000"
+        },
+        "sum_cents": 419533250,
+        "sum_squares_cents2": 558387591937500,
+        "mean_se_cents": 19564.30950195344,
+        "actual_rounds": 44502155,
+        "stop_percent": 62.0,
+        "mean_net_cents": 319533,
+        "median_net_cents": -99750
+      },
+      {
+        "study": "bank-1000000-rounds-100000",
+        "starting_bankroll_cents": 1000000,
+        "round_limit": 100000,
+        "round": 100000,
+        "sessions": 1000,
+        "mean_balance_cents": 1745503,
+        "p10_cents": 1019400,
+        "p25_cents": 1376625,
+        "median_cents": 1735500,
+        "p75_cents": 2126938,
+        "p90_cents": 2498775,
+        "below_minimum": 7,
+        "ahead": 908,
+        "exact_mean_cents": "1745503",
+        "exact_r7_cents": {
+          "p10_cents": "1019400",
+          "p25_cents": "1376625",
+          "median_cents": "1735500",
+          "p75_cents": "4253875/2",
+          "p90_cents": "2498775"
+        },
+        "sum_cents": 1745503000,
+        "sum_squares_cents2": 3386613338250000,
+        "mean_se_cents": 18443.773692740568,
+        "actual_rounds": 99741633,
+        "stop_percent": 0.7,
+        "mean_net_cents": 745503,
+        "median_net_cents": 735500
+      }
+    ],
+    "identical_seed_pairings": true
+  },
+  "device_points_per_graph": 51,
+  "device_sampling": "Original checkpoints at indices floor(128*i/50), i=0..50; no fabricated intermediate statistics.",
+  "display": "Paired device graphs subtract each own starting bankroll. Raw reports and Details retain ending balances. Shared gain/loss bounds within each horizon.",
+  "files": {
+    "paired-bankroll-change.png": {
+      "bytes": 352635,
+      "sha256": "9881de4c6468e475d4608e4953ec8d4a4241184493c95c00b5d565f6e3e84c56"
+    },
+    "paired-bankroll-balance.png": {
+      "bytes": 326101,
+      "sha256": "48ec0c973196ad8d68571d74dd000d4d4d13c2df9a33529b7eaea0553ee4dd49"
+    },
+    "paired-bankroll-change.svg": {
+      "bytes": 240679,
+      "sha256": "bbd704501763a2636387c2a8d6a3bfde876585de11e6e57c4201bc641d25e982"
+    },
+    "paired-bankroll-balance.svg": {
+      "bytes": 234073,
+      "sha256": "6f9a3c4c8bcfbb0a73b252dadfcdaccb7405273b1835f79f11bbcc24c05e8d91"
+    },
+    "bankroll-paired-points.csv": {
+      "bytes": 59611,
+      "sha256": "0d3ee9476ab70f29a7c4accafccdef6e19f1adb5f80507dd47f04828a60968b8"
+    }
+  },
+  "comparison_scope": "Only starting_bankroll_cents changes within each fixed-horizon pair. All four studies reuse the same1000 starting session seeds; horizons10000 and100000 are matched limits."
+}

@@ -45,6 +45,8 @@ This is one fixed betting setup under specified rules. It does not mean every co
 
 ## 4. Compare before drawing a conclusion
 
+For an instant worked comparison, open **Compare & simulate → Bankroll $1k vs $10k**. It pairs the same betting plan at two starting balances. [See both devices and the results](bankroll-comparison.md)
+
 1. Open **Compare & simulate → Your simulation → Session** and change **Starting balance**.
 2. Keep wagers, rules, round limit, seed and sample count the same.
 3. Run the comparison. Read **average, median and the percentage below the table minimum together**.

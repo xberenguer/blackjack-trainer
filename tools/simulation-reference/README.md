@@ -1,10 +1,10 @@
 # Audited reference studies
 
-These are the 675 v0.12.14 reference graphs: five rule profiles, three pack
+The original catalog contains 675 v0.12.14 reference graphs: five rule profiles, three pack
 sizes, three base wagers, three play/bet policies and five session limits.
 They are separate from the current configurable simulator in `tools/simulator`.
 
-Every graph begins with $1,000. The selected base is also the table minimum;
+Every original catalog graph begins with $1,000. The selected base is also the table minimum;
 the maximum is $500. Sessions stop below the minimum and retain their settled
 balance at later checkpoints. The bet ramp is 1,2,4,8,12 units at truncated
 integer Hi-Lo counts <=0,+1,+2,+3,>=+4. Six/eight-deck games use the declared
@@ -36,8 +36,10 @@ cargo test --test reference_studies
 
 Zopfli is needed only when regenerating the firmware bank. Its version is
 checked by the importer, with 50 iterations, block splitting enabled and a
-15-block limit. This produces a standard zlib stream: 116,108 compressed bytes
-decode to the same 171,555 bytes as before, retaining every study and value.
+15-block limit. This produces a standard zlib stream; the generated sizes and
+hashes are recorded in `provenance.json`. The old records are physically ordered
+by plan/profile/deck/base for better dictionary reuse. The public mapping keeps
+all 675 original graph identities and their values unchanged.
 The encoder takes about one second locally; firmware keeps its existing safe
 miniz decoder and host-owned output buffer. `provenance.json` records the exact
 recipe and compressed/unpacked hashes. Verification and firmware builds do not
@@ -88,6 +90,52 @@ rounds. Intermediate standard errors and ahead counts are explicitly unavailable
 (`None`) in firmware; they remain available in the snapshot and oracle.
 R7 quantiles and means round to nearest cent, ties to even. These pointwise
 outcome bands are not confidence intervals for the mean or whole-path bounds.
+
+## Matched bankroll comparison
+
+Four additional graphs use a separate fresh 1,000-session cohort at both
+10,000- and 100,000-round limits, with starting balances of $1,000 and $10,000.
+All four use the same first 1,000 session seeds, six decks, H17/DAS/LS/3:2,
+a 75% marker, $5 minimum/$500 table maximum, and a fixed $5 unit with
+1,2,4,8,12 wagers ($5–$60). There are no reloads. Starting bankroll is the only
+changed model input within each pair. Funding-dependent actions can change later
+card consumption, so paired seeds do not promise identical subsequent hands.
+This is a fixed-ramp comparison, not an optimized staking recommendation.
+
+`paired-inputs.json.zlib` preserves all 129 exact shared-Runner aggregate
+checkpoints per graph, including integer sums/squares, exact R7 fractions,
+stops, ahead counts, source and runner hashes, commands and raw CSV hashes.
+Independent Python arithmetic checked all 516,000 underlying session balances.
+Firmware stores 51 actual checkpoints per graph, taking original indices
+`floor(128*i/50)` for `i=0..50`. Their exact round numbers are
+`floor(horizon*floor(128*i/50)/128)`; they are not interpolated onto the old
+catalog's uniform grid. The independent `paired-points.bin.zlib` oracle checks
+all 204 displayed points. Precision and endpoint-only SE/ahead availability
+match the catalog.
+
+The paired payload is appended to the same compressed bank and uses the existing
+decoder and host-owned buffer. `SCENARIO_COUNT` remains 45 for the original
+catalog. Only `comparison_selection` selects reserved IDs 45/46, and those IDs
+accept counted bets with horizon indices 2/3 only. `scenario_choices` continues
+to describe only the original catalog. `comparison_bounds` returns the common
+band/mean extent of both bankrolls at the chosen horizon.
+`comparison_change_bounds` instead computes the shared gain/loss extent after
+subtracting each report's own starting bankroll. It does not subtract one
+selected bankroll from a common absolute-balance range.
+
+The paired snapshot came from the unchanged numerical core at commit
+`4134ecd78aa94e944cb64df7b6974b841aafd1dd`. To refresh it from a completed matched
+study folder containing the raw outputs and its independent verifier:
+
+```sh
+/tmp/blackjack-reference-tools/bin/python tools/simulation-reference/import_reference.py --capture-paired /absolute/path/to/completed-paired-study
+```
+
+The capture checks the raw output hashes and reruns that folder's independent
+verifier before storing aggregates. Routine imports use the checked-in snapshot
+and require no game replay. The original 675-point oracle and endpoint CSV
+remain unchanged; these new reports never replace the 10,000-session short
+catalog cohort.
 
 The mean and median answer different questions. Default six-deck/$5 spread at
 10,000 rounds has average balance $1,536.93 and median $1,040. At 100,000 rounds

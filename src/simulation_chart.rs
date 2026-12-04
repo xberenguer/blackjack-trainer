@@ -52,6 +52,17 @@ pub trait Data {
     fn setup(&self) -> Option<(u8, i64, i64)> {
         None
     }
+    /// Paired studies share a balance scale; inspection can still override it.
+    fn common_bounds(&self) -> Option<Bounds> {
+        None
+    }
+    /// Observed sessions below the table minimum at the selected checkpoint.
+    fn stopping(&self, _index: usize) -> Option<(u16, u16)> {
+        None
+    }
+    fn changes(&self) -> bool {
+        false
+    }
     fn round_limit(&self) -> u32 {
         if self.is_empty() {
             0
@@ -292,7 +303,16 @@ impl Viewport {
     }
     pub fn bounds<D: Data + ?Sized>(&self, data: &D) -> Bounds {
         match self.y_scale {
-            YScale::Auto => fit_bounds(data, self, true),
+            YScale::Auto => data.common_bounds().map_or_else(
+                || fit_bounds(data, self, true),
+                |bounds| {
+                    let mut padded = bounds.padded();
+                    if bounds.low >= 0 {
+                        padded.low = padded.low.max(0);
+                    }
+                    padded
+                },
+            ),
             YScale::Locked(b) | YScale::Focus(b) => Bounds::new(b.low, b.high),
         }
     }
@@ -630,6 +650,15 @@ impl core::fmt::Display for Money {
         Ok(())
     }
 }
+struct ChartMoney(i64, bool);
+impl core::fmt::Display for ChartMoney {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        if self.1 && self.0 > 0 {
+            f.write_str("+")?;
+        }
+        write!(f, "{}", Money(self.0))
+    }
+}
 pub struct Grouped(pub u64);
 impl core::fmt::Display for Grouped {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
@@ -754,14 +783,14 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
         average,
         "{} {}",
         if round { "Average" } else { "Avg" },
-        Money(point.mean)
+        ChartMoney(point.mean, data.changes())
     );
     let mut median = Text::<48>::new();
     let _ = write!(
         median,
         "{} {}",
         if round { "Median" } else { "Med" },
-        Money(point.median)
+        ChartMoney(point.median, data.changes())
     );
     if round {
         p.text(
@@ -1110,7 +1139,11 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
     }
     let flags = clipping(data, &view);
     let balance_size = if round { 14 } else { 9 };
-    let balance_label = "Balance";
+    let balance_label = if data.changes() {
+        "Gain/loss"
+    } else {
+        "Balance"
+    };
     let balance_clip = Clip {
         x: plot.x + 3,
         y: plot.y + 3,
@@ -1158,13 +1191,25 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
     }
     if let Some((decks, unit, start)) = data.setup() {
         let mut label = Text::<64>::new();
-        let _ = write!(
-            label,
-            "{}D / {} unit / {} start",
-            decks,
-            Money(unit),
-            Money(start)
-        );
+        let stopping = data
+            .stopping(usize::from(view.cursor))
+            .filter(|&(_, n)| n > 0);
+        if let Some((stopped, sessions)) = stopping {
+            let tenths = u32::from(stopped) * 1_000 / u32::from(sessions);
+            let _ = write!(label, "Same $5-$60 / Below $5: {}", tenths / 10);
+            if !tenths.is_multiple_of(10) {
+                let _ = write!(label, ".{}", tenths % 10);
+            }
+            let _ = label.write_str("%");
+        } else {
+            let _ = write!(
+                label,
+                "{}D / {} unit / {} start",
+                decks,
+                Money(unit),
+                Money(start)
+            );
+        }
         let size = if round { 14 } else { 9 };
         let width = text_width(label.as_str(), size, false) + 6;
         let clip = Clip {
@@ -1180,12 +1225,13 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
             label.as_str(),
             size,
             size,
-            MUTED,
-            false,
+            if stopping.is_some() { WHITE } else { MUTED },
+            stopping.is_some(),
             clip,
         );
     }
     let scale = match view.y_scale {
+        YScale::Auto if data.common_bounds().is_some() => "SAME SCALE",
         YScale::Auto => "AUTO",
         YScale::Locked(_) => "LOCKED",
         YScale::Focus(_) => "MANUAL",

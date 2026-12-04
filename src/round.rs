@@ -997,7 +997,10 @@ impl RoundRenderer {
                 let _ = write!(s, "HAND {}/{}  ", hand_index + 1, g.hand_count);
             }
             let hand_net = h.returned - h.bet;
-            let _ = write!(s, "{}  {}", outcome(h.outcome), Cash(hand_net, true));
+            let split = g.hand_count > 1;
+            let combined = g.insured && !split;
+            let result_net = if combined { g.round_net } else { hand_net };
+            let _ = write!(s, "{}  {}", if combined { "NET" } else { outcome(h.outcome) }, Cash(result_net, true));
             if skipped > 0 || dealer_skipped > 0 {
                 let _ = write!(s, " / +{} earlier cards", skipped + dealer_skipped);
             }
@@ -1007,19 +1010,28 @@ impl RoundRenderer {
                 315,
                 s.as_str(),
                 20,
-                if hand_net >= 0 { GREEN } else { RED },
+                if result_net >= 0 { GREEN } else { RED },
                 true,
                 350,
             );
             s.clear();
-            let _ = write!(s, "ROUND {}", Cash(g.round_net, true));
+            if split {
+                let _ = write!(s, "ROUND {}", Cash(g.round_net, true));
+            }
             if g.insured {
                 let insurance_net = if g.dealer.natural() { g.insurance * 2 } else { -g.insurance };
-                let _ = write!(s, " / INS {}", Cash(insurance_net, true));
+                if split {
+                    let _ = s.write_str(" / ");
+                } else {
+                    let _ = write!(s, "{} / ", outcome(h.outcome));
+                }
+                let _ = write!(s, "INS {}", Cash(insurance_net, true));
             }
-            self.text(f, 233, 341, s.as_str(),
-                16,
-                if g.round_net >= 0 { GREEN } else { RED }, true, 350);
+            if split || g.insured {
+                self.text(f, 233, 341, s.as_str(),
+                    16,
+                    if !split { MUTED } else if g.round_net >= 0 { GREEN } else { RED }, true, 350);
+            }
             self.text(f, 233, 450,
                 if g.hand_count > 1 { "RIGHT: HAND   LEFT: DEAL" } else { "RIGHT: BET   LEFT: DEAL" },
                 9, MUTED, false, 166);
@@ -1139,6 +1151,11 @@ impl RoundRenderer {
         let visible = 7;
         let window=widgets::menu_window(items.len(),focus,visible);
         let top=window.first;
+        // One inset and font for the entire menu, including off-screen labels.
+        // The preview's narrower chord sets the shared safe text edges.
+        let text_left = 233 - 390.min(chord(375, 16)) / 2 + 11;
+        let text_width_limit = 466 - 2 * text_left;
+        let size = widgets::menu_text_size(items, 23, text_width_limit, 26);
         self.info.menu_top = top as u8;
         for (row, i) in (top..items.len()).take(window.rows).enumerate() {
             let y = 131 + row as i32 * 34;
@@ -1151,13 +1168,13 @@ impl RoundRenderer {
             }
             self.text(
                 f,
-                233,
+                text_left + text_width(items[i], size, true) / 2,
                 y + 6,
                 items[i],
-                23,
+                size,
                 if active { GOLD } else { WHITE },
                 true,
-                width - 22,
+                text_width_limit,
             );
             self.info.visible_rows += 1;
         }
@@ -1167,7 +1184,7 @@ impl RoundRenderer {
                 let _ = label.write_str("Next: ");
             }
             let _ = label.write_str(items[next]);
-            self.peek(f, label.as_str());
+            self.peek(f, label.as_str(), text_left);
             self.info.peek_row = true;
         }
         if items.len() > visible {
@@ -1179,13 +1196,17 @@ impl RoundRenderer {
         }
         self.footer(f, "RIGHT: NEXT   LEFT: SELECT");
     }
-    fn peek(&self, f: &mut RoundCanvas, label: &str) {
+    fn peek(&self, f: &mut RoundCanvas, label: &str, left: i32) {
         let y = 375;
         let height = 16;
         let width = 390.min(chord(y, height));
         let x = 233 - width / 2;
         f.rect(x, y, width, height, PANEL);
-        self.text(f, 233, y, label, 23, MUTED, false, width - 22);
+        let mut size = 23;
+        while size > 10 && text_width(label, size, false) > 466 - 2 * left {
+            size -= 1;
+        }
+        self.text(f, left + text_width(label, size, false) / 2, y, label, size, MUTED, false, 466 - 2 * left);
         f.rect(0, y + height, WIDTH as i32, 400 - y - height, f.background);
         for row in 0..height {
             let fade = (48 + row * 10).min(192) as u8;
@@ -1330,12 +1351,23 @@ impl RoundRenderer {
                 | View::WagerAnswer | View::DeviationTarget | View::TableSeats
                 | View::Session | View::Leave | View::Summary
         ) || (a.view == View::WagerResult && a.page > 0);
-        self.compose_canvas(
-            &a.frame,
-            f,
-            body_start,
-            if noted { 102 } else if list { 111 } else { 121 },
-        );
+        if list {
+            // Fixed source row rectangles retain the compact list's common
+            // font and left edge. Ink-band reflow would resize each label.
+            let title_rows = body_start - 1;
+            self.copy_band(&a.frame, f, 0, title_rows, 66, 65, 334,
+                (title_rows * 334).div_ceil(240) as i32);
+            let (rows, pitch, height) = if noted { (4, 18, 17) } else { (5, 16, 16) };
+            for row in 0..rows {
+                let source_y = 30 + row * pitch;
+                self.copy_band(&a.frame, f, source_y, height, 53,
+                    139 + row as i32 * 43, 360, (height * 3).div_ceil(2) as i32);
+                self.info.content_bands += u8::from((source_y..source_y + height).any(|y|
+                    (0..234).any(|x| important(a.frame.pixels[y * 240 + x]))));
+            }
+        } else {
+            self.compose_canvas(&a.frame, f, body_start, 121);
+        }
         if list {
             if noted {
                 self.copy_band(&a.frame, f, 112, 9, 53, 350, 360, 14);
@@ -1510,4 +1542,37 @@ fn physical_hint(source: &str) -> Text<512> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod menu_typography_tests {
+    use super::*;
+    use std::boxed::Box;
+
+    #[test]
+    fn native_rows_keep_one_font_and_left_edge_across_selection_and_scroll() {
+        std::thread::Builder::new().stack_size(8 * 1024 * 1024).spawn(|| {
+            let labels = ["Table", "Settings", "Bet", "Session", "Training", "Back", "AgjQ$123", "An exceptionally long menu choice"];
+            let size = widgets::menu_text_size(&labels, 23, 308, 26);
+            assert!(labels.iter().all(|s| text_width(s, size, true) <= 308));
+            assert!(text_height("AgjQ$123", size, true) <= 26);
+            let mut renderer = RoundRenderer::new();
+            for focus in 0..labels.len() {
+                let mut actual = Box::new(RoundCanvas::EMPTY);
+                renderer.list(&mut actual, "MENU", &labels, focus, None);
+                let window = widgets::menu_window(labels.len(), focus, 7);
+                for (row, i) in (window.first..window.first + window.rows).enumerate() {
+                    let y = 131 + row as i32 * 34;
+                    let mut expected = Box::new(RoundCanvas::EMPTY);
+                    expected.rect(79, y, 308, 32, if i == focus { SELECT } else { PANEL });
+                    let rendered_size = renderer.text(&mut expected, 79 + text_width(labels[i], size, true) / 2, y + 6, labels[i], size, if i == focus { GOLD } else { WHITE }, true, 308);
+                    assert_eq!(rendered_size, size, "Left placement must not trigger another fit");
+                    for yy in y..y + 32 {
+                        let start = yy as usize * WIDTH + 79;
+                        assert_eq!(&actual.pixels[start..start + 308], &expected.pixels[start..start + 308], "focus {focus}, label {}", labels[i]);
+                    }
+                }
+            }
+        }).unwrap().join().unwrap();
+    }
 }

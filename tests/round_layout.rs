@@ -1021,3 +1021,31 @@ fn read_only_mode_help_and_session_overview_are_native_paragraph_screens() {
         }
     });
 }
+
+#[test]
+fn legacy_menu_rows_keep_the_same_fixed_scale_and_left_inset() {
+    run(|| {
+        let mut app = Box::new(App::new_waveshare175c(334));
+        tap(&mut app, Key::Blue);
+        menu(&mut app, "Table");
+        select(&mut app, "Table setup");
+        tap(&mut app, Key::Blue);
+        let mut frame = Box::new(RoundCanvas::EMPTY);
+        let mut renderer = RoundRenderer::new();
+        for _ in 0..8 {
+            renderer.render(&app, &mut frame);
+            for row in 0..5 {
+                // A label's glyph height cannot affect either scale or inset.
+                for y in 0..24 {
+                    for x in 24..342 {
+                        let source = app.frame.pixels[(30 + row * 16 + y * 16 / 24) * 240 + x * 240 / 360];
+                        let destination = frame.pixels[(139 + row * 43 + y) * WIDTH + 53 + x];
+                        assert_eq!(source, destination, "row {row}, focus {}", app.focus());
+                    }
+                }
+            }
+            round_safe(&frame);
+            tap(&mut app, Key::Grey);
+        }
+    });
+}

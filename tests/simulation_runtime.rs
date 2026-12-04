@@ -210,7 +210,9 @@ fn actual_platform_owner_initializes_lazily_and_preserves_live_game() {
     host.service(&mut app, 30, 4096);
     assert!(host.initialized());
     assert!(!host.custom_initialized());
-    assert_eq!(host.report().unwrap().completed_sessions, 10_000);
+    assert_eq!(host.report().unwrap().completed_sessions, 1_000);
+    assert_eq!(host.report().unwrap().config.starting_bankroll, 1_000_000);
+    assert_eq!(host.report().unwrap().config.rounds, 100_000);
     let c = Config {
         rounds: 97,
         sessions: 3,
@@ -235,7 +237,7 @@ fn actual_platform_owner_initializes_lazily_and_preserves_live_game() {
         "audio-busy Begin must not clear 1MB"
     );
     assert_eq!(app.simulation.command, pending_begin);
-    assert_eq!(host.report().unwrap().completed_sessions, 10_000);
+    assert_eq!(host.report().unwrap().completed_sessions, 1_000);
     host.service(&mut app, 60, 1);
     assert!(host.custom_initialized());
     assert_eq!(host.report().unwrap().point_count, 0);

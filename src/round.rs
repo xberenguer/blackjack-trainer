@@ -1007,9 +1007,9 @@ impl RoundRenderer {
             self.text(
                 f,
                 233,
-                315,
+                if split || combined { 315 } else { 323 },
                 s.as_str(),
-                20,
+                if split { 20 } else { 27 },
                 if result_net >= 0 { GREEN } else { RED },
                 true,
                 350,
@@ -1028,7 +1028,7 @@ impl RoundRenderer {
                 let _ = write!(s, "INS {}", Cash(insurance_net, true));
             }
             if split || g.insured {
-                self.text(f, 233, 341, s.as_str(),
+                self.text(f, 233, if split { 341 } else { 351 }, s.as_str(),
                     16,
                     if !split { MUTED } else if g.round_net >= 0 { GREEN } else { RED }, true, 350);
             }

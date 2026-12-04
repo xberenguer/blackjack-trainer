@@ -122,6 +122,30 @@ fn capture(app: &mut App, report: &Report, index: usize) {
 }
 
 #[test]
+fn first_entry_shows_large_long_run_but_reopening_preserves_the_selected_graph() {
+    for round in [false, true] {
+        with_host(round, |app, runtime| {
+            let opening = reference_studies::comparison_selection(true, 3).unwrap();
+            assert_eq!(runtime.origin(), Origin::Recorded(opening));
+            capture(app, runtime.report(), 20);
+            assert_eq!(runtime.report().config.starting_bankroll, 1_000_000);
+            assert_eq!(runtime.report().config.rounds, 100_000);
+            assert_eq!(runtime.report().points[50].mean, 1_745_503);
+            assert_eq!(app.simulation.recorded, reference_studies::Selection::DEFAULT);
+            app.event(NEXT);
+            service(app, runtime);
+            let selected = runtime.origin();
+            let report = *runtime.report();
+            app.event(BACK);
+            choose(app, "Expected results");
+            service(app, runtime);
+            assert_eq!(runtime.origin(), selected);
+            assert_eq!(*runtime.report(), report);
+        });
+    }
+}
+
+#[test]
 fn paired_graphs_cycle_both_bankrolls_and_lengths_on_both_devices_without_touching_play() {
     std::thread::Builder::new()
         .stack_size(16 * 1024 * 1024)
@@ -143,10 +167,10 @@ fn paired_graphs_cycle_both_bankrolls_and_lengths_on_both_devices_without_touchi
                     service(app, runtime);
                     let mut scales = Vec::new();
                     for (index, (start, horizon, stopped, risk)) in [
-                        (100_000, 10_000, 447, "Below $5: 44.7%"),
-                        (1_000_000, 10_000, 0, "Below $5: 0%"),
-                        (100_000, 100_000, 620, "Below $5: 62%"),
                         (1_000_000, 100_000, 7, "Below $5: 0.7%"),
+                        (100_000, 100_000, 620, "Below $5: 62%"),
+                        (1_000_000, 10_000, 0, "Below $5: 0%"),
+                        (100_000, 10_000, 447, "Below $5: 44.7%"),
                     ]
                     .into_iter()
                     .enumerate()
@@ -221,12 +245,15 @@ fn paired_graphs_cycle_both_bankrolls_and_lengths_on_both_devices_without_touchi
                     }
                     assert_eq!(scales[0], scales[1]);
                     assert_eq!(scales[2], scales[3]);
-                    assert_eq!(runtime.report().config.starting_bankroll, 100_000);
-                    assert_eq!(runtime.report().config.rounds, 10_000);
-                    app.event(SELECT);
-                    service(app, runtime);
                     assert_eq!(runtime.report().config.starting_bankroll, 1_000_000);
                     assert_eq!(runtime.report().config.rounds, 100_000);
+                    app.event(SELECT);
+                    service(app, runtime);
+                    assert_eq!(runtime.report().config.starting_bankroll, 100_000);
+                    assert_eq!(runtime.report().config.rounds, 10_000);
+                    // Return to the opening graph for the endpoint-risk checks below.
+                    app.event(NEXT);
+                    service(app, runtime);
                     app.event(ACTIONS);
                     assert_eq!(
                         (app.simulation.menu, app.menu_item()),
@@ -380,6 +407,10 @@ fn paired_loss_gain_editors_save_signed_bounds_round_outwards_and_cancel_on_both
 #[test]
 fn locks_survive_same_axis_domain_and_reset_on_pair_normal_or_empty_custom_transition() {
     with_host(false, |app, runtime| {
+        actions(app);
+        choose(app, "Compare & simulate");
+        choose(app, "Hi-Lo, counted bets");
+        service(app, runtime);
         scale_menu(app);
         choose(app, "Lower balance");
         assert_eq!(app.simulation.editor.field, Field::YLower);
@@ -416,11 +447,11 @@ fn locks_survive_same_axis_domain_and_reset_on_pair_normal_or_empty_custom_trans
         service(app, runtime);
         app.event(NEXT);
         service(app, runtime);
-        assert_eq!(runtime.report().config.starting_bankroll, 1_000_000);
+        assert_eq!(runtime.report().config.starting_bankroll, 100_000);
         assert_eq!(app.simulation.viewport.y_scale, change);
         app.event(NEXT);
         service(app, runtime);
-        assert_eq!(runtime.report().config.rounds, 100_000);
+        assert_eq!(runtime.report().config.rounds, 10_000);
         assert_eq!(app.simulation.viewport.y_scale, change);
         actions(app);
         choose(app, "Compare & simulate");

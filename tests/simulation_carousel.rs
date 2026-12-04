@@ -64,6 +64,10 @@ fn with_host(f: impl FnOnce(&mut App, &mut Runtime<'_>)) {
     choose(&mut app, "Charts & guide");
     choose(&mut app, "Expected results");
     service(&mut app, &mut runtime, 1);
+    main_actions(&mut app);
+    choose(&mut app, "Compare & simulate");
+    choose(&mut app, "Hi-Lo, counted bets");
+    service(&mut app, &mut runtime, 1);
     f(&mut app, &mut runtime);
 }
 fn assert_study(runtime: &Runtime<'_>, selection: Selection) {
@@ -88,7 +92,7 @@ fn text(app: &App, runtime: &Runtime<'_>) -> String {
 }
 
 #[test]
-fn default_graph_taps_cycle_real_plans_and_one_longer_horizon_symmetrically() {
+fn catalog_graph_taps_cycle_real_plans_and_one_longer_horizon_symmetrically() {
     with_host(|app, runtime| {
         let base = Selection::DEFAULT;
         let draft = app.simulation.draft;

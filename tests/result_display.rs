@@ -53,8 +53,10 @@ fn assert_line(
         if primary { 315 } else { 341 }
     } else if primary {
         82
-    } else {
+    } else if split {
         98
+    } else {
+        111
     };
     let height = if round { 24 } else { 14 };
     let (x, size, bold, align, limit) = if round {
@@ -63,7 +65,7 @@ fn assert_line(
         (
             237,
             if primary {
-                12
+                if split { 12 } else { 18 }
             } else if split {
                 10
             } else {
@@ -122,6 +124,41 @@ fn assert_line(
         );
     }
 }
+fn assert_large_compact_result(
+    actual: &[u16],
+    background: u16,
+    outcome: &str,
+    amount: &str,
+    color: u16,
+) {
+    let mut expected = Canvas::default();
+    expected.clear(background);
+    for (line, maximum, y, color) in [(amount, 22, 82, color), (outcome, 18, 111, 0xffe0)] {
+        let mut size = maximum;
+        while size > 10 && text_width(line, size, true) > 77 {
+            size -= 1;
+        }
+        assert!(text_width(line, size, true) <= 77);
+        Renderer::default().text(
+            &mut expected,
+            (237, y),
+            line,
+            TextStyle {
+                size,
+                bold: true,
+                color,
+                align: Align::Right,
+            },
+        );
+    }
+    for y in 82..133 {
+        assert_eq!(
+            &actual[y * 240 + 160..y * 240 + 240],
+            &expected.pixels[y * 240 + 160..y * 240 + 240],
+            "large ordinary result {outcome} {amount}, y{y}"
+        );
+    }
+}
 #[test]
 fn ordinary_and_insured_results_show_one_total_while_splits_keep_both() {
     let cases = fixtures::cases();
@@ -136,6 +173,47 @@ fn ordinary_and_insured_results_show_one_total_while_splits_keep_both() {
                 case.game.hands[0].returned - case.game.hands[0].bet
             };
             let (actual, width, bg) = pixels(&mut app);
+            if round {
+                // Ordinary reference crops are exact pre-22f441e / 1e3dc68
+                // pixels (27px result). Insurance retains its distinct NET/INS
+                // accounting at the restored size; splits retain their crop.
+                let expected = match case.name {
+                    "win" => 0x24ca0d3fff8c870d,
+                    "loss" => 0x69818dfc968a7baa,
+                    "double" => 0x36d365f51606ee5f,
+                    "blackjack-3-2" => 0xa29cf820fc7196bf,
+                    "blackjack-6-5" => 0xfba7f8d9f36a8c8a,
+                    "push" => 0xe19d3f454bc135be,
+                    "surrender" => 0xdff57ef790668516,
+                    "insured-dealer-blackjack" => 0xf40b7428c9d2321e,
+                    "insured-natural" => 0x1a88bd980781c6dc,
+                    "insured-natural-push" => 0x1416aa99daf29be5,
+                    "insured-surrender" => 0x15966df55a98266c,
+                    "split-mixed" => 0x82670d8e6a60a19e,
+                    _ => panic!("Missing result reference"),
+                };
+                let mut hash = 0xcbf29ce484222325u64;
+                for y in 315..375 {
+                    for pixel in &actual[y * width + 53..y * width + 413] {
+                        for byte in pixel.to_le_bytes() {
+                            hash = (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+                        }
+                    }
+                }
+                assert_eq!(hash, expected, "native large result: {}", case.name);
+                continue;
+            }
+            if !split && !case.game.insured {
+                let (outcome, amount) = case.stick_main.rsplit_once(' ').unwrap();
+                assert_large_compact_result(
+                    &actual,
+                    bg,
+                    outcome,
+                    amount,
+                    if primary_net >= 0 { GREEN } else { RED },
+                );
+                continue;
+            }
             assert_line(
                 &actual,
                 width,
@@ -170,7 +248,7 @@ fn ordinary_and_insured_results_show_one_total_while_splits_keep_both() {
             );
             if !round && case.game.insured && !split {
                 // Its insurance contribution is already in the detail; no third total remains.
-                for y in 112..125 {
+                for y in 123..133 {
                     assert!(
                         actual[y * 240 + 160..y * 240 + 240]
                             .iter()

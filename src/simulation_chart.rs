@@ -1196,7 +1196,7 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
             .filter(|&(_, n)| n > 0);
         if let Some((stopped, sessions)) = stopping {
             let tenths = u32::from(stopped) * 1_000 / u32::from(sessions);
-            let _ = write!(label, "Same $5-$60 / Below $5: {}", tenths / 10);
+            let _ = write!(label, "Hi-Lo $5-$60 / Below $5: {}", tenths / 10);
             if !tenths.is_multiple_of(10) {
                 let _ = write!(label, ".{}", tenths % 10);
             }
@@ -1211,7 +1211,7 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
             );
         }
         let size = if round { 14 } else { 9 };
-        let width = text_width(label.as_str(), size, false) + 6;
+        let width = text_width(label.as_str(), size, stopping.is_some()) + 6;
         let clip = Clip {
             x: plot.x + (plot.w - width) / 2,
             y: plot.y + if round { 22 } else { 14 },

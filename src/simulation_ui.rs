@@ -329,6 +329,14 @@ impl Data for ChartReport<'_> {
         self.0.config.rounds
     }
 }
+// Start with a long-run comparison that shows both the advantage and its risk.
+// Keep Model.recorded as the ordinary catalog setup; paired IDs are not presets.
+const OPENING_STUDY: Selection = Selection {
+    scenario: reference_studies::SCENARIO_COUNT + 1,
+    plan: Plan::HiLoRamp,
+    horizon: 3,
+};
+
 fn change_origin(origin: Origin) -> bool {
     matches!(origin, Origin::Recorded(selection) if reference_studies::is_comparison(selection))
 }
@@ -598,7 +606,7 @@ impl App {
         }
         self.set(View::LongRunEv);
         if self.simulation.metadata.is_none() && !self.simulation.custom_context {
-            self.simulation.command = Some(Command::Recorded(self.simulation.recorded));
+            self.simulation.command = Some(Command::Recorded(OPENING_STUDY));
         }
     }
     fn sim_menu(&mut self, menu: Menu) {
@@ -1075,7 +1083,8 @@ impl App {
         if reference_studies::is_comparison(current) {
             let at = usize::from(current.horizon == 3) * 2
                 + usize::from(meta.config.starting_bankroll == 1_000_000);
-            let next = (at + if forward { 1 } else { 3 }) % 4;
+            // Large/long -> small/long -> large/short -> small/short.
+            let next = (at + if forward { 3 } else { 1 }) % 4;
             if let Ok(selection) =
                 reference_studies::comparison_selection(next % 2 == 1, 2 + next / 2)
             {
@@ -1239,9 +1248,7 @@ impl App {
                 self.sim_choose_study(selection);
             }
             (Menu::Compare, 3) => {
-                if let Ok(selection) = reference_studies::comparison_selection(false, 2) {
-                    self.sim_choose_study(selection);
-                }
+                self.sim_choose_study(OPENING_STUDY);
             }
             (Menu::Compare, 4) => self.sim_menu(Menu::Recorded),
             (Menu::Compare, 5) => self.sim_menu(Menu::Inputs),

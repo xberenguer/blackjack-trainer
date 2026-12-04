@@ -2,7 +2,9 @@
 
 [Blackjack Trainer mini wiki](wiki.md)
 
-Each recorded comparison starts with **$1,000** and uses the trainer engine. Open **Charts & guide → Expected results** and tap Grey/Right or Blue/Left to browse complete example graphs. Hold Blue/Left for **Compare & simulate**: three plans open instantly at the setup shown. **Table & length** selects **100, 1,000, 10,000, 100,000 or 1,000,000 rounds**, **1, 6 or 8 decks**, a **$5, $10 or $25** base and five rule presets; **Show this plan** opens it. **Explore graph → Inspect graph** enables round-cursor controls, while **Your simulation** accepts custom numeric inputs. [Full controls](long-run-ev-guide.md)
+The **675 original catalog studies** on this page each start with **$1,000** and use the trainer engine. **Expected results** first opens the separate [matched bankroll comparison](bankroll-comparison.md) at **$10,000 / 100,000 rounds**. To compare the three playing/betting plans, open **Compare & simulate** and choose a plan at the setup shown.
+
+**Table & length** selects **100, 1,000, 10,000, 100,000 or 1,000,000 rounds**, **1, 6 or 8 decks**, a **$5, $10 or $25** base and five rule presets; **Show this plan** opens it. Its initial catalog setup is six decks, $5 base and 10,000 rounds. Opening the bankroll comparison leaves that selection intact. Check the round limit and sample count before comparing graphs; select 100,000 rounds to match the longer opening study. **Explore graph → Inspect graph** enables round-cursor controls, while **Your simulation** accepts custom numeric inputs. [Full controls](long-run-ev-guide.md)
 
 The H17, DAS, late surrender, 3:2 preset uses 10,000 sessions per plan at the three shortest round limits and 1,000 at the two longest. Every other preset uses 1,000 per plan at all five limits. Each chart uses one cohort throughout. [All 675 outcomes](data/long-run-extended-summary.csv)
 

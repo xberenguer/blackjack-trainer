@@ -566,15 +566,24 @@ pub fn draw(
         let combined = g.insured && !split;
         let result_net = if combined { g.round_net } else { hand_net };
         text.clear();
-        let _ = write!(text, "{} {}", if combined { "NET" } else { outcome }, Cash(result_net, true));
-        size = 12;
-        while size > 8 && text_width(text.as_str(), size, true) > 77 {
+        if split || combined {
+            let _ = write!(text, "{} {}", if combined { "NET" } else { outcome }, Cash(result_net, true));
+        } else {
+            let _ = write!(text, "{}", Cash(result_net, true));
+        }
+        size = if split { 12 } else if combined { 18 } else { 22 };
+        while size > if split { 8 } else { 10 } && text_width(text.as_str(), size, true) > 77 {
             size -= 1
         }
         p.label(
             (237, 82), text.as_str(), size,
             if result_net >= 0 { GREEN } else { RED }, true, Align::Right,
         );
+        if !split && !combined {
+            size = 18;
+            while size > 10 && text_width(outcome, size, true) > 77 { size -= 1; }
+            p.label((237, 111), outcome, size, GOLD, true, Align::Right);
+        }
         if split {
             text.clear();
             let _ = write!(text, "ROUND {}", Cash(g.round_net, true));
@@ -594,7 +603,7 @@ pub fn draw(
             let _ = write!(text, "INS {}", Cash(insurance_net, true));
             let mut px = 9;
             while px > 7 && text_width(text.as_str(), px, false) > 77 { px -= 1; }
-            p.label((237, if split { 115 } else { 98 }), text.as_str(), px, MUTED, false, Align::Right);
+            p.label((237, if split { 115 } else { 111 }), text.as_str(), px, MUTED, false, Align::Right);
         }
     }
     if o.reveal.is_some() {

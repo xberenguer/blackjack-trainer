@@ -31,7 +31,7 @@ A `>` opens another screen. A row showing a value, such as **Speed: Fast**, chan
 | Counting guide | Hi-Lo card tags, true count and a worked conversion. |
 | Betting guide | Wager steps, the example ramp and insurance. |
 | Count deviations | The index key and the Hi-Lo plays it explains. |
-| Expected results | Grey/Right and Blue/Left browse whole example graphs. Explore graph → Inspect graph switches to round-by-round cursor controls. Hold Blue/Left for the four tasks; Compare and Explore reopen at the last choice. Custom YOUR RUN graphs stay in round inspection. |
+| Expected results | Starts at $10,000 / 100,000 rounds with the fixed $5–$60 plan. Grey/Right cycles $10k/100k → $1k/100k → $10k/10k → $1k/10k; Blue/Left goes backward. Explore graph → Inspect graph switches to stored-round controls. Hold Blue/Left for the four tasks; Compare and Explore reopen at the last choice. Custom YOUR RUN graphs stay in round inspection. |
 | Controls | Six pages of table buttons, menu controls, opening shortcuts and chart navigation. |
 | Training modes | Off, Test, Coach and Guide; Guide shows the move, reason and counts. |
 

@@ -6,7 +6,7 @@ On either device, open **Charts & guide → Expected results**. Hold Blue/Left, 
 
 ## 1. A $5 table can mean $60 bets
 
-The recorded counting example starts with **$1,000** and uses **$5, $10, $20, $40 or $60 initial wagers**, according to the visible count. Its base unit stays at $5.
+This lesson's recorded counting example starts with **$1,000** and uses **$5, $10, $20, $40 or $60 initial wagers**, according to the visible count. Its base unit stays at $5. The opening graph starts with $10,000; the next graph shows this $1,000 comparison at the same 100,000-round limit.
 
 - $1,000 contains **200 minimum $5 bets**.
 - It contains only **16 complete $60 bets, with $40 left**.
@@ -45,7 +45,7 @@ This is one fixed betting setup under specified rules. It does not mean every co
 
 ## 4. Compare before drawing a conclusion
 
-For an instant worked comparison, open **Compare & simulate → Bankroll $1k vs $10k**. It pairs the same betting plan at two starting balances. [See both devices and the results](bankroll-comparison.md)
+**Expected results** opens the worked comparison at **$10,000 / 100,000 rounds**. Tap Grey/Right once for $1,000 at the same limit. **Compare & simulate → Bankroll $1k vs $10k** returns to that first graph. Both sides use the same target betting plan. [See both devices and the results](bankroll-comparison.md)
 
 1. Open **Compare & simulate → Your simulation → Session** and change **Starting balance**.
 2. Keep wagers, rules, round limit, seed and sample count the same.

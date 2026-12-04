@@ -127,6 +127,15 @@ pub fn main() {
         choose(&mut app, "Expected results");
         service(&mut app, &mut runtime);
         capture(&mut app, &runtime, root, "graph");
+        for name in ["opening-small-100k", "opening-large-10k", "opening-small-10k"] {
+            app.event(NEXT);
+            service(&mut app, &mut runtime);
+            capture(&mut app, &runtime, root, name);
+        }
+        main_actions(&mut app);
+        choose(&mut app, "Compare & simulate");
+        choose(&mut app, "Hi-Lo, counted bets");
+        service(&mut app, &mut runtime);
         for name in [
             "browse-basic-10k",
             "browse-hilo-flat-10k",

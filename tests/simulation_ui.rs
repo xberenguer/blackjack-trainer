@@ -37,6 +37,13 @@ fn open(app: &mut App) {
     app.event(BACK);
     choose(app, "Charts & guide");
     choose(app, "Expected results");
+    main_actions(app);
+    choose(app, "Compare & simulate");
+    choose(app, "Hi-Lo, counted bets");
+    // Preserve the original Actions landing for tests of the legacy catalog.
+    app.event(ACTIONS);
+    app.event(BACK);
+    choose(app, "Back to graph");
 }
 fn service(app: &mut App, runtime: &mut Runtime<'_>, budget: u32) {
     let update = runtime

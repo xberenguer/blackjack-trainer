@@ -31,9 +31,9 @@ A `>` opens another screen. A row showing a value, such as **Speed: Fast**, chan
 | Counting guide | Hi-Lo card tags, true count and a worked conversion. |
 | Betting guide | Wager steps, the example ramp and insurance. |
 | Count deviations | The index key and the Hi-Lo plays it explains. |
-| Expected results | Explore simulated balances. Grey/Right moves forward; Blue/Left moves back. Hold Blue/Left for Understand results, Compare & simulate, Explore graph or Back to graph. The Compare and Explore shortcuts reopen at the last choice. |
+| Expected results | Grey/Right and Blue/Left browse whole example graphs. Explore graph → Inspect graph switches to round-by-round cursor controls. Hold Blue/Left for the four tasks; Compare and Explore reopen at the last choice. Custom YOUR RUN graphs stay in round inspection. |
 | Controls | Six pages of table buttons, menu controls, opening shortcuts and chart navigation. |
-| Training modes | Off, Test, Coach and Guide, including Guide's manual wager suggestions. |
+| Training modes | Off, Test, Coach and Guide; Guide shows the move, reason and counts. |
 
 [Strategy charts](full-strategy-charts.md) · [Hi-Lo guide](counting.md) · [Read a bankroll graph](long-run-ev-guide.md)
 

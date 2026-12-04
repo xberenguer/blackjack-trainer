@@ -80,10 +80,11 @@ On StickS3, **Grey** moves and **Blue** selects. On Waveshare, **Right** is Grey
 | Where you are | Grey tap | Blue tap |
 |---|---|---|
 | Player cut | Move cut position | Accept cut |
-| Shoe-ready/burn notice | Open wager choices in Guide | Confirm and deal |
+| Shoe-ready/burn notice | Keep the notice visible | Confirm and deal |
 | Your ordinary playing turn | Hit | Stand |
 | Insurance offer | Change the highlighted choice | Submit the highlighted insurance choice |
-| Ready/result table | Select wager | Deal next hand |
+| Ready/single-hand result | Select wager | Deal next hand |
+| Split-hand results | Review the next hand | Deal next hand |
 | List/menu | Move to next row, wrapping at the end | Select/toggle the row |
 | Most multi-page reports | Next page/category/history item | Return to the parent named in the footer |
 | Count answer | Decrease the number | Increase the number |
@@ -193,11 +194,7 @@ Using the correction does not replace the original grade. This lets you learn wi
 
 Guide shows the recommended legal move and a short explanation on the table. Its default count aid is RC+TC. It records decisions as assisted when advice is visible, so it is a teaching mode rather than a way to raise unassisted accuracy.
 
-Before the deal, Guide also shows a wager suggestion. Basic suggests the table minimum. Hi-Lo shows the amount from the example bet ramp for the current visible count, capped by the table limits and your available chips. Guide shows **Raise to**, **Keep**, or **Lower to** with the amount. Use **Grey** or **Right** to change the wager, or deal with your current amount.
-
-| StickS3 wager hint | Waveshare wager hint |
-| :---: | :---: |
-| <a href="docs/media/reference/guide-wager-sticks3.png"><img src="docs/media/reference/guide-wager-sticks3.png" alt="On StickS3, Guide suggests lowering the current $10 bet to $5" width="300" /></a> | <a href="docs/media/reference/guide-wager-waveshare.png"><img src="docs/media/reference/guide-wager-waveshare.png" alt="On Waveshare, Guide suggests lowering the current $10 bet to $5" width="300" /></a> |
+For wager practice, open **Training → Practice → Bet sizing**. Its example ramp and questions remain separate from Guide's action-and-count display.
 
 Example: use Guide to learn how the current policy treats a soft hand, then switch to Test and hide normal count aids when you want an independent attempt.
 
@@ -501,7 +498,9 @@ The displayed normal-reference band is available from 30 settled observations an
 
 Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Charts & guide → Expected results**. The first graph shows a recorded **$1,000 start / 10,000-round** study. Gold is the **average balance** and blue dashes the **median balance**. Balance includes the starting money: an average $1,536.93 balance is a $536.93 average gain. The median finish was **$1,040**, and **45.23%** of sessions stopped below the $5 table minimum.
 
-Tap **Grey/Right** for the next stored round or **Blue/Left** for the previous one. Hold **Blue/Left** for four clear tasks: **Understand results**, **Compare & simulate**, **Explore graph**, and **Back to graph**. The first opens a useful summary immediately. Compare offers three instant example plans with their table and length shown; Explore holds zoom, round inspection and scale controls.
+Tap **Grey/Right** for the next complete example graph or **Blue/Left** for the previous one. The opening sequence contrasts counted bets, Basic flat bets and Hi-Lo flat bets over 10,000 rounds, then counted bets over 100,000 rounds. The longer example shows a higher average alongside a $2.50 median and more stopped sessions; its smaller sample count is displayed. Your chosen example table and base length stay fixed while browsing.
+
+Hold **Blue/Left** for four tasks: **Understand results**, **Compare & simulate**, **Explore graph**, and **Back to graph**. **Explore graph → Inspect graph** deliberately switches the buttons to stored-round inspection. **Browse graphs** returns to the whole examples. Custom results are labelled **YOUR RUN** and retain round inspection; bare taps never replace a custom job.
 
 After an Explore or Compare action, the graph footer names that group and holding Blue/Left reopens it at the same choice. Hold Grey/Right in the group to return to the four tasks. Menus keep a whole next choice visible and show **Next: …** before wrapping.
 

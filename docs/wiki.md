@@ -15,7 +15,7 @@ Hold Waveshare with both buttons on top. Left is the larger button.
 | Where you are | StickS3 Grey / Waveshare Right | StickS3 Blue / Waveshare Left |
 | --- | --- | --- |
 | Cut the shoe | Move the cut | Accept it |
-| Burn notice | Stay here; in Guide, change the bet | Continue and deal |
+| Burn notice | Keep the notice visible | Continue and deal |
 | Your turn | Hit | Stand |
 | Insurance offered | Switch between decline and take | Confirm your choice |
 | Single-hand result | Change the bet | Deal again |
@@ -61,7 +61,7 @@ Read a [basic strategy chart](basic-strategy.md) by finding your hand on the lef
 | Off | Regular blackjack with game information and no coaching. |
 | Test | You play the hand first. The review appears after settlement. |
 | Coach | The trainer pauses a mistaken choice so you can keep it or use the recommended action. |
-| Guide | A wager suggestion appears before the deal. During play, Guide shows the recommended move, its reason, and both counts by default. |
+| Guide | Shows the recommended move, its reason, and both counts by default. |
 
 At **Coach Check**, **Use best action** is first and selected: press Blue or Left once to apply it. Grey or Right selects **Play my choice**. The original answer remains recorded either way.
 
@@ -85,6 +85,6 @@ Under **Training → Progress**, review accuracy and first answers by skill. Att
 | Training → Advice & EV → Action EV | How do the game’s modelled action values compare in this decision? |
 | Charts & guide → Expected results | How did different betting and playing plans affect simulated balances under the same rules? |
 
-The [bankroll graphs](long-run-ev-guide.md) show average and middle balances plus outcome ranges. **Understand results** opens the numerical summary; Blue/Left opens **Topics**, including **Why the lines move**. **Compare & simulate** opens three instant example plans, with [table and length choices](long-run-comparisons.md) shown separately from your own custom simulation inputs.
+The [bankroll graphs](long-run-ev-guide.md) show average and middle balances plus outcome ranges. Grey/Right and Blue/Left browse complete example graphs; **Explore graph → Inspect graph** enables stored-round inspection. **Understand results** opens the numerical summary and **Topics**, including **Why the lines move**. **Compare & simulate** keeps [table and length choices](long-run-comparisons.md) separate from your custom simulation inputs.
 
 The screenshots in this guide are native application renders. [Artwork, font and audio provenance](asset-provenance.md) continues to apply to the rendered resources.

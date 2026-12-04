@@ -40,7 +40,17 @@
     2500
   ],
   "unpacked_bytes": 171555,
-  "compressed_bytes": 118175,
+  "compressed_bytes": 116108,
+  "compression": {
+    "format": "zlib",
+    "encoder": "zopfli",
+    "version": "0.4.3",
+    "options": {
+      "numiterations": 50,
+      "blocksplitting": true,
+      "blocksplittingmax": 15
+    }
+  },
   "record_payload_bytes": 160120,
   "precision": "All five quantiles and means use nearest cent, ties to even. Endpoint SE is nearest cent. Counts and round indices are exact. Intermediate SE and ahead counts are unavailable in firmware; full values remain in the audited inputs and independent oracle.",
   "cohorts": "Profile0 horizons<=10000 use10000 sessions; all other graphs use1000. Zoom never changes a selected graph's cohort.",
@@ -1207,9 +1217,9 @@
   },
   "sha256": {
     "audit-inputs.json.zlib": "ff165aafa576398ad2c22761e43a4cd45e6eb638c4b8bc716e6e170c196a11b8",
-    "reference_studies_data.bin": "bf58aa8eaf8b9a38d4f1fb0e1f71ca28e8c6e136cece0d244fefa4c4a3ac45c4",
+    "reference_studies_data.bin": "faf99c7adf81108cd599942ef9d04760c4caee6c4b014f30a575d559c1d4bd2e",
     "unpacked_bank": "9cdf48b48aafe61a4cbd8835615006319b389a6f8a94c0a522c71313c43b4ec2",
     "reference-points.bin.zlib": "db6749457b4d23beb3564bf9077648cd27d4012fa3e65ae3bed9def579e3a841",
-    "import_reference.py": "bca128bb79a106d8924b5a3bd9748892e861484aa0b83f42ad71a701c3947c2a"
+    "import_reference.py": "8116f71d7fd80ede12f3a8a90f66dcfdd03dea5e8da77056144bf078872413f9"
   }
 }

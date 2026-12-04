@@ -127,6 +127,18 @@ pub fn main() {
         choose(&mut app, "Expected results");
         service(&mut app, &mut runtime);
         capture(&mut app, &runtime, root, "graph");
+        for name in [
+            "browse-basic-10k",
+            "browse-hilo-flat-10k",
+            "browse-counted-100k",
+        ] {
+            app.event(NEXT);
+            service(&mut app, &mut runtime);
+            capture(&mut app, &runtime, root, name);
+        }
+        app.event(NEXT);
+        service(&mut app, &mut runtime);
+
         main_actions(&mut app);
         capture(&mut app, &runtime, root, "actions");
         choose(&mut app, "Understand results");

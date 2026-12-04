@@ -99,6 +99,10 @@ fn recorded_graph_cursor_zoom_and_exact_round_work_through_real_controls() {
         assert_eq!(meta.endpoint.mean, 153_693);
         assert_eq!(meta.completed_sessions, 10_000);
         assert_eq!(meta.stopped_sessions, 4523);
+        main_actions(app);
+        choose(app, "Explore graph");
+        choose(app, "Inspect graph");
+        service(app, runtime, 1);
         app.event(SELECT);
         service(app, runtime, 1);
         assert_eq!(app.simulation.metadata.unwrap().selected.round, 9800);

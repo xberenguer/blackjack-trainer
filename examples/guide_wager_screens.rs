@@ -1,8 +1,8 @@
-//! Capture the wager guidance reached with the same buttons used on each device.
+//! Capture ordinary Guide play using the same buttons as both devices.
 use stardust_blackjack::{
     app::App,
     controls::{Event, Key},
-    engine::Phase,
+    engine::{Action, Phase},
     round::{HEIGHT, RoundCanvas, RoundRenderer, WIDTH},
     training::Mode,
 };
@@ -12,7 +12,6 @@ use std::{
     path::Path,
 };
 
-const NEXT: Event = Event::Tap(Key::Grey);
 const SELECT: Event = Event::Tap(Key::Blue);
 
 fn ppm(path: &Path, pixels: &[u16], width: usize, height: usize) {
@@ -28,60 +27,71 @@ fn ppm(path: &Path, pixels: &[u16], width: usize, height: usize) {
     }
 }
 
+fn capture(app: &mut App, root: &Path, target: &str, state: &str) {
+    app.dirty = true;
+    app.render();
+    let path = root.join(format!("{target}-{state}.ppm"));
+    if app.round_display {
+        let mut frame = Box::new(RoundCanvas::EMPTY);
+        RoundRenderer::new().render(app, &mut frame);
+        ppm(&path, &frame.pixels, WIDTH, HEIGHT);
+    } else {
+        ppm(&path, &app.frame.pixels, 240, 135);
+    }
+}
+
 fn main() {
     let root = std::env::args().nth(1).expect("Screenshot directory");
     let root = Path::new(&root);
     create_dir_all(root).unwrap();
-    let mut frame = Box::new(RoundCanvas::EMPTY);
-    let mut renderer = RoundRenderer::new();
-
     for (target, create) in [
         ("sticks3", App::new_sticks3 as fn(u64) -> App),
         ("waveshare", App::new_waveshare175c),
     ] {
-        let mut app = Box::new(create(2));
+        let mut app = Box::new(create(7));
         app.training.mode = Mode::Guide;
         app.event(SELECT);
         assert_eq!(app.view_name(), "Burn");
-        for name in ["keep", "lower"] {
-            app.render();
-            let path = root.join(format!("{target}-{name}.ppm"));
-            if app.round_display {
-                renderer.render(&app, &mut frame);
-                ppm(&path, &frame.pixels, WIDTH, HEIGHT);
-            } else {
-                ppm(&path, &app.frame.pixels, 240, 135);
-            }
-            if name == "keep" {
-                app.event(NEXT);
-                assert_eq!(app.view_name(), "Wager");
-                app.event(NEXT);
-                app.event(SELECT);
-                assert_eq!(app.view_name(), "Table");
-                assert_eq!(app.game.selected_bet, 1000);
-            }
-        }
+        capture(&mut app, root, target, "burn");
         app.event(SELECT);
-        for tick in 1..=60 {
-            app.tick(tick * 750);
-            if !app.is_busy() {
-                match app.game.phase {
-                    Phase::Player | Phase::Insurance => app.event(SELECT),
-                    Phase::Result => break,
-                    _ => {}
-                }
-            }
+        for tick in 1..=5 {
+            app.tick(tick * 200);
+        }
+        assert_eq!(app.game.phase, Phase::Player);
+        assert!(app.game.legal(Action::Double));
+        capture(&mut app, root, target, "player");
+        app.event(Event::Hold(Key::Grey));
+        assert_eq!(app.menu_item(), "DOUBLE");
+        app.event(SELECT);
+        for tick in 2..=6 {
+            app.tick(tick * 1000);
         }
         assert_eq!(app.game.phase, Phase::Result);
         assert!(!app.is_busy());
-        app.render();
-        let path = root.join(format!("{target}-result.ppm"));
-        if app.round_display {
-            renderer.render(&app, &mut frame);
-            assert!(renderer.info.guide_wager_rect.2 > 0);
-            ppm(&path, &frame.pixels, WIDTH, HEIGHT);
-        } else {
-            ppm(&path, &app.frame.pixels, 240, 135);
+        assert_eq!(app.game.hands[0].bet, 1000);
+        assert_eq!(app.game.hand_count, 1);
+        capture(&mut app, root, target, "result");
+        println!(
+            "{target}: seed7, player {:?}, dealer {:?}, stake {}, hand net {}, round net {}",
+            app.game.hands[0].cards(), app.game.dealer.cards(), app.game.hands[0].bet,
+            app.game.hands[0].returned - app.game.hands[0].bet, app.game.round_net,
+        );
+        let mut found_insurance = false;
+        for seed in 0..100 {
+            let mut insurance = Box::new(create(seed));
+            insurance.training.mode = Mode::Guide;
+            insurance.event(SELECT);
+            insurance.event(SELECT);
+            for tick in 1..=5 {
+                insurance.tick(tick * 200);
+            }
+            if insurance.game.phase == Phase::Insurance {
+                capture(&mut insurance, root, target, "insurance");
+                println!("{target}: real insurance fixture seed{seed}");
+                found_insurance = true;
+                break;
+            }
         }
+        assert!(found_insurance, "Find an insurance prompt in genuine play");
     }
 }

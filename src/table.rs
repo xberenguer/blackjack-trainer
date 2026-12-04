@@ -421,11 +421,6 @@ pub fn draw(
         true,
         Align::Right,
     );
-    let predeal = if o.reveal.is_none() && o.toast.is_none() {
-        crate::guide::predeal_wager(g, tracker, o.mode, o.policy)
-    } else {
-        None
-    };
     if g.hand_count == 0 {
         p.count(g, tracker, o, &mut exposure);
         p.label(
@@ -452,14 +447,6 @@ pub fn draw(
             true,
             Align::Center,
         );
-        if let Some(hint) = predeal.as_ref().filter(|_| g.bankroll >= g.rules.minimum) {
-            let line = hint.line();
-            let mut size = 12;
-            while size > 8 && text_width(line.as_str(), size, true) > 150 {
-                size -= 1;
-            }
-            p.label((80, 94), line.as_str(), size, GOLD, true, Align::Center);
-        }
         p.actions(
             &[if g.bankroll < g.rules.minimum {
                 "REFILL $1000"
@@ -593,30 +580,13 @@ pub fn draw(
             (237, 98), text.as_str(), size,
             if g.round_net >= 0 { GREEN } else { RED }, true, Align::Right,
         );
-        if g.insured && predeal.is_none() {
+        if g.insured {
             text.clear();
             let insurance_net = if g.dealer.natural() { g.insurance * 2 } else { -g.insurance };
             let _ = write!(text, "INS {}", Cash(insurance_net, true));
             let mut px = 9;
             while px > 7 && text_width(text.as_str(), px, false) > 77 { px -= 1; }
             p.label((237, 115), text.as_str(), px, MUTED, false, Align::Right);
-        }
-        if let Some(hint) = predeal.as_ref() {
-            if let Some(approach) = hint.approach {
-                p.label((237, 111), approach, 8, MUTED, true, Align::Right);
-            }
-            let mut size = 10;
-            while size > 7 && text_width(hint.action.as_str(), size, true) > 75 {
-                size -= 1;
-            }
-            p.label(
-                (237, 122),
-                hint.action.as_str(),
-                size,
-                GOLD,
-                true,
-                Align::Right,
-            );
         }
     }
     if o.reveal.is_some() {

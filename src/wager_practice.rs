@@ -224,13 +224,6 @@ fn target(index: i16, bankroll: Money, p: Policy, t: Table) -> Option<Target> {
         },
     })
 }
-/// Read-only recommendation for the default example ramp. This never starts
-/// a practice question or writes a selected wager.
-pub(crate) fn guide_choice(rules: Rules, bankroll: Money, index: i16) -> Option<Choice> {
-    let table = Table::from_rules(rules)?;
-    Some(target(index, bankroll, Policy::EXAMPLE, table)?.choice)
-}
-
 fn evaluate(s: Snapshot, p: Policy) -> Option<Reference> {
     if !s.valid() || !p.valid() {
         return None;

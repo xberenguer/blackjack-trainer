@@ -618,12 +618,6 @@ pub fn draw(a: &mut App) {
     } else {
         None
     };
-    let predeal = if matches!(a.view, View::Burn | View::Wager | View::Amount) {
-        crate::guide::predeal_wager(&a.game, &a.tracker, a.training.mode, a.policy)
-            .map(|hint| hint.line())
-    } else {
-        None
-    };
     let mut w = Widgets {
         frame: &mut a.frame,
         renderer: &mut a.renderer,
@@ -634,12 +628,7 @@ pub fn draw(a: &mut App) {
             w.title("SHOE IS READY", None, true);
             line(&mut w, 39, "Dealer burns one unseen card");
             line(&mut w, 65, "Your cut is in place");
-            if let Some(hint) = predeal.as_ref() {
-                label(&mut w, 8, 90, hint.as_str(), 15, GOLD, true);
-                w.footer("GREY: CHANGE BET   BLUE: DEAL");
-            } else {
-                w.footer("BLUE: DEAL   HOLD GREY: MENU");
-            }
+            w.footer("BLUE: DEAL   HOLD GREY: MENU");
         }
         View::Menu => {
             w.title("MENU", None, false);
@@ -676,11 +665,7 @@ pub fn draw(a: &mut App) {
         View::Wager => {
             w.title(
                 "SELECT WAGER",
-                Some(
-                    predeal
-                        .as_ref()
-                        .map_or("Virtual chips / $5 table steps", Text::as_str),
-                ),
+                Some("Virtual chips / $5 table steps"),
                 false,
             );
             let items = [

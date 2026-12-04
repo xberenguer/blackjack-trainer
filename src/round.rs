@@ -437,19 +437,7 @@ impl RoundRenderer {
                     380,
                 );
                 self.text(frame, 233, 330, "LEFT: DEAL", 24, GOLD, true, 320);
-                if let Some(hint) = crate::guide::predeal_wager(
-                    &app.game,
-                    &app.tracker,
-                    app.training.mode,
-                    app.policy,
-                ) {
-                    let line = hint.line();
-                    let px = self.text(frame, 233, 280, line.as_str(), 21, GOLD, true, 330);
-                    self.info.guide_wager_rect = rendered_rect(233, 280, line.as_str(), px, true);
-                    self.footer(frame, "RIGHT: CHANGE BET");
-                } else {
-                    self.footer(frame, "HOLD RIGHT: MENU");
-                }
+                self.footer(frame, "HOLD RIGHT: MENU");
             }
             _ => self.compose_screen(app, frame),
         }
@@ -661,11 +649,6 @@ impl RoundRenderer {
             }
             self.text(f, 233, 368, s.as_str(), 17, MUTED, true, 330);
         }
-        let predeal = if a.reveal.is_none() && queued.is_none() {
-            crate::guide::predeal_wager(g, &a.tracker, a.training.mode, a.policy)
-        } else {
-            None
-        };
         if g.hand_count == 0 {
             self.text(
                 f,
@@ -695,11 +678,6 @@ impl RoundRenderer {
                 true,
                 360,
             );
-            if let Some(hint) = predeal.as_ref().filter(|_| bank >= g.rules.minimum) {
-                let line = hint.line();
-                let px = self.text(f, 233, 298, line.as_str(), 20, GOLD, true, 330);
-                self.info.guide_wager_rect = rendered_rect(233, 298, line.as_str(), px, true);
-            }
             let hint = "RIGHT: CHANGE BET";
             let px = self.text(f, 233, 323, hint, 18, MUTED, false, 330);
             self.info.ready_hint_rect = rendered_rect(233, 323, hint, px, false);
@@ -876,13 +854,12 @@ impl RoundRenderer {
                 }
                 let _ = write!(s, "+{} DEALER", dealer_skipped);
             }
-            let guided_result = g.phase == Phase::Result && predeal.is_some();
             self.text(
                 f,
                 233,
-                if guided_result { 338 } else { 347 },
+                347,
                 s.as_str(),
-                if guided_result { 12 } else { 15 },
+                15,
                 MUTED,
                 false,
                 350,
@@ -1029,7 +1006,7 @@ impl RoundRenderer {
                 233,
                 315,
                 s.as_str(),
-                if predeal.is_some() { 17 } else { 20 },
+                20,
                 if hand_net >= 0 { GREEN } else { RED },
                 true,
                 350,
@@ -1040,14 +1017,9 @@ impl RoundRenderer {
                 let insurance_net = if g.dealer.natural() { g.insurance * 2 } else { -g.insurance };
                 let _ = write!(s, " / INS {}", Cash(insurance_net, true));
             }
-            self.text(f, 233, if predeal.is_some() { 336 } else { 341 }, s.as_str(),
-                if predeal.is_some() { 12 } else { 16 },
+            self.text(f, 233, 341, s.as_str(),
+                16,
                 if g.round_net >= 0 { GREEN } else { RED }, true, 350);
-            if let Some(hint) = predeal.as_ref() {
-                let line = hint.line();
-                let px = self.text(f, 233, 351, line.as_str(), 16, GOLD, true, 338);
-                self.info.guide_wager_rect = rendered_rect(233, 351, line.as_str(), px, true);
-            }
             self.text(f, 233, 450,
                 if g.hand_count > 1 { "RIGHT: HAND   LEFT: DEAL" } else { "RIGHT: BET   LEFT: DEAL" },
                 9, MUTED, false, 166);

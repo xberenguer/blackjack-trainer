@@ -27,10 +27,21 @@ Zooming a graph must keep that cohort; changing horizons may change cohorts.
 From the repository root, these commands take seconds and do not replay games:
 
 ```sh
-python3 tools/simulation-reference/import_reference.py
+python3 -m venv /tmp/blackjack-reference-tools
+/tmp/blackjack-reference-tools/bin/python -m pip install zopfli==0.4.3
+/tmp/blackjack-reference-tools/bin/python tools/simulation-reference/import_reference.py
 python3 tools/simulation-reference/verify_reference.py
 cargo test --test reference_studies
 ```
+
+Zopfli is needed only when regenerating the firmware bank. Its version is
+checked by the importer, with 50 iterations, block splitting enabled and a
+15-block limit. This produces a standard zlib stream: 116,108 compressed bytes
+decode to the same 171,555 bytes as before, retaining every study and value.
+The encoder takes about one second locally; firmware keeps its existing safe
+miniz decoder and host-owned output buffer. `provenance.json` records the exact
+recipe and compressed/unpacked hashes. Verification and firmware builds do not
+require the Python compression dependency.
 
 `audit-inputs.json.zlib` contains the original exact native sums, sums of
 squares, actual-round sums, five R7 quantiles in hundredths of a cent, stopping
@@ -53,7 +64,7 @@ million rounds. It is not required for routine import or UI development.
 cargo build --release --manifest-path tools/simulation-reference/Cargo.toml
 python3 tools/simulation-reference/replay.py --output /absolute/path/to/replayed-studies
 python3 tools/simulation-reference/verify_replay.py /absolute/path/to/replayed-studies
-python3 tools/simulation-reference/import_reference.py --capture /absolute/path/to/replayed-studies
+/tmp/blackjack-reference-tools/bin/python tools/simulation-reference/import_reference.py --capture /absolute/path/to/replayed-studies
 ```
 
 `replay.py` accepts `--quick` for a separate 16-session smoke run. Quick results

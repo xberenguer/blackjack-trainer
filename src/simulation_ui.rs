@@ -169,6 +169,7 @@ pub struct Model {
     pub detail_parent: Menu,
     pub graph_menu: Menu,
     pub graph_focus: u8,
+    pub inspect_graph: bool,
     pub editor: Editor,
     pub error: Option<&'static str>,
     pub command: Option<Command>,
@@ -193,6 +194,7 @@ impl Model {
         detail_parent: Menu::Actions,
         graph_menu: Menu::Actions,
         graph_focus: 0,
+        inspect_graph: false,
         editor: Editor::EMPTY,
         error: None,
         command: None,
@@ -220,7 +222,7 @@ impl Model {
     }
 }
 
-pub struct ChartReport<'a>(pub &'a Report, pub Origin, pub &'static str);
+pub struct ChartReport<'a>(pub &'a Report, pub Origin, pub &'static str, pub bool);
 impl Data for ChartReport<'_> {
     fn len(&self) -> usize {
         self.0.point_count
@@ -246,10 +248,26 @@ impl Data for ChartReport<'_> {
     fn badge(&self) -> Option<(&str, u16)> {
         Some((
             match self.1 {
-                Origin::Recorded(_) => "Recorded",
-                Origin::Computed => "Custom",
+                Origin::Recorded(_) => {
+                    if self.3 {
+                        "EXAMPLES"
+                    } else {
+                        "POINTS"
+                    }
+                }
+                Origin::Computed => "YOUR RUN",
             },
             self.0.completed_sessions,
+        ))
+    }
+    fn browse_mode(&self) -> bool {
+        self.3
+    }
+    fn setup(&self) -> Option<(u8, i64, i64)> {
+        Some((
+            self.0.config.rules.decks,
+            self.0.config.base_unit,
+            self.0.config.starting_bankroll,
         ))
     }
     fn menu_label(&self) -> &str {
@@ -339,13 +357,15 @@ fn menu_labels(menu: Menu) -> &'static [&'static str] {
             "Back to graph",
         ],
         Menu::Explore => &[
-            "Inspect this round",
+            "Inspect graph",
             "Zoom in",
             "Zoom out",
             "Reset graph",
             "Go to round",
             "Scale & bands",
             "More points here (replay)",
+            "Round details",
+            "Browse graphs",
             "Back to graph",
         ],
         Menu::Run => &[
@@ -447,6 +467,13 @@ fn menu_visible(model: &Model, menu: Menu, id: usize) -> bool {
                     .progress
                     .is_some_and(|p| p.completed_sessions > p.published_sessions)
         }
+        (Menu::Explore, 0) => !model.inspect_graph,
+        (Menu::Explore, 8) => {
+            model.inspect_graph
+                && model
+                    .metadata
+                    .is_some_and(|m| matches!(m.origin, Origin::Recorded(_)))
+        }
         (Menu::Explore, 6) => {
             !run_active(model)
                 && model
@@ -466,6 +493,13 @@ impl App {
     }
     pub fn simulation_request(&mut self) -> Option<Command> {
         self.simulation.command.take()
+    }
+    pub fn simulation_browsing_graph(&self) -> bool {
+        !self.simulation.inspect_graph
+            && self
+                .simulation
+                .metadata
+                .is_some_and(|m| matches!(m.origin, Origin::Recorded(_)))
     }
     pub fn simulation_draft(&self) -> Config {
         self.simulation.draft
@@ -488,6 +522,9 @@ impl App {
     pub(crate) fn open_simulation(&mut self) {
         self.simulation.graph_menu = Menu::Actions;
         self.simulation.graph_focus = 0;
+        if !self.simulation.custom_context {
+            self.simulation.inspect_graph = false;
+        }
         self.set(View::LongRunEv);
         if self.simulation.metadata.is_none() && !self.simulation.custom_context {
             self.simulation.command = Some(Command::Recorded(self.simulation.recorded));
@@ -520,6 +557,9 @@ impl App {
     }
     pub fn simulation_publish_metadata(&mut self, report: &Report, origin: Origin) {
         self.simulation.custom_context = matches!(origin, Origin::Computed);
+        if self.simulation.custom_context {
+            self.simulation.inspect_graph = true;
+        }
         if report.point_count == 0 {
             if self.simulation.metadata.take().is_some() {
                 self.dirty = true;
@@ -544,7 +584,12 @@ impl App {
             }
         }
         self.simulation.viewport.normalize(report.point_count);
-        let data = ChartReport(report, origin, self.simulation.graph_label());
+        let data = ChartReport(
+            report,
+            origin,
+            self.simulation.graph_label(),
+            self.simulation_browsing_graph(),
+        );
         if let Some(round) = self.simulation.pending_round.take() {
             self.simulation.viewport.go_to_round(round, &data);
         }
@@ -611,6 +656,7 @@ impl App {
                     .metadata
                     .map_or(Origin::Computed, |m| m.origin),
                 self.simulation.graph_label(),
+                self.simulation_browsing_graph(),
             ),
             &self.simulation.viewport,
             round,
@@ -625,11 +671,12 @@ impl App {
                 .metadata
                 .map_or(Origin::Computed, |m| m.origin);
             let graph_label = self.simulation.graph_label();
+            let browsing = self.simulation_browsing_graph();
             let view = self.simulation.viewport;
             let frame = &mut self.frame;
             let renderer = &mut self.renderer;
             chart::paint(
-                &ChartReport(report, origin, graph_label),
+                &ChartReport(report, origin, graph_label, browsing),
                 &view,
                 false,
                 |command| match command {
@@ -850,6 +897,9 @@ impl App {
         if self.view == View::LongRunEv {
             let count = self.simulation.metadata.map_or(0, |m| m.point_count);
             match event {
+                Event::Tap(key) if self.simulation_browsing_graph() => {
+                    self.sim_browse_graph(key == Key::Grey)
+                }
                 Event::Tap(Key::Grey) => self.simulation.viewport.move_cursor(1, count),
                 Event::Tap(Key::Blue) => self.simulation.viewport.move_cursor(-1, count),
                 Event::Hold(Key::Blue) => {
@@ -929,6 +979,52 @@ impl App {
         }
         true
     }
+    fn sim_browse_graph(&mut self, forward: bool) {
+        let Some(meta) = self.simulation.metadata else {
+            return;
+        };
+        let Origin::Recorded(current) = meta.origin else {
+            return;
+        };
+        let base = self.simulation.recorded;
+        let count = if base.horizon < reference_studies::HORIZONS.len() - 1 {
+            4
+        } else {
+            3
+        };
+        let at = if current.scenario == base.scenario && current.horizon == base.horizon {
+            Some(match current.plan {
+                Plan::HiLoRamp => 0,
+                Plan::Basic => 1,
+                Plan::HiLoFlat => 2,
+            })
+        } else if current.scenario == base.scenario
+            && count == 4
+            && current.horizon == base.horizon + 1
+            && current.plan == Plan::HiLoRamp
+        {
+            Some(3)
+        } else {
+            None
+        };
+        let next = at.map_or(if forward { 0 } else { count - 1 }, |i| {
+            if forward {
+                (i + 1) % count
+            } else {
+                (i + count - 1) % count
+            }
+        });
+        self.simulation.command = Some(Command::Recorded(Selection {
+            scenario: base.scenario,
+            plan: match next {
+                1 => Plan::Basic,
+                2 => Plan::HiLoFlat,
+                _ => Plan::HiLoRamp,
+            },
+            horizon: base.horizon + usize::from(next == 3),
+        }));
+        self.dirty = true;
+    }
     fn sim_show_graph(&mut self, menu: Menu, focus: usize) {
         self.simulation.graph_menu = menu;
         self.simulation.graph_focus = focus as u8;
@@ -962,6 +1058,7 @@ impl App {
         }
     }
     fn sim_load_study(&mut self, selection: Selection) {
+        self.simulation.inspect_graph = false;
         self.simulation.recorded = selection;
         self.simulation.custom_context = false;
         self.simulation.progress = None;
@@ -999,6 +1096,9 @@ impl App {
     fn sim_select(&mut self) {
         let count = self.simulation.metadata.map_or(0, |m| m.point_count);
         let c = self.simulation.draft;
+        if self.simulation.menu == Menu::Explore && self.selected < 8 {
+            self.simulation.inspect_graph = true;
+        }
         match (self.simulation.menu, self.selected) {
             (Menu::Actions, 0) => self.sim_detail(Detail::Results),
             (Menu::Actions, 1) => self.sim_menu(Menu::Compare),
@@ -1041,7 +1141,12 @@ impl App {
             (Menu::Compare, 4) => self.sim_menu(Menu::Inputs),
             (Menu::Compare, 5) => self.sim_detail(Detail::Progress),
             (Menu::Compare, _) => self.sim_return_graph(),
-            (Menu::Explore, 0) => self.sim_detail(Detail::Inspect),
+            (Menu::Explore, 0) => self.sim_return_graph(),
+            (Menu::Explore, 7) => self.sim_detail(Detail::Inspect),
+            (Menu::Explore, 8) => {
+                self.simulation.inspect_graph = false;
+                self.sim_return_graph();
+            }
             (Menu::Explore, 1) => {
                 self.simulation.viewport.zoom_in(count);
                 self.sim_return_graph();
@@ -1571,10 +1676,10 @@ fn paint_ui<F: for<'a> FnMut(Paint<'a>)>(m: &Model, view: View, round: bool, mut
             let _ = write!(title, "READ GRAPH  {}/6", page + 1);
             let lines = match page {
                 0 => [
-                    "Grey/Right: next stored point.",
-                    "Blue/Left: previous stored point.",
+                    "Grey/Right: next example graph.",
+                    "Blue/Left: previous example graph.",
                     "Hold Blue/Left: open the shown menu.",
-                    "Zoom changes the visible rounds.",
+                    "Explore > Inspect graph moves by round.",
                     "At an edge, moving pans the graph.",
                     "White strip: visible part of the run.",
                 ],

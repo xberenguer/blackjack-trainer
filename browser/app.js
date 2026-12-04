@@ -11,7 +11,7 @@
     OpeningDecks: ['Grey changes decks · Blue confirms', 'Hold Grey to cancel'],
     ChartGuide: ['Grey shows the next lesson · Blue opens the strategy chart', 'Hold Grey for Charts & guide'],
     FullStrategyChart: ['Grey shows the previous chart or page · Blue shows the next', 'Hold Grey for Charts & guide · Hold Blue for zoom or overview'],
-    LongRunEv: ['← previous point · → next point · Blue previous / Grey next', 'Hold Blue / ← for chart actions · Hold Grey / → for Charts & guide'],
+    LongRunEv: ['Examples: ← previous graph · → next graph · Inspection / your run: previous / next round', 'Hold Blue / ← for chart menu · Hold Grey / → for Charts & guide'],
     LongRunEvSetup: ['Grey moves to the next option · Blue selects it', 'Hold Grey to go back'],
     LongRunEvDetails: ['Grey changes page or opens run actions · Blue goes back', 'Hold Grey for chart actions']
   };

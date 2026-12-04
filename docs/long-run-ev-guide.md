@@ -5,17 +5,21 @@
 The first graph opens a recorded study: **$1,000 to start, up to 10,000 rounds**, six decks and Hi-Lo $5–$60 bets. It shows **balance**, including the starting money. A $1,536.93 average balance means a **$536.93 average gain**. The median balance was $1,040: half the sessions finished above that balance and half below it.
 
 1. Open **Charts & guide → Expected results**.
-2. Tap **Grey/Right** for the next stored round, or **Blue/Left** for the previous one. The readout gives that checkpoint’s actual round and balance.
+2. Tap **Grey/Right** for the next complete example graph, or **Blue/Left** for the previous graph. The default sequence is counted bets over 10,000 rounds, Basic flat bets over 10,000, Hi-Lo flat bets over 10,000, then counted bets over 100,000. The first three use 10,000 sessions; the longer example uses 1,000, as shown on its graph.
 3. Hold **Blue/Left** for four choices:
 
 | Choice | What it does |
 | --- | --- |
-| Understand results | Opens the useful summary immediately: average, median, chance of falling below the minimum, and sample count. Blue/Left opens **Topics**, including **Why the lines move** and **Read the graph**. |
+| Understand results | Opens the useful summary immediately: average, median, share below the table minimum, and sample count. Blue/Left opens **Topics**, including **Why the lines move** and **Read the graph**. |
 | Compare & simulate | Opens three instant example plans at the table and length shown in the heading. **Table & length** changes those examples; **Your simulation** accepts your own inputs. |
-| Explore graph | Inspect a round, zoom, reset the graph, go to a round, or change **Scale & bands**. |
+| Explore graph | Choose **Inspect graph** for stored-round cursor controls. **Round details** gives the selected values and uncertainty. Zoom, go to a round, reset and **Scale & bands** remain available. |
 | Back to graph | Closes the menu. |
 
 After a comparison or exploration action, holding Blue/Left reopens that same group at the same choice. The graph footer says **COMPARE** or **EXPLORE**, so repeated zooms need only hold, then select. Hold **Grey/Right** in the group to return to the four choices. Leaving Expected results resets that shortcut.
+
+The example cycle preserves the table and base length chosen in **Table & length**. The fourth graph uses the next supported length; at the maximum 1,000,000-round length, there are three graphs. Browsing the longer graph does not change that base length or ratchet the cycle upward.
+
+In inspection mode the badge says **POINTS**, and Grey/Right and Blue/Left move to the next or previous stored round. Zoom and go-to actions also enter inspection deliberately. **Browse graphs** returns to full examples while retaining the inspection cursor and window for later. A custom **YOUR RUN** graph always uses round inspection; its bare taps never load a different recorded study or discard an expensive run.
 
 Menus keep the next complete choice visible before you press Grey/Right again. At the end, a **Next: …** row names the first item reached by wrapping. Hold Grey/Right to go back; no two-button combinations are needed.
 
@@ -29,7 +33,7 @@ Menus keep the next complete choice visible before you press Grey/Right again. A
 
 **Explore graph → Scale & bands → Focus average / median** makes the two lines easier to see when a wide outcome band flattens them. **Above view** or **Below view** warns when data extends beyond that scale. **Fit all outcomes** restores automatic scaling. You can also enter **Lower balance** and **Upper balance**, then **Apply balance range**. Bounds are nonnegative dollar amounts. **Keep scale across plans** preserves that scale for comparisons; **Reset graph** resets both axes.
 
-The graph’s Recorded/Custom badge gives its completed sample count. Outcome bands describe individual balances at each checkpoint. They are not confidence intervals for the average or a promise about a whole session.
+The **EXAMPLES**, **POINTS** or **YOUR RUN** badge gives the completed sample count. The header shows the round limit in example mode or the selected stored round in inspection mode. The setup line states decks, bet unit and starting balance. **AUTO**, **MANUAL** or **LOCKED** identifies the balance scale. Outcome bands describe individual balances at each checkpoint; they are not confidence intervals for the average or a promise about a whole session.
 
 ## Enter your own inputs
 
@@ -57,6 +61,10 @@ Zoom changes the view, not the simulation’s rules, seed, sample count or round
 | Screen | M5Stack StickS3 | Waveshare 1.75C |
 | --- | :---: | :---: |
 | Recorded $1,000 / 10,000-round graph | <a href="media/reference/long-run-sticks3.png"><img src="media/reference/long-run-sticks3.png" alt="StickS3 average and median balances" width="280"></a> | <a href="media/reference/long-run-waveshare.png"><img src="media/reference/long-run-waveshare.png" alt="Waveshare average and median balances" width="280"></a> |
+| Basic flat bets, 10,000 rounds | <a href="media/reference/long-run-basic-sticks3.png"><img src="media/reference/long-run-basic-sticks3.png" alt="StickS3 Basic flat 10,000-round example" width="280"></a> | <a href="media/reference/long-run-basic-waveshare.png"><img src="media/reference/long-run-basic-waveshare.png" alt="Waveshare Basic flat 10,000-round example" width="280"></a> |
+| Hi-Lo flat bets, 10,000 rounds | <a href="media/reference/long-run-flat-sticks3.png"><img src="media/reference/long-run-flat-sticks3.png" alt="StickS3 Hi-Lo flat 10,000-round example" width="280"></a> | <a href="media/reference/long-run-flat-waveshare.png"><img src="media/reference/long-run-flat-waveshare.png" alt="Waveshare Hi-Lo flat 10,000-round example" width="280"></a> |
+| Counted bets, 100,000 rounds | <a href="media/reference/long-run-100k-sticks3.png"><img src="media/reference/long-run-100k-sticks3.png" alt="StickS3 counted 100,000-round example with 1,000 sessions" width="280"></a> | <a href="media/reference/long-run-100k-waveshare.png"><img src="media/reference/long-run-100k-waveshare.png" alt="Waveshare counted 100,000-round example with 1,000 sessions" width="280"></a> |
+| Stored-round inspection | <a href="media/reference/simulation-inspect-sticks3.png"><img src="media/reference/simulation-inspect-sticks3.png" alt="StickS3 explicit POINTS cursor mode" width="280"></a> | <a href="media/reference/simulation-inspect-waveshare.png"><img src="media/reference/simulation-inspect-waveshare.png" alt="Waveshare explicit POINTS cursor mode" width="280"></a> |
 | Four clear tasks | <a href="media/reference/simulation-actions-sticks3.png"><img src="media/reference/simulation-actions-sticks3.png" alt="StickS3 four Expected Results tasks" width="280"></a> | <a href="media/reference/simulation-actions-waveshare.png"><img src="media/reference/simulation-actions-waveshare.png" alt="Waveshare four Expected Results tasks" width="280"></a> |
 | Three instant example plans | <a href="media/reference/simulation-compare-sticks3.png"><img src="media/reference/simulation-compare-sticks3.png" alt="StickS3 compare plans at the displayed table and length" width="280"></a> | <a href="media/reference/simulation-compare-waveshare.png"><img src="media/reference/simulation-compare-waveshare.png" alt="Waveshare compare plans at the displayed table and length" width="280"></a> |
 | Next choice before wrapping | <a href="media/reference/menu-next-sticks3.png"><img src="media/reference/menu-next-sticks3.png" alt="StickS3 complete next-item wrap cue" width="280"></a> | <a href="media/reference/menu-next-waveshare.png"><img src="media/reference/menu-next-waveshare.png" alt="Waveshare complete next-item wrap cue" width="280"></a> |

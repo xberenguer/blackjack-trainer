@@ -46,6 +46,12 @@ pub trait Data {
     fn menu_label(&self) -> &str {
         "MENU"
     }
+    fn browse_mode(&self) -> bool {
+        false
+    }
+    fn setup(&self) -> Option<(u8, i64, i64)> {
+        None
+    }
     fn round_limit(&self) -> u32 {
         if self.is_empty() {
             0
@@ -298,6 +304,13 @@ fn fit_bounds<D: Data + ?Sized>(data: &D, viewport: &Viewport, bands: bool) -> B
     }
     let mut view = *viewport;
     view.normalize(data.len());
+    if data.browse_mode() {
+        view.window = Window {
+            first: 0,
+            last: (data.len().min(MAX_POINTS) - 1) as u16,
+        };
+        view.cursor = view.window.last;
+    }
     let first = data.point(usize::from(view.window.first));
     let (mut low, mut high) = (first.mean.min(first.median), first.mean.max(first.median));
     for index in view.window.first..=view.window.last {
@@ -397,7 +410,7 @@ pub const fn layout(round: bool) -> Layout {
                 x: 8,
                 y: 31,
                 w: 224,
-                h: 78,
+                h: 75,
             },
         }
     }
@@ -715,12 +728,27 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
     }
     let mut view = *viewport;
     view.normalize(data.len());
+    if data.browse_mode() {
+        view.window = Window {
+            first: 0,
+            last: (data.len().min(MAX_POINTS) - 1) as u16,
+        };
+        view.cursor = view.window.last;
+    }
     let point = data.point(usize::from(view.cursor));
     let first = data.point(usize::from(view.window.first)).round;
     let last = data.point(usize::from(view.window.last)).round;
     let mut plot = layout.plot;
     let mut round_label = Text::<40>::new();
-    let _ = write!(round_label, "Round {}", Grouped(u64::from(point.round)));
+    let _ = if data.browse_mode() {
+        write!(
+            round_label,
+            "{} rounds",
+            Grouped(u64::from(data.round_limit()))
+        )
+    } else {
+        write!(round_label, "At round {}", Grouped(u64::from(point.round)))
+    };
     let mut average = Text::<48>::new();
     let _ = write!(
         average,
@@ -1128,11 +1156,65 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
             clip,
         );
     }
+    if let Some((decks, unit, start)) = data.setup() {
+        let mut label = Text::<64>::new();
+        let _ = write!(
+            label,
+            "{}D / {} unit / {} start",
+            decks,
+            Money(unit),
+            Money(start)
+        );
+        let size = if round { 14 } else { 9 };
+        let width = text_width(label.as_str(), size, false) + 6;
+        let clip = Clip {
+            x: plot.x + (plot.w - width) / 2,
+            y: plot.y + if round { 22 } else { 14 },
+            w: width,
+            h: if round { 18 } else { 11 },
+        };
+        p.rect(clip, PLOT);
+        p.text(
+            clip.x + clip.w / 2,
+            clip.y,
+            label.as_str(),
+            size,
+            size,
+            MUTED,
+            false,
+            clip,
+        );
+    }
+    let scale = match view.y_scale {
+        YScale::Auto => "AUTO",
+        YScale::Locked(_) => "LOCKED",
+        YScale::Focus(_) => "MANUAL",
+    };
+    let size = if round { 13 } else { 8 };
+    let clip = Clip {
+        x: plot.x + 3,
+        y: plot.y + plot.h - if round { 17 } else { 10 },
+        w: text_width(scale, size, false) + 4,
+        h: if round { 17 } else { 10 },
+    };
+    p.rect(clip, PLOT);
+    p.text(
+        clip.x + clip.w / 2,
+        clip.y,
+        scale,
+        size,
+        size,
+        MUTED,
+        false,
+        clip,
+    );
     for (visible, y, label) in [
         (
             flags.above,
             plot.y
-                + if data.badge().is_some() {
+                + if data.setup().is_some() {
+                    if round { 41 } else { 27 }
+                } else if data.badge().is_some() {
                     if round { 23 } else { 16 }
                 } else {
                     3
@@ -1167,7 +1249,7 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
             );
         }
     }
-    let axis_y = if round { 365 } else { 111 };
+    let axis_y = if round { 365 } else { 108 };
     for (value, left) in [(first, true), (last, false)] {
         let mut label = Text::<24>::new();
         let _ = write!(label, "{}", Grouped(u64::from(value)));
@@ -1214,7 +1296,7 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
     } else {
         Clip {
             x: 44,
-            y: 123,
+            y: 117,
             w: 152,
             h: 2,
         }
@@ -1245,19 +1327,24 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
     );
     let mut footer = Text::<64>::new();
     let _ = if round {
-        footer.write_str("RIGHT: NEXT   LEFT: PREVIOUS")
+        write!(
+            footer,
+            "RIGHT NEXT / LEFT PREV {}",
+            if data.browse_mode() { "GRAPH" } else { "ROUND" }
+        )
     } else {
         write!(
             footer,
-            "GREY NEXT  BLUE PREV  HOLD BLUE: {}",
-            data.menu_label()
+            "GREY NEXT {}  BLUE PREV {}",
+            if data.browse_mode() { "GRAPH" } else { "ROUND" },
+            if data.browse_mode() { "GRAPH" } else { "ROUND" }
         )
     };
     p.text(
         layout.width / 2,
-        if round { 410 } else { 127 },
+        if round { 410 } else { 120 },
         footer.as_str(),
-        if round { 16 } else { 9 },
+        if round { 16 } else { 8 },
         if round { 14 } else { 8 },
         MUTED,
         false,
@@ -1271,28 +1358,42 @@ pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
         } else {
             Clip {
                 x: 3,
-                y: 127,
+                y: 120,
                 w: 234,
                 h: 8,
             }
         },
     );
-    if round {
+    {
         let mut action = Text::<48>::new();
-        let _ = write!(action, "HOLD LEFT: {}", data.menu_label());
+        let _ = write!(
+            action,
+            "HOLD {}: {}",
+            if round { "LEFT" } else { "BLUE" },
+            data.menu_label()
+        );
         p.text(
-            233,
-            434,
+            layout.width / 2,
+            if round { 434 } else { 128 },
             action.as_str(),
-            13,
-            12,
+            if round { 13 } else { 9 },
+            if round { 12 } else { 8 },
             MUTED,
             false,
-            Clip {
-                x: 119,
-                y: 434,
-                w: 228,
-                h: 16,
+            if round {
+                Clip {
+                    x: 119,
+                    y: 434,
+                    w: 228,
+                    h: 16,
+                }
+            } else {
+                Clip {
+                    x: 3,
+                    y: 128,
+                    w: 234,
+                    h: 7,
+                }
             },
         );
     }

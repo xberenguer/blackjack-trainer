@@ -32,13 +32,13 @@ Here, $1,000 is 200 $5 base units, but only about 17 maximum $60 bets in the exa
 - **BET:** the displayed hand's actual stake, including a double.
 - **WIN / LOSS / PUSH:** the displayed hand's result and net.
 - **ROUND:** all hands and insurance combined. A winning split hand can appear alongside a negative whole-round total.
-- **INS:** the separate insurance net, where shown. Compact Guide results may use that space for wager guidance; **ROUND** still includes insurance.
+- **INS:** the separate insurance net, where shown. **ROUND** includes insurance.
 
 Session win/loss/push totals classify each completed round by its combined net. Four split hands still count as one round.
 
 ## Guide numbers
 
-Guide mode retains its best-action explanation, visible counts and example wager cue. **Advice & EV → Action EV** adds expected net per original wager and its dollar equivalent.
+Guide mode shows its best-action explanation and visible counts. Bet sizing stays in its separate practice menu. **Advice & EV → Action EV** adds expected net per original wager and its dollar equivalent.
 
 That action-EV calculation uses an explicitly labelled **infinite-deck, count-free model**. It is a baseline comparison, not an exact prediction from the unseen cards. Hi-Lo decisions are graded separately; a valid count-based deviation is not labelled a mistake merely because it differs from the count-free model.
 

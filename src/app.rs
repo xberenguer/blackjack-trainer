@@ -1108,7 +1108,6 @@ impl App {
             }
         }
         if self.wager_enabled
-            && self.training.mode != Mode::Guide
             && !self.wager_skip_once
             && matches!(self.game.phase, Phase::Ready | Phase::Result)
             && !self.game.needs_shuffle()
@@ -1508,7 +1507,6 @@ impl App {
         match self.view {
             #[cfg(feature = "dual-boot-preferences")]
             View::DualBoot => {}
-            View::Burn if self.training.mode == Mode::Guide => self.set(View::Wager),
             View::Cut => self.cut_index = (self.cut_index + 1) % 17,
             View::OpeningDecks => self.selected = (self.selected + 1) % SHOE_DECKS.len(),
             View::Table => {

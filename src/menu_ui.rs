@@ -501,7 +501,7 @@ fn spec_inner(a: &App) -> Option<MenuSpec> {
                     "Coach: mistakes pause before the play. Review the recommendation, then keep your choice or use the best move."
                 }
                 _ => {
-                    "Guide: a suggested wager before the deal and advice during play. You choose your bet. Move advice follows Basic or Hi-Lo, with RC and TC shown by default."
+                    "Guide: recommended move, a short reason, and RC/TC. Advice follows Basic or Hi-Lo. Bet sizing has its own practice menu."
                 }
             })
         } else {

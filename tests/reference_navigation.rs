@@ -387,6 +387,10 @@ fn simulation_inputs_preserve_live_play_and_keep_graph_actions_separate() {
         app.game.bankroll,
     );
     navigation::path(&mut app, &["Charts & guide", "Expected results"]);
+    if app.simulation_presentation_active() {
+        app.event(Event::Hold(Key::Blue));
+        navigation::choose(&mut app, "Back to graph");
+    }
     app.render();
     let original = app.frame.pixels;
     app.event(Event::Hold(Key::Blue));
@@ -654,6 +658,10 @@ fn simulation_guide_pages_wrap_and_preserve_the_selected_report() {
                     app.game.bankroll,
                 );
                 navigation::path(&mut app, &["Charts & guide", "Expected results"]);
+                if app.simulation_presentation_active() {
+                    app.event(Event::Hold(Key::Blue));
+                    navigation::choose(&mut app, "Back to graph");
+                }
                 app.render();
                 let report = app.frame.pixels;
                 app.event(Event::Hold(Key::Blue));

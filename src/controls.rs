@@ -35,6 +35,12 @@ impl Controls {
         chord: false,
     };
     pub const HOLD_MS: u32 = 850;
+    /// A press belonging to a completed reveal must not act on the next hand.
+    pub(crate) fn consume_release_tails(&mut self) {
+        for (used, pressed) in self.used.iter_mut().zip(self.pressed) {
+            *used |= pressed;
+        }
+    }
     pub fn update(
         &mut self,
         down: [bool; 2],

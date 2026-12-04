@@ -6,9 +6,9 @@ Start with **$1,000 or $10,000**. Use the same **$5–$60 Hi-Lo target betting p
 
 ## On the devices
 
-Open **Charts & guide → Expected results**. The first opening starts at **$10,000 / 100,000 rounds**; reopening keeps your selected graph. **Compare & simulate → Bankroll $1k vs $10k** returns to the same first graph.
+**Charts & guide → Expected results** first opens the [six-page presentation](bankroll-risk.md). Its graphs show **ending balances**. For the detailed **gain/loss** graphs on this page, hold Blue/Left and choose **Compare & simulate → Bankroll $1k vs $10k**.
 
-The opening loop is **$10k / 100k rounds → $1k / 100k → $10k / 10k → $1k / 10k**, then back to the start. The two bankrolls stay adjacent at each round limit.
+The detailed loop is **$10k / 100k rounds → $1k / 100k → $10k / 10k → $1k / 10k**, then back to the start. The two bankrolls stay adjacent at each round limit. Reopening a selected detailed study keeps that study.
 
 - **Grey/Right:** next graph. **Blue/Left:** previous graph. The four examples wrap.
 - **Gain/loss** starts at $0 on both graphs. +$500 means $500 gained; −$500 means $500 lost. Average and median use these same units.

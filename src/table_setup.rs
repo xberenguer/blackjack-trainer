@@ -82,12 +82,13 @@ impl App {
             Phase::Result => Some(0),
             _ => Some(self.result_hand.min(self.game.hand_count.saturating_sub(1))),
         };
-        // Preserve ordinary table frames/timing. Queue only when the renderer
-        // would otherwise hide at least one newly drawn physical card.
+        // Split hands need an explicit, readable handoff even when the engine
+        // has already advanced past a 21, split ace, double or bust.
+        // Preserve ordinary single-hand frames and timing.
         if show
             .iter()
             .enumerate()
-            .any(|(index, &new)| new && Some(index) != visible)
+            .any(|(index, &new)| new && (self.game.hand_count > 1 || Some(index) != visible))
         {
             self.queue_face_hands(self.game.player_seat, self.game.hands, show, previous);
         }

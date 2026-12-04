@@ -50,7 +50,7 @@ fn capture(app: &mut App, page: u8) {
 }
 
 #[test]
-fn bankroll_is_first_topic_and_four_pages_use_existing_controls_without_simulating() {
+fn bankroll_is_first_topic_and_six_pages_navigate_without_starting_a_simulation() {
     std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn(|| {
         for create in [App::new_sticks3, App::new_waveshare175c] {
             let mut app = Box::new(create(331));
@@ -70,13 +70,15 @@ fn bankroll_is_first_topic_and_four_pages_use_existing_controls_without_simulati
             assert_eq!(app.menu_item(), "Bankroll & risk");
             app.event(SELECT);
             assert_eq!(app.simulation.detail, Detail::Bankroll);
-            for page in 0..4 {
+            for page in 0..6 {
                 assert_eq!(app.simulation.detail_page, page);
                 capture(&mut app, page);
                 app.event(NEXT);
             }
-            assert_eq!(app.simulation.detail_page, 0, "Exactly four lesson pages wrap");
+            assert_eq!(app.simulation.detail_page, 0, "Exactly six presentation pages wrap");
             app.event(SELECT);
+            assert_eq!(app.simulation.detail_page, 5, "Blue reverses the presentation");
+            app.event(BACK);
             assert_eq!(app.simulation.menu, Menu::Learn);
             assert_eq!(app.menu_item(), "Bankroll & risk");
             app.event(SELECT);

@@ -213,10 +213,19 @@ impl RoundRenderer {
         self.footer(frame, hint);
     }
     pub fn render_with_simulation(&mut self, app: &App, report: &crate::simulation::Report, frame: &mut RoundCanvas) {
+        if app.simulation_presentation_active() { self.render_presentation(app,None,frame); return; }
         if app.view != View::LongRunEv || report.point_count == 0 { self.render(app,frame); return; }
         frame.set_background(app.background); self.card_back=app.card_back;
         self.info=LayoutInfo::default();
         app.simulation_paint(report,true,|command|match command{
+            crate::simulation_chart::Paint::Rect{x,y,w,h,color}=>frame.rect(x,y,w,h,color),
+            crate::simulation_chart::Paint::Text{cx,y,text,size,color,bold,max_width,..}=>{self.text(frame,cx,y,text,size,color,bold,max_width);}
+        });
+    }
+    pub fn render_presentation(&mut self, app: &App, report: Option<&crate::simulation::Report>, frame: &mut RoundCanvas) {
+        frame.set_background(app.background); self.card_back=app.card_back;
+        self.info=LayoutInfo::default();
+        app.simulation_presentation_paint(report,true,|command|match command{
             crate::simulation_chart::Paint::Rect{x,y,w,h,color}=>frame.rect(x,y,w,h,color),
             crate::simulation_chart::Paint::Text{cx,y,text,size,color,bold,max_width,..}=>{self.text(frame,cx,y,text,size,color,bold,max_width);}
         });
@@ -611,11 +620,9 @@ impl RoundRenderer {
         let _ = write!(s, "{}", Cash(bank, false));
         let px = self.text(f, 233, 388, s.as_str(), 36, GOLD, true, 270);
         self.info.bankroll_rect = rendered_rect(233, 388, s.as_str(), px, true);
-        let hand_index = if g.phase == Phase::Player {
-            g.active
-        } else {
-            a.result_hand
-        }
+        let hand_index = queued.filter(|r| r.seat == g.player_seat)
+            .map_or_else(|| if g.phase == Phase::Player { g.active } else { a.result_hand },
+                |r| usize::from(r.hand_index))
         .min(g.hand_count.saturating_sub(1));
         let bet = if g.phase == Phase::Result && g.hand_count > 0 {
             g.hands[hand_index].bet

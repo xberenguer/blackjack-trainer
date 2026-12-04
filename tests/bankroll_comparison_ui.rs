@@ -88,6 +88,11 @@ fn with_host(round: bool, test: impl FnOnce(&mut App, &mut Runtime<'_>)) {
     choose(&mut app, "Charts & guide");
     choose(&mut app, "Expected results");
     service(&mut app, &mut runtime);
+    if app.simulation_presentation_active() {
+        app.event(ACTIONS);
+        choose(&mut app, "Back to graph");
+        service(&mut app, &mut runtime);
+    }
     test(&mut app, &mut runtime);
 }
 
@@ -122,7 +127,7 @@ fn capture(app: &mut App, report: &Report, index: usize) {
 }
 
 #[test]
-fn first_entry_shows_large_long_run_but_reopening_preserves_the_selected_graph() {
+fn underlying_graph_starts_large_long_run_but_reopening_preserves_selection() {
     for round in [false, true] {
         with_host(round, |app, runtime| {
             let opening = reference_studies::comparison_selection(true, 3).unwrap();
@@ -131,7 +136,10 @@ fn first_entry_shows_large_long_run_but_reopening_preserves_the_selected_graph()
             assert_eq!(runtime.report().config.starting_bankroll, 1_000_000);
             assert_eq!(runtime.report().config.rounds, 100_000);
             assert_eq!(runtime.report().points[50].mean, 1_745_503);
-            assert_eq!(app.simulation.recorded, reference_studies::Selection::DEFAULT);
+            assert_eq!(
+                app.simulation.recorded,
+                reference_studies::Selection::DEFAULT
+            );
             app.event(NEXT);
             service(app, runtime);
             let selected = runtime.origin();

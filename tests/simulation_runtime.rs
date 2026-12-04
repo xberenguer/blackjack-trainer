@@ -213,6 +213,8 @@ fn actual_platform_owner_initializes_lazily_and_preserves_live_game() {
     assert_eq!(host.report().unwrap().completed_sessions, 1_000);
     assert_eq!(host.report().unwrap().config.starting_bankroll, 1_000_000);
     assert_eq!(host.report().unwrap().config.rounds, 100_000);
+    app.event(Event::Hold(Key::Blue));
+    navigation::choose(&mut app, "Back to graph");
     let c = Config {
         rounds: 97,
         sessions: 3,

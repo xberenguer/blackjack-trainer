@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.19.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.20.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -366,7 +366,7 @@ EV does not inspect future order, the hidden dealer hole or an exact remaining-s
 
 ### Manual wagers and virtual funding
 
-**Select wager** offers one, two, five and twenty table-minimum units, capped at the maximum, plus Custom wager and Return. The default $5 table keeps $5/$10/$25/$100. Custom wager adds or subtracts one or five minimum units before accepting. The engine still enforces legal limits and available chips. At a single-hand result, Grey opens wager selection; at split results, Grey reviews each hand. Blue deals with the selected amount. The displayed **BET** includes a double. Ordinary hands show one result; only splits add a combined **ROUND** total. An insured single hand shows combined **NET** with its separate **INS** contribution.
+**Select wager** offers one, two, five and twenty table-minimum units, capped at the maximum, plus Custom wager and Return. The default $5 table keeps $5/$10/$25/$100. Custom wager adds or subtracts one or five minimum units before accepting. The engine still enforces legal limits and available chips. At a single-hand result, Grey opens wager selection; at split results, Grey reviews each hand. Blue deals with the selected amount. The displayed **BET** includes a double. Each split-hand draw stays visible for at least 0.9 seconds in Fast or 1.2 seconds in Normal before play moves on. Ordinary hands show one result; only splits add a combined **ROUND** total. An insured single hand shows combined **NET** with its separate **INS** contribution.
 
 **Session → Bankroll** offers **Add $1000**, **Add $10,000** and **Add $100,000** between rounds. If there are too few chips for play, the refill screen still offers $1,000. Funding is recorded separately from gambling net: a $1,000 deposit is not a $1,000 win.
 
@@ -504,23 +504,19 @@ The displayed normal-reference band is available from 30 settled observations an
 
 ### Long-run bankroll
 
-Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Charts & guide → Expected results**. On first opening, the graph shows **$10,000 starting funds and up to 100,000 rounds** with the fixed $5–$60 Hi-Lo target bets. Gold is the **average gain/loss** and blue dashes the **median gain/loss**. This recorded example gained **$7,455.03 on average**, with a **$7,355 median gain**; **0.7%** of its 1,000 sessions stopped below $5. The example's starting funds belong to the simulation; live play still starts with $1,000.
+Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Charts & guide → Expected results**. The first opening shows a **six-page presentation** with risk bars, a sorted-results picture, and two balance graphs. **Grey/Right** goes forward; **Blue/Left** goes backward. Hold **Blue/Left** for the chart menu, or hold **Grey/Right** for Topics. Both directions wrap.
 
-Tap **Grey/Right** for the next graph or **Blue/Left** for the previous one. The opening loop is **$10k / 100k rounds → $1k / 100k → $10k / 10k → $1k / 10k**, then back to the start. All four use the same 1,000 session seeds, rules and target bets. Each pair shares its gain/loss scale. Read the starting funds and round limit together; a shorter limit is a different comparison.
+The presentation explains a confusing result: after starting with $1,000, the **median finish was $2.50**, while the **average finish was $4,195.33**. Of 1,000 simulated sessions, **313 finished at $0**, **307 at $2.50**, and **380 could still afford the $5 minimum**. The middle two finishes were both $2.50. A smaller share of large winners lifted the average. These figures are **money left**, including the starting money. [See all six pages](docs/bankroll-risk.md)
 
-Hold **Blue/Left** for four tasks: **Understand results**, **Compare & simulate**, **Explore graph**, and **Back to graph**. **Explore graph → Inspect graph** deliberately switches the buttons to stored-round inspection. **Browse graphs** returns to the whole examples. Custom results are labelled **YOUR RUN** and retain round inspection; bare taps never replace a custom job.
+Hold **Blue/Left** for **Understand results**, **Compare & simulate**, **Explore graph**, and **Back to graph**. **Understand results** opens the numerical summary; **Topics → Bankroll & risk** reopens the presentation. **Back to graph** returns to your selected detailed study. The presentation leaves a custom run and its inputs intact.
 
-After an Explore or Compare action, the graph footer names that group and holding Blue/Left reopens it at the same choice. Hold Grey/Right in the group to return to the four tasks. A dim, partly clipped menu preview shows the next hidden choice without taking a full row; a scrolled list shows **Next: …** when the next move wraps.
+For detailed exploration, **Compare & simulate → Bankroll $1k vs $10k** opens the matched bankroll graphs. Their **gain/loss** view starts at $0; presentation graphs show **ending balance**. **Basic, fixed bet**, **Hi-Lo, fixed bet** and **Hi-Lo, counted bets** open the original catalog at the setup in **Table & length**. Keep that setup fixed when comparing plans. [Bankroll comparison](docs/bankroll-comparison.md)
 
-**Understand results → Topics → Bankroll & risk** opens a four-page walkthrough. It explains why a $5 minimum can still involve $60 bets, how those bets use more of a shrinking bankroll, and why the recorded example can have a positive average with a $2.50 median. It also gives the steps for comparing starting balances while keeping the wagers and rules fixed. [Bankroll lesson](docs/bankroll-risk.md)
-
-**Compare & simulate → Bankroll $1k vs $10k** returns to that opening loop, starting at $10k / 100k rounds. **Basic, fixed bet**, **Hi-Lo, fixed bet** and **Hi-Lo, counted bets** open the original catalog at the setup chosen in **Table & length**. Keep that setup fixed when comparing plans. Those catalog graphs show ending balances, including the starting money; the opening bankroll comparison shows gain/loss. [Bankroll comparison](docs/bankroll-comparison.md)
-
-**Compare & simulate → Your simulation** accepts custom round limits, bankroll, wagers, count ramp, table rules, repeats and seed. Select a number, move through its digits with Grey/Right, change one with Blue/Left, then choose Save. Each editor explains the number’s purpose. **Run simulation** computes new results; editing the draft leaves existing results intact. All 675 recorded comparisons remain available through the three plan choices and **Table & length**. [Controls, worked examples and assumptions](docs/long-run-ev-guide.md)
+**Explore graph → Inspect graph** switches to stored-round inspection. Zoom, numeric scale bounds, outcome bands and round details remain available. **Your simulation** accepts custom rounds, bankroll, wagers, rules, repeats and seed. Editing its draft keeps the existing results; **Run simulation** computes a new cohort. All 675 catalog examples remain available. [Detailed controls and assumptions](docs/long-run-ev-guide.md)
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
-| <a href="docs/media/reference/simulation-example-sticks3.png"><img src="docs/media/reference/simulation-example-sticks3.png" alt="StickS3 opening Hi-Lo example: $10,000 start, up to 100,000 rounds, gain/loss" width="360" /></a> | <a href="docs/media/reference/simulation-example-waveshare.png"><img src="docs/media/reference/simulation-example-waveshare.png" alt="Waveshare opening Hi-Lo example: $10,000 start, up to 100,000 rounds, gain/loss" width="360" /></a> |
+| <a href="docs/media/reference/results-story-1-sticks3.png"><img src="docs/media/reference/results-story-1-sticks3.png" alt="StickS3 first presentation page: observed stopping rates at two bankrolls" width="360" /></a> | <a href="docs/media/reference/results-story-1-waveshare.png"><img src="docs/media/reference/results-story-1-waveshare.png" alt="Waveshare first presentation page: observed stopping rates at two bankrolls" width="360" /></a> |
 
 ## Settings: sound, display and speed
 
@@ -649,7 +645,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.19.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.20.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

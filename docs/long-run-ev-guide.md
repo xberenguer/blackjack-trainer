@@ -1,45 +1,49 @@
-# What happens to your bankroll over time?
+# Read Expected results
 
 [Blackjack Trainer mini wiki](wiki.md)
 
-The first graph uses **$10,000 to start, up to 100,000 rounds**, six decks and the fixed Hi-Lo $5–$60 target bets. It shows **gain/loss**, starting at $0: the average gain is **$7,455.03**, and the median gain is **$7,355**. The corresponding ending balances are $17,455.03 and $17,355. Details retain those ending balances. These are recorded simulation results; your playing bankroll is separate.
+The first opening of **Charts & guide → Expected results** shows a **six-page presentation**. It starts with actual stopped-session counts, explains median and average, then shows two actual balance graphs. [All six screens and the worked example](bankroll-risk.md)
 
-1. Open **Charts & guide → Expected results**.
-2. Tap **Grey/Right** for the next graph, or **Blue/Left** for the previous graph. The opening loop is **$10k / 100k rounds → $1k / 100k → $10k / 10k → $1k / 10k**, then back to the start. All four use the same 1,000 session seeds, rules and target bets. Compare the two bankrolls at one round limit before moving to the shorter limit.
-3. Hold **Blue/Left** for four choices:
+- **Grey/Right:** next page. **Blue/Left:** previous page. The six pages wrap.
+- **Hold Blue/Left:** chart menu. **Hold Grey/Right:** Topics.
+- **Topics → Bankroll & risk:** restart the presentation.
+
+Presentation values are **ending balances: money left, including the start**. In the $1,000 / 100,000-round example, the middle two of 1,000 finishes were both **$2.50**. The average was **$4,195.33**, calculated by adding all the ending balances and dividing by 1,000. The sorted picture shows why these differ: 313 sessions ended at $0, 307 at $2.50, and 380 at $5 or more. Large winners can lift the average while most sessions stop below the minimum.
+
+The presentation uses fixed recorded examples. It leaves the live game, selected detailed study, custom inputs and custom run intact. Reopening an existing study keeps that study. To replay the presentation, open **Topics → Bankroll & risk**.
+
+## Open a detailed graph
+
+Hold **Blue/Left** for four tasks:
 
 | Choice | What it does |
 | --- | --- |
-| Understand results | Opens the useful summary immediately: average, median, share below the table minimum, and sample count. Blue/Left opens **Topics**, starting with **Bankroll & risk**, followed by the numerical results, **Why the lines move** and **Read the graph**. |
-| Compare & simulate | Opens three instant example plans at the table and length shown in the heading, plus **Bankroll $1k vs $10k**, a fixed matched study. **Table & length** changes the three plan examples; **Your simulation** accepts your own inputs. |
-| Explore graph | Choose **Inspect graph** for stored-round cursor controls. **Round details** gives the selected values and uncertainty. Zoom, go to a round, reset and **Scale & bands** remain available. |
-| Back to graph | Closes the menu. |
+| Understand results | Opens the selected study's summary: average, median, share below minimum and sample count. Blue/Left opens Topics. |
+| Compare & simulate | Opens the original three plan choices, the matched **Bankroll $1k vs $10k** study, **Table & length**, or **Your simulation**. |
+| Explore graph | Opens stored-round inspection, zoom, go to a round, **Scale & bands**, and **Round details**. |
+| Back to graph | Shows your selected detailed study. |
 
-After a comparison or exploration action, holding Blue/Left reopens that same group at the same choice. The graph footer says **COMPARE** or **EXPLORE**, so repeated zooms need only hold, then select. Hold **Grey/Right** in the group to return to the four choices. Leaving Expected results resets that shortcut.
+**Compare & simulate → Bankroll $1k vs $10k** opens the matched detailed graphs. Taps browse **$10k / 100k rounds → $1k / 100k → $10k / 10k → $1k / 10k**; Blue/Left reverses the order. This view shows **gain/loss from the starting money**, with a shared scale for each round limit. Its Details retain ending balances. [Matched bankroll comparison](bankroll-comparison.md)
 
-The opening bankroll loop has its own fixed setup. Reopening Expected results keeps the graph you selected. **Compare & simulate → Bankroll $1k vs $10k** returns to its $10k / 100k first graph.
+The original catalog's three plans use the setup chosen in **Table & length**. Its initial setup is six decks, a $5 base and 10,000 rounds. Their graphs and custom graphs show **ending balances**. In the catalog, taps cycle counted bets, Basic flat, Hi-Lo flat and counted bets at the next supported length. At 1,000,000 rounds there are three graphs. Browsing the longer graph does not change the selected base length.
 
-The three plan choices in **Compare & simulate** open the original catalog, using the setup chosen in **Table & length**. Its initial setup is six decks, $5 base and 10,000 rounds; the opening bankroll loop does not change it. In that catalog, taps cycle counted bets, Basic flat, Hi-Lo flat and counted bets at the next supported length. At 1,000,000 rounds there are three graphs. Keep the table and length fixed when comparing plans; opening the longer catalog graph does not change the selected base length.
+**Explore graph → Inspect graph** changes taps to the next or previous stored round. Zoom and go-to actions also enter inspection. **Browse graphs** returns to complete examples, retaining the inspection cursor and window for later. Custom **YOUR RUN** graphs keep round inspection; bare taps never replace a custom run.
 
-In inspection mode the badge says **POINTS**, and Grey/Right and Blue/Left move to the next or previous stored round. Zoom and go-to actions also enter inspection deliberately. **Browse graphs** returns to full examples while retaining the inspection cursor and window for later. A custom **YOUR RUN** graph always uses round inspection; its bare taps never load a different recorded study or discard an expensive run.
-
-Menus show a dim, partly clipped preview of the next hidden choice below the complete rows. When a scrolled list reaches its end, **Next: …** previews the first item reached by wrapping. Hold Grey/Right to go back; no two-button combinations are needed.
-
-New to bankroll management? Open **Understand results → Topics → Bankroll & risk** for the four-page worked example and comparison steps. [Bankroll lesson](bankroll-risk.md)
-
-The opening [matched bankroll graphs](bankroll-comparison.md) show **gain/loss from the starting money**, with a shared scale within each round limit and an observed below-$5 percentage. Their Details pages retain ending balances. The original catalog and custom simulations show ending balances, including the starting money.
+After a Compare or Explore action, hold Blue/Left to reopen that same group at the same choice. The footer names **COMPARE** or **EXPLORE**. Hold Grey/Right in the group to return to the four tasks. Menus retain their dim, partly clipped preview of the next hidden choice.
 
 ## Read the graph
 
-- **Gold: average outcome.** Add the outcomes and divide by the number of sessions. The opening graphs use gain/loss; catalog and custom graphs use ending balance. A few large wins can pull this above the median.
-- **Blue dashes: median outcome.** The middle outcome at that round. This line summarizes many sessions.
-- **Dark band: middle 80%.** The lighter inner band shows the middle 50%. Read both in the displayed gain/loss or balance units.
-- **Dashed grey reference:** $0 gain/loss, or the starting balance on a balance graph, when it lies inside the visible scale.
-- **White strip below the graph:** the visible part of the whole run. Its gold tick marks the selected round.
+- **Gold: average.** Add the outcomes and divide by the number of sessions. A few large wins can pull it above the median.
+- **Blue dashes: median.** The middle outcome at that round. Neither line is one player's path.
+- **Dark band: middle 80%.** The lighter inner band contains the middle 50% of outcomes at each checkpoint.
+- **Dashed grey reference:** the starting balance, or $0 on a gain/loss graph, when it lies within the scale.
+- **White strip below the detailed graph:** the visible part of the run; the gold tick marks the selected round.
 
-**Explore graph → Scale & bands → Focus average / median** makes the two lines easier to see when a wide outcome band flattens them. **Above view** or **Below view** warns when data extends beyond that scale. **Fit all outcomes** restores automatic scaling. Gain/loss graphs use **Maximum loss** and **Maximum gain**; balance graphs use nonnegative **Lower balance** and **Upper balance**. **Keep scale across plans** preserves a scale within the same units; switching between gain/loss and balance resets it. **Reset graph** resets both axes.
+Read the labelled units: **balance** includes starting money; **gain/loss** subtracts it. The presentation fan graphs use the same balance scale for both bankrolls. Outcome bands describe the spread at each checkpoint. They are not confidence intervals for the average or a promise about one complete session.
 
-The **PAIRED**, **EXAMPLES**, **POINTS** or **YOUR RUN** badge gives the completed sample count. The header shows the round limit in example mode or the selected stored round in inspection mode. The opening graphs label starting funds and the common $5–$60 plan. **SAME SCALE**, **AUTO**, **MANUAL** or **LOCKED** describes the vertical scale. Outcome bands describe the spread at each checkpoint; they are not confidence intervals for the average or a promise about a whole session.
+**Scale & bands → Focus average / median** makes the lines easier to see when a wide band flattens them. **Above view** or **Below view** warns when data extends outside that scale. **Fit all outcomes** restores automatic scaling. Gain/loss graphs use **Maximum loss** and **Maximum gain**; balance graphs use **Lower balance** and **Upper balance**. **Keep scale across plans** preserves a scale within the same units; switching units resets it. **Reset graph** resets both axes.
+
+The **PAIRED**, **EXAMPLES**, **POINTS** or **YOUR RUN** badge gives the completed sample count. A detailed graph's header shows its round limit or selected stored round. **SAME SCALE**, **AUTO**, **MANUAL** or **LOCKED** describes its scale.
 
 ## Enter your own inputs
 
@@ -66,7 +70,7 @@ Zoom changes the view, not the simulation’s rules, seed, sample count or round
 
 | Screen | M5Stack StickS3 | Waveshare 1.75C |
 | --- | :---: | :---: |
-| Opening $10,000 / 100,000-round graph | <a href="media/reference/simulation-example-sticks3.png"><img src="media/reference/simulation-example-sticks3.png" alt="StickS3 opening paired graph showing gain/loss" width="280"></a> | <a href="media/reference/simulation-example-waveshare.png"><img src="media/reference/simulation-example-waveshare.png" alt="Waveshare opening paired graph showing gain/loss" width="280"></a> |
+| Detailed $10,000 / 100,000-round gain/loss graph | <a href="media/reference/simulation-example-sticks3.png"><img src="media/reference/simulation-example-sticks3.png" alt="StickS3 detailed paired graph showing gain/loss" width="280"></a> | <a href="media/reference/simulation-example-waveshare.png"><img src="media/reference/simulation-example-waveshare.png" alt="Waveshare detailed paired graph showing gain/loss" width="280"></a> |
 | Original catalog: $1,000 / 10,000 rounds | <a href="media/reference/long-run-sticks3.png"><img src="media/reference/long-run-sticks3.png" alt="StickS3 original-catalog average and median balances" width="280"></a> | <a href="media/reference/long-run-waveshare.png"><img src="media/reference/long-run-waveshare.png" alt="Waveshare original-catalog average and median balances" width="280"></a> |
 | Basic flat bets, 10,000 rounds | <a href="media/reference/long-run-basic-sticks3.png"><img src="media/reference/long-run-basic-sticks3.png" alt="StickS3 Basic flat 10,000-round example" width="280"></a> | <a href="media/reference/long-run-basic-waveshare.png"><img src="media/reference/long-run-basic-waveshare.png" alt="Waveshare Basic flat 10,000-round example" width="280"></a> |
 | Hi-Lo flat bets, 10,000 rounds | <a href="media/reference/long-run-flat-sticks3.png"><img src="media/reference/long-run-flat-sticks3.png" alt="StickS3 Hi-Lo flat 10,000-round example" width="280"></a> | <a href="media/reference/long-run-flat-waveshare.png"><img src="media/reference/long-run-flat-waveshare.png" alt="Waveshare Hi-Lo flat 10,000-round example" width="280"></a> |
@@ -82,7 +86,7 @@ Zoom changes the view, not the simulation’s rules, seed, sample count or round
 
 ## Compare the same table three ways
 
-This original-catalog comparison uses up to **10,000 rounds**, starting with **$1,000**, and **10,000 sessions per plan**. Select that setup in **Compare & simulate → Table & length** before comparing the three plans. It is separate from the opening 1,000-session bankroll loop.
+This original-catalog comparison uses up to **10,000 rounds**, starting with **$1,000**, and **10,000 sessions per plan**. Select that setup in **Compare & simulate → Table & length** before comparing the three plans. It is separate from the 1,000-session bankroll comparison.
 
 | How you play | Median ending balance | Average gain or loss | Finished above $1,000 | Fell below $5 |
 | --- | ---: | ---: | ---: | ---: |
@@ -120,10 +124,10 @@ Open **Charts & guide → Betting guide** and page to **Example bet ramp** to se
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Example wager | $5 | $10 | $20 | $40 | $60 |
 
-The three 10,000-round catalog plans above used the trainer’s game engine with the same 10,000 starting shuffle seeds, six decks, dealer hits soft 17, 3:2 blackjack, double after split, late surrender, and a 75% cut marker. Each session ended at its round limit or when the balance dropped below $5. It kept that ending balance in subsequent checkpoints, with no reloads. The opening bankroll comparison uses its separately labelled 1,000-session study.
+The three 10,000-round catalog plans above used the trainer’s game engine with the same 10,000 starting shuffle seeds, six decks, dealer hits soft 17, 3:2 blackjack, double after split, late surrender, and a 75% cut marker. Each session ended at its round limit or when the balance dropped below $5. It kept that ending balance in subsequent checkpoints, with no reloads. The presentation and matched bankroll comparison use their separately labelled 1,000-session study.
 
 ## Simulation data
 
-[Original catalog simulation results and provenance](data/results-fan.json) include the rules, fixed simulation seed, engine revision, source hashes, percentile method and balance checkpoints. The opening comparison has its own [matched checkpoint data](data/bankroll-paired-points.csv) and [study provenance](data/bankroll-paired-provenance.json). Percentile bands describe the spread at each checkpoint rather than confidence intervals for the mean or a guarantee for an entire path.
+[Original catalog simulation results and provenance](data/results-fan.json) include the rules, fixed simulation seed, engine revision, source hashes, percentile method and balance checkpoints. The matched comparison has its own [matched checkpoint data](data/bankroll-paired-points.csv) and [study provenance](data/bankroll-paired-provenance.json). Percentile bands describe the spread at each checkpoint rather than confidence intervals for the mean or a guarantee for an entire path.
 
-The device previews are native application renders. The [image manifest](media/reference/manifest.json) and [paired-graph manifest](media/reference/bankroll-paired-manifest.json) record each refreshed image, source hashes and its capture driver. The [App capture example](../examples/simulation_app_screens.rs) reproduces the catalog and help gallery; the paired UI test captures the opening graphs. The legacy `long_run_ev_screens` example forwards to the App workflow.
+The device previews are native application renders. The [image manifest](media/reference/manifest.json) and [paired-graph manifest](media/reference/bankroll-paired-manifest.json) record each refreshed image, source hashes and its capture driver. The [App capture example](../examples/simulation_app_screens.rs) reproduces the catalog and help gallery; the paired UI test captures the detailed bankroll graphs. The legacy `long_run_ev_screens` example forwards to the App workflow.

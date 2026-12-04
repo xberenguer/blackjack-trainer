@@ -298,10 +298,10 @@ impl Viewport {
         self.y_scale = YScale::Locked(Bounds::new(low, high));
     }
     /// Useful when a wide balance band hides the average/median near the start.
-    pub fn focus_lines<D: Data + ?Sized>(&mut self, data: &D) {
+    pub fn focus_lines(&mut self, data: &dyn Data) {
         self.y_scale = YScale::Focus(fit_bounds(data, self, false));
     }
-    pub fn bounds<D: Data + ?Sized>(&self, data: &D) -> Bounds {
+    pub fn bounds(&self, data: &dyn Data) -> Bounds {
         match self.y_scale {
             YScale::Auto => data.common_bounds().map_or_else(
                 || fit_bounds(data, self, true),
@@ -318,7 +318,7 @@ impl Viewport {
     }
 }
 
-fn fit_bounds<D: Data + ?Sized>(data: &D, viewport: &Viewport, bands: bool) -> Bounds {
+fn fit_bounds(data: &dyn Data, viewport: &Viewport, bands: bool) -> Bounds {
     if data.is_empty() {
         return Bounds::new(0, 100);
     }
@@ -436,11 +436,11 @@ pub const fn layout(round: bool) -> Layout {
     }
 }
 
-struct Painter<F> {
-    emit: F,
+struct Painter<'a> {
+    emit: &'a mut dyn for<'p> FnMut(Paint<'p>),
     bounds: Clip,
 }
-impl<F: for<'a> FnMut(Paint<'a>)> Painter<F> {
+impl Painter<'_> {
     fn rect(&mut self, r: Clip, color: u16) {
         if let Some(r) = r.intersect(self.bounds) {
             (self.emit)(Paint::Rect {
@@ -525,6 +525,7 @@ impl<F: for<'a> FnMut(Paint<'a>)> Painter<F> {
         });
     }
     #[allow(clippy::too_many_arguments)]
+    #[inline(never)]
     fn stroke(
         &mut self,
         x0: i32,
@@ -592,6 +593,7 @@ fn ratio(mut numerator: u64, mut denominator: u64, pixels: i32) -> i32 {
     }
     (numerator * pixels as u64 / denominator) as i32
 }
+#[inline(never)]
 fn point_x(round: u32, first: u32, last: u32, plot: Clip) -> i32 {
     plot.x
         + ratio(
@@ -600,6 +602,7 @@ fn point_x(round: u32, first: u32, last: u32, plot: Clip) -> i32 {
             plot.w - 1,
         )
 }
+#[inline(never)]
 fn point_y(value: i64, bounds: Bounds, plot: Clip) -> i32 {
     let value = value.clamp(bounds.low, bounds.high);
     plot.y + plot.h
@@ -610,13 +613,7 @@ fn point_y(value: i64, bounds: Bounds, plot: Clip) -> i32 {
             plot.h - 1,
         )
 }
-fn band<F: for<'a> FnMut(Paint<'a>)>(
-    p: &mut Painter<F>,
-    a: (i32, i32, i32),
-    b: (i32, i32, i32),
-    color: u16,
-    clip: Clip,
-) {
+fn band(p: &mut Painter<'_>, a: (i32, i32, i32), b: (i32, i32, i32), color: u16, clip: Clip) {
     let (x0, lo0, hi0) = a;
     let (x1, lo1, hi1) = b;
     let span = (x1 - x0).max(1);
@@ -700,7 +697,7 @@ pub struct Clipping {
     pub above: bool,
     pub below: bool,
 }
-pub fn clipping<D: Data + ?Sized>(data: &D, view: &Viewport) -> Clipping {
+pub fn clipping(data: &dyn Data, view: &Viewport) -> Clipping {
     if data.is_empty() {
         return Clipping::default();
     }
@@ -724,11 +721,23 @@ pub fn clipping<D: Data + ?Sized>(data: &D, view: &Viewport) -> Clipping {
 
 /// Native-coordinate commands. Text is borrowed only for the callback duration.
 /// Connecting lines interpolate visually; cursor readouts always use real points.
-pub fn paint<D: Data + ?Sized, F: for<'a> FnMut(Paint<'a>)>(
-    data: &D,
+pub fn paint<F: for<'a> FnMut(Paint<'a>)>(
+    data: &dyn Data,
     viewport: &Viewport,
     round: bool,
-    emit: F,
+    mut emit: F,
+) {
+    paint_inner(data, viewport, round, &mut emit);
+}
+
+// Keep one rasterizer for raw charts, the presentation, both display sizes and
+// their callback types. Monomorphizing this body costs tens of KiB per caller.
+#[inline(never)]
+fn paint_inner(
+    data: &dyn Data,
+    viewport: &Viewport,
+    round: bool,
+    emit: &mut dyn for<'a> FnMut(Paint<'a>),
 ) {
     let layout = layout(round);
     let screen = Clip {

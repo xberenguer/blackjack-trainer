@@ -126,6 +126,11 @@ pub fn main() {
         choose(&mut app, "Charts & guide");
         choose(&mut app, "Expected results");
         service(&mut app, &mut runtime);
+        // This driver captures the raw chart gallery. The guided presentation
+        // has its own App + platform-owner capture in results_story_runtime.
+        main_actions(&mut app);
+        choose(&mut app, "Back to graph");
+        service(&mut app, &mut runtime);
         capture(&mut app, &runtime, root, "graph");
         for name in ["opening-small-100k", "opening-large-10k", "opening-small-10k"] {
             app.event(NEXT);

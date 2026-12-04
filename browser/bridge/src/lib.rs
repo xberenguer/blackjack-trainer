@@ -177,6 +177,10 @@ pub extern "C" fn sb_view_len() -> u32 {
     store::view().len() as u32
 }
 #[unsafe(no_mangle)]
+pub extern "C" fn sb_simulation_presentation_active() -> u32 {
+    u32::from(app().simulation_presentation_active())
+}
+#[unsafe(no_mangle)]
 pub extern "C" fn sb_focus() -> u32 {
     store::focus()
 }

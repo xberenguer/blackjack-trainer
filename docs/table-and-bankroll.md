@@ -50,7 +50,7 @@ The one-deck model reserves enough cards to finish the supported split/double se
 
 A buy-in is the money put on the table. A bankroll is the total amount assigned to the strategy. They need not be equal; [Blackjack Apprenticeship explains this distinction and how rules, spread and bankroll affect risk](https://www.blackjackapprenticeship.com/recommended-blackjack-bankroll/).
 
-Here, $1,000 is 200 $5 base units, but only about 17 maximum $60 bets in the example counting ramp. This makes losing runs important to the result. Open **Compare & simulate → Bankroll $1k vs $10k** for a [matched starting-bankroll comparison](bankroll-comparison.md), or enter your own inputs. Read **average, median, outcome bands and below-minimum frequency together**.
+Here, $1,000 is 200 $5 base units, but only 16 complete $60 bets, with $40 left, in the example counting ramp. This makes losing runs important to the result. Open **Compare & simulate → Bankroll $1k vs $10k** for a [matched starting-bankroll comparison](bankroll-comparison.md), or enter your own inputs. Read **average, median, outcome bands and below-minimum frequency together**.
 
 “Below table minimum” means a simulated session stopped within the chosen round limit. It is not an estimate of lifetime risk of ruin. A positive average is also compatible with many losing or stopped sessions.
 
@@ -65,6 +65,8 @@ Here, $1,000 is 200 $5 base units, but only about 17 maximum $60 bets in the exa
 - **INS:** the separate insurance contribution. It is included in **NET**, or in **ROUND** for splits.
 
 Session win/loss/push totals classify each completed round by its combined net. Four split hands still count as one round.
+
+Each newly drawn split hand stays visible for at least **0.9 seconds in Fast** or **1.2 seconds in Normal** before the next hand or dealer takes over. Waveshare keeps that hand in the large central card area. Buttons pressed during a reveal do not carry into the next hand; hold Grey/Right to open the menu. Ordinary single-hand and dealer pacing stays the same.
 
 ## Guide numbers
 

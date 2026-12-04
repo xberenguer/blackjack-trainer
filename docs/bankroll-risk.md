@@ -1,68 +1,64 @@
 # Bankroll & risk
 
-The table minimum tells you the smallest wager allowed. It does not tell you whether your bankroll fits the way you plan to bet.
+The first opening of **Charts & guide → Expected results** shows six pages on bankroll, median, average and session length. These are recorded examples, separate from your playing balance or custom simulation.
 
-On either device, open **Charts & guide → Expected results**. Hold Blue/Left, choose **Understand results**, then press Blue/Left for **Topics → Bankroll & risk**. If the hold shortcut opens Compare or Explore, hold Grey/Right once to reach the four chart tasks. Grey/Right advances the four lesson pages; Blue/Left returns to Topics.
+| Control | In the presentation |
+| --- | --- |
+| Grey on StickS3 / Right on Waveshare | Next page |
+| Blue / Left | Previous page |
+| Hold Blue / Left | Chart menu |
+| Hold Grey / Right | Topics |
 
-## 1. A $5 table can mean $60 bets
+Both page directions wrap. **Topics → Bankroll & risk** restarts the presentation. **Back to graph** in the chart menu returns to your selected detailed study.
 
-This lesson's recorded counting example starts with **$1,000** and uses **$5, $10, $20, $40 or $60 initial wagers**, according to the visible count. Its base unit stays at $5. The opening graph starts with $10,000; the next graph shows this $1,000 comparison at the same 100,000-round limit.
+## What the six pages show
 
-- $1,000 contains **200 minimum $5 bets**.
-- It contains only **16 complete $60 bets, with $40 left**.
-- Doubling a $60 hand needs **$120 in total**. Splitting also needs additional chips.
+1. **Bankroll changes risk.** With the same $5–$60 target bets and up to 100,000 rounds, **620 of 1,000** sessions starting at $1,000 stopped below $5; **7 of 1,000** starting at $10,000 stopped. The bars show actual session counts.
+2. **Median: middle finish.** Sort the 1,000 ending balances from smallest to largest. The two middle entries were both **$2.50**. This is money left, not a $2.50 profit.
+3. **Average versus middle.** The same sessions averaged **$4,195.33 left**: add all their ending money and divide by 1,000. Large winning sessions pull this number above the median.
+4. **The $1,000 balance graph.** Gold is the average balance; blue dashes are the median. Shaded bands show the middle 50% and 80% at each stored round.
+5. **The $10,000 balance graph.** It uses the same scale, bets, rules and session seeds. The average finish was **$17,455.03** and the median **$17,355**. More money lets the plan absorb larger losses without stopping.
+6. **Longer play, more risk.** Starting at $1,000, **447 of 1,000** sessions stopped within 10,000 rounds; **620 of 1,000** stopped within 100,000. No money is added after stopping.
 
-Flat $5 betting is a different plan. It has different results; it is not a substitute for checking the game's edge and the betting strategy.
+All presentation money values are **ending balances, including the starting money**. Neither graph line is one player's path. Bands describe the spread at each checkpoint, rather than a promise about one whole session.
 
-## 2. The same wager can become much larger relative to your money
+## Why can the median be $2.50?
 
-| Money remaining | A $60 initial bet uses |
-| --- | ---: |
-| $1,000 | 6% |
-| $300 | 20% |
+For the $1,000 start and 100,000-round limit:
 
-These are **shares of the bankroll**, not probabilities of losing it.
+| Money left | Sessions | Positions when sorted |
+| ---: | ---: | --- |
+| $0 | 313 | 1–313 |
+| $2.50 | 307 | 314–620 |
+| $5 or more | 380 | 621–1,000 |
 
-The example's count ramp keeps the same dollar unit after losses. Wagers still change with the count and are capped by available chips, but the simulation does not calculate a new unit to meet a bankroll-risk target. Low funds can also prevent a useful double or split.
+The middle two entries, numbers **500 and 501**, both sit in the $2.50 group. That makes the median $2.50. A session below the $5 minimum stops and keeps its remaining balance in later graph points. Half-bet surrender and 3:2 blackjack payouts can leave half a $5 unit.
 
-Correct count-based decisions and bets sized to a chosen risk are separate questions. [CVCX's bankroll settings](https://www.qfit.com/tour207.htm) illustrate calculating a spread using both bankroll and a risk target. Our fixed example is not that optimization.
+The average uses all 1,000 balances, including large winners. An average finish of $4,195.33 is a **$3,195.33 average gain** from the $1,000 start; the median finish is a **$997.50 loss**. Both statements describe the same sessions. Read average, median and stopping frequency together.
 
-## 3. Why the median can finish at $2.50
-
-The recorded **six-deck H17, 75% cut, $1,000 start, $5–$60 ramp** study contains 1,000 sessions of **up to 100,000 rounds**. H17 means the dealer hits soft 17:
-
-| Outcome | Sessions |
-| --- | ---: |
-| Stopped at $0 | 313 |
-| Stopped with $2.50 left | 307 |
-| Still able to play at the end | 380 |
-
-That puts the middle ending balance inside the stopped group. The **median finish is $2.50**, while large winning sessions lift the **average finish to $4,195.33**. Both include the starting money.
-
-No new money is added. A session below the $5 minimum stops early and keeps its remaining balance at later graph points. The $2.50 remainder is real: 3:2 blackjack payouts and half-bet surrender can leave half a $5 unit.
-
-This is one fixed betting setup under specified rules. It does not mean every counting strategy has a 62% chance of stopping. [Recorded results](data/long-run-extended-summary.csv) · [How to read the graphs](long-run-ev-guide.md)
-
-## 4. Compare before drawing a conclusion
-
-**Expected results** opens the worked comparison at **$10,000 / 100,000 rounds**. Tap Grey/Right once for $1,000 at the same limit. **Compare & simulate → Bankroll $1k vs $10k** returns to that first graph. Both sides use the same target betting plan. [See both devices and the results](bankroll-comparison.md)
-
-1. Open **Compare & simulate → Your simulation → Session** and change **Starting balance**.
-2. Keep wagers, rules, round limit, seed and sample count the same.
-3. Run the comparison. Read **average, median and the percentage below the table minimum together**.
-4. Choose a growth and risk objective before changing the wagers. A bigger average alone does not establish a suitable setup.
-
-More capital does not improve an unfavorable game's edge. A shorter session or a smaller wager also does not guarantee a profit. The reported stopping percentage applies to the chosen simulation length; it is not automatically a lifetime risk-of-ruin estimate.
-
-## On the devices
-
-Each lesson page fits on one screen. Grey/Right advances; Blue/Left returns to Topics.
+## All six screens
 
 | Page | M5Stack StickS3 | Waveshare 1.75C |
 | --- | :---: | :---: |
-| 1. Table minimum and bet spread | <a href="media/reference/bankroll-risk-1-sticks3.png"><img src="media/reference/bankroll-risk-1-sticks3.png" alt="StickS3 minimum bets versus maximum bets" width="280"></a> | <a href="media/reference/bankroll-risk-1-waveshare.png"><img src="media/reference/bankroll-risk-1-waveshare.png" alt="Waveshare minimum bets versus maximum bets" width="280"></a> |
-| 2. Wager as a share of the bankroll | <a href="media/reference/bankroll-risk-2-sticks3.png"><img src="media/reference/bankroll-risk-2-sticks3.png" alt="StickS3 fixed wager and declining bankroll" width="280"></a> | <a href="media/reference/bankroll-risk-2-waveshare.png"><img src="media/reference/bankroll-risk-2-waveshare.png" alt="Waveshare fixed wager and declining bankroll" width="280"></a> |
-| 3. Why the median can be nearly empty | <a href="media/reference/bankroll-risk-3-sticks3.png"><img src="media/reference/bankroll-risk-3-sticks3.png" alt="StickS3 original recorded study and stopping outcomes" width="280"></a> | <a href="media/reference/bankroll-risk-3-waveshare.png"><img src="media/reference/bankroll-risk-3-waveshare.png" alt="Waveshare original recorded study and stopping outcomes" width="280"></a> |
-| 4. Compare one input at a time | <a href="media/reference/bankroll-risk-4-sticks3.png"><img src="media/reference/bankroll-risk-4-sticks3.png" alt="StickS3 steps to compare bankroll risk" width="280"></a> | <a href="media/reference/bankroll-risk-4-waveshare.png"><img src="media/reference/bankroll-risk-4-waveshare.png" alt="Waveshare steps to compare bankroll risk" width="280"></a> |
+| 1. Bankroll and stopped sessions | <a href="media/reference/results-story-1-sticks3.png"><img src="media/reference/results-story-1-sticks3.png" alt="StickS3 actual stopped-session counts for two starting bankrolls" width="280"></a> | <a href="media/reference/results-story-1-waveshare.png"><img src="media/reference/results-story-1-waveshare.png" alt="Waveshare actual stopped-session counts for two starting bankrolls" width="280"></a> |
+| 2. Find the middle finish | <a href="media/reference/results-story-2-sticks3.png"><img src="media/reference/results-story-2-sticks3.png" alt="StickS3 sorted 313 zero, 307 at $2.50 and 380 playable endings" width="280"></a> | <a href="media/reference/results-story-2-waveshare.png"><img src="media/reference/results-story-2-waveshare.png" alt="Waveshare sorted ending balances and middle two results" width="280"></a> |
+| 3. Average versus median | <a href="media/reference/results-story-3-sticks3.png"><img src="media/reference/results-story-3-sticks3.png" alt="StickS3 average $4195.33 left and median $2.50 left" width="280"></a> | <a href="media/reference/results-story-3-waveshare.png"><img src="media/reference/results-story-3-waveshare.png" alt="Waveshare total ending money divided by 1000 defines average" width="280"></a> |
+| 4. Start with $1,000 | <a href="media/reference/results-story-4-sticks3.png"><img src="media/reference/results-story-4-sticks3.png" alt="StickS3 $1000 starting balance fan graph" width="280"></a> | <a href="media/reference/results-story-4-waveshare.png"><img src="media/reference/results-story-4-waveshare.png" alt="Waveshare $1000 ending-balance distribution over time" width="280"></a> |
+| 5. Start with $10,000 | <a href="media/reference/results-story-5-sticks3.png"><img src="media/reference/results-story-5-sticks3.png" alt="StickS3 $10000 starting balance on the same graph scale" width="280"></a> | <a href="media/reference/results-story-5-waveshare.png"><img src="media/reference/results-story-5-waveshare.png" alt="Waveshare $10000 ending-balance distribution on the shared scale" width="280"></a> |
+| 6. Compare session lengths | <a href="media/reference/results-story-6-sticks3.png"><img src="media/reference/results-story-6-sticks3.png" alt="StickS3 447 versus 620 stopped sessions at different round limits" width="280"></a> | <a href="media/reference/results-story-6-waveshare.png"><img src="media/reference/results-story-6-waveshare.png" alt="Waveshare actual stopped-session counts for 10000 and 100000 rounds" width="280"></a> |
 
-[Native screenshot provenance](media/reference/bankroll-risk-manifest.json)
+[Native screenshot provenance](media/reference/results-story-manifest.json)
+
+## Why a $5 minimum does not mean small risk
+
+The example wagers $5/$10/$20/$40/$60 according to the visible count. A $1,000 bankroll contains **200 minimum $5 bets**, but only **16 complete $60 bets, with $40 left**. Doubling a $60 hand requires $120 in total; splitting also requires more chips.
+
+A $60 initial wager uses **6% of $1,000**, but **20% of $300**. Those are shares of the bankroll, not probabilities of losing it. This example keeps its dollar unit fixed as money falls; it does not calculate a new unit for a chosen risk target. Low funds can also prevent a double or split.
+
+## Explore or compare your own inputs
+
+Hold Blue/Left for **Compare & simulate** or **Explore graph**. The [detailed matched graphs](bankroll-comparison.md) show gain/loss from the start; the presentation graphs show money left. The original catalog and custom simulations show ending balances. Check the labelled units.
+
+For your own comparison, change **Your simulation → Session → Starting balance**, keeping wagers, rules, round limit, seed and sample count fixed. Run the new cohort, then read average, median and the share below the table minimum together. [Inputs, zoom and detailed controls](long-run-ev-guide.md)
+
+The worked study uses six decks, H17, DAS, late surrender, 3:2 blackjack, a 75% marker, and 1,000 starting shuffle seeds. H17 means the dealer hits soft 17. These are observed results for that setup: a stopping count applies to the chosen length, not automatically to lifetime risk of ruin. More capital does not improve an unfavorable game's edge, and no simulation promises profit. [Matched data and provenance](bankroll-comparison.md#what-stays-the-same)

@@ -1346,7 +1346,17 @@ impl App {
         }
         if self.view == View::Table {
             if self.other_reveal_len != 0 {
-                if now.wrapping_sub(self.other_reveal_clock) >= self.paced_delay(750, 400) {
+                let split_draw = self.game.hand_count > 1 && self.round_face_reveal()
+                    .is_some_and(|r| r.seat == self.game.player_seat);
+                let delay = if split_draw {
+                    self.paced_delay(1200, 900)
+                } else {
+                    self.paced_delay(750, 400)
+                };
+                if now.wrapping_sub(self.other_reveal_clock) >= delay {
+                    if split_draw {
+                        self.controls.consume_release_tails();
+                    }
                     self.other_reveal_clock = now;
                     self.other_reveal_at += 1;
                     if self.other_reveal_at >= self.other_reveal_len {
@@ -2250,53 +2260,40 @@ mod npc_visibility_tests {
         panic!("no terminal NPC draw reaching dealer/result");
     }
     #[test]
-    fn default_split_double_final_faces_are_queued_only_when_hidden() {
-        for seed in 1..3000 {
-            let mut app = App::new(seed);
-            app.event(Event::Tap(Key::Blue));
-            app.event(Event::Tap(Key::Blue));
-            for n in 1..=5 {
-                app.tick(n * 200)
-            }
-            if !app.game.legal(Action::Split) || app.game.hands[0].cards()[0].value() == 11 {
-                continue;
-            }
-            app.perform(Choice::Play(Action::Split));
-            app.render();
-            if app.game.phase != Phase::Player
-                || app.game.active != 0
-                || app.other_reveal_len != 0
-                || !app.game.legal(Action::Double)
-            {
-                continue;
-            }
-            assert_eq!(app.game.hands[1].count(), 1);
-            app.perform(Choice::Play(Action::Double));
-            if app.game.phase != Phase::Player || app.game.active != 1 {
-                continue;
-            }
-            assert_eq!(app.other_reveal_len, 2);
-            assert_eq!(app.other_reveals[0].unwrap().hand_index, 0);
-            assert_eq!(app.other_reveals[1].unwrap().hand_index, 1);
-            let position = app.game.position;
-            app.event(Event::Tap(Key::Blue));
-            assert_eq!(app.game.position, position);
-            assert_eq!(app.game.phase, Phase::Player);
-            app.tick(1750);
-            app.render();
-            app.tick(2500);
-            assert_eq!(app.other_reveal_len, 0);
-            if !app.game.legal(Action::Double) {
-                continue;
-            }
-            app.perform(Choice::Play(Action::Double));
-            assert!(matches!(app.game.phase, Phase::Dealer | Phase::Result));
-            assert_eq!(app.other_reveal_len, 1);
-            assert_eq!(app.other_reveals[0].unwrap().hand_index, 1);
-            assert_eq!(app.other_reveals[0].unwrap().seat, app.game.player_seat);
-            return;
-        }
-        panic!("no seeded split-double path");
+    fn every_split_draw_gets_readable_time_before_hand_or_dealer_handoff() {
+        let mut app = App::new(10);
+        app.event(Event::Tap(Key::Blue));
+        app.event(Event::Tap(Key::Blue));
+        for n in 1..=5 { app.tick(n * 200); }
+        assert!(app.game.legal(Action::Split));
+        app.perform(Choice::Play(Action::Split));
+        assert_eq!(app.other_reveal_len, 1);
+        app.tick(1899);
+        assert!(app.is_busy());
+        app.tick(1900);
+        assert_eq!(app.other_reveal_len, 0);
+        assert_eq!((app.game.phase, app.game.active), (Phase::Player, 0));
+        app.perform(Choice::Play(Action::Double));
+        assert_eq!(app.other_reveal_len, 2);
+        assert_eq!(app.other_reveals[0].unwrap().hand_index, 0);
+        assert_eq!(app.other_reveals[1].unwrap().hand_index, 1);
+        let position = app.game.position;
+        app.event(Event::Tap(Key::Blue));
+        assert_eq!(app.game.position, position);
+        app.tick(2799);
+        assert_eq!(app.other_reveal_at, 0);
+        app.tick(2800);
+        assert_eq!(app.other_reveal_at, 1);
+        app.tick(3699);
+        assert!(app.is_busy());
+        app.tick(3700);
+        assert_eq!(app.other_reveal_len, 0);
+        assert_eq!((app.game.phase, app.game.active), (Phase::Player, 1));
+        app.perform(Choice::Play(Action::Double));
+        assert!(matches!(app.game.phase, Phase::Dealer | Phase::Result));
+        assert_eq!(app.other_reveal_len, 1);
+        assert_eq!(app.other_reveals[0].unwrap().hand_index, 1);
+        assert!(app.review_due.is_none());
     }
     #[test]
     fn default_ordinary_visible_single_hand_draw_needs_no_queue() {
@@ -2354,3 +2351,7 @@ mod resume_bridge;
 
 #[path = "menu_ui.rs"]
 pub(crate) mod menu_ui;
+
+#[cfg(test)]
+#[path = "../tests/support/split_flow_timing.rs"]
+mod split_flow_timing;

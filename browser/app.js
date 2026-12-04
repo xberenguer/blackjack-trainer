@@ -6,6 +6,7 @@
   const tapHint = document.getElementById('control-taps');
   const holdHint = document.getElementById('control-holds');
   const defaultControls = [tapHint.textContent, holdHint.textContent];
+  const presentationControls = ['Grey / → next page · Blue / ← previous page', 'Hold Blue / ← for chart menu · Hold Grey / → for Topics'];
   const screenControls = {
     Cut: ['Grey moves the marker · Blue cuts', 'Hold Grey for menu · Hold Blue on the first cut to choose decks'],
     OpeningDecks: ['Grey changes decks · Blue confirms', 'Hold Grey to cancel'],
@@ -35,6 +36,7 @@
   const rawInfo = () => ({
     version: text.decode(bytes().subarray(wasm.sb_version(), wasm.sb_version() + wasm.sb_version_len())), implementation: 'Rust',
     view: text.decode(bytes().subarray(wasm.sb_view(), wasm.sb_view() + wasm.sb_view_len())),
+    presentation: !!wasm.sb_simulation_presentation_active(),
     menu_item: text.decode(bytes().subarray(wasm.sb_menu_item(), wasm.sb_menu_item() + wasm.sb_menu_item_len())),
     focus: wasm.sb_focus(), phase: wasm.sb_phase(), training_mode: wasm.sb_mode(),
     rounds: wasm.sb_rounds(), chips: Number(wasm.sb_bankroll()), wager: Number(wasm.sb_wager()),
@@ -82,7 +84,7 @@
   }
   function present() {
     const state = info();
-    const hints = screenControls[state.view] || defaultControls;
+    const hints = state.presentation ? presentationControls : (screenControls[state.view] || defaultControls);
     if (shownControls !== hints) {
       tapHint.textContent = hints[0];
       holdHint.textContent = hints[1];
@@ -168,7 +170,7 @@
     attach(document.getElementById('grey'), 2);
     // Use the acknowledged visible view. Cache each press through its release,
     // even if a hold or a queued journal transition changes that view meanwhile.
-    arrowKeys = createArrowKeys(() => info().view, setSource);
+    arrowKeys = createArrowKeys(() => info().view, setSource, () => info().presentation);
     document.addEventListener('keydown', event => arrowKeys.keydown(event));
     document.addEventListener('keyup', event => arrowKeys.keyup(event));
     window.addEventListener('blur', cancel);

@@ -56,6 +56,7 @@ mod long_run_ev_codec;
 pub mod simulation;
 pub mod simulation_chart;
 pub mod simulation_ui;
+mod results_story;
 pub mod simulation_runtime;
 pub mod reference_studies;
 pub mod session_analysis;

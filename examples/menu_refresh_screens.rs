@@ -1,3 +1,4 @@
+//! Static menus and reading guide; live graphs use the App/Host capture tests.
 use stardust_blackjack::{
     app::App,
     controls::{Event, Key},
@@ -103,7 +104,9 @@ fn main() {
         a.event(G);
         save(dir, &format!("{p}-simulation"), &mut a, false);
         a.event(HB);
-        choose(&mut a, "Guide & details");
+        choose(&mut a, "Understand results");
+        a.event(B); // Topics
+        choose(&mut a, "Read the graph");
         save(dir, &format!("{p}-graph-controls"), &mut a, false);
         a.event(G);
         save(dir, &format!("{p}-graph-reading"), &mut a, false);

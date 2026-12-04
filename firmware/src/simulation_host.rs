@@ -75,14 +75,17 @@ impl Host {
         unsafe {
             let published = ptr::addr_of_mut!((*self.storage).published).cast::<Report>();
             let staging = ptr::addr_of_mut!((*self.storage).staging).cast::<Report>();
+            let presentation = ptr::addr_of_mut!((*self.storage).presentation).cast::<Report>();
             initialize_report(published);
             initialize_report(staging);
+            initialize_report(presentation);
             let decoder = ptr::addr_of_mut!((*self.storage).decoder).cast::<DecompressorOxide>();
             decoder.write(DecompressorOxide::new());
             let bank = ptr::addr_of_mut!((*self.storage).reference).cast::<[u8; REFERENCE_BYTES]>();
             ptr::write_bytes(bank.cast::<u8>(), 0, REFERENCE_BYTES);
-            let owner = Runtime::new(&mut *bank, &mut *decoder, &mut *published, &mut *staging)
+            let mut owner = Runtime::new(&mut *bank, &mut *decoder, &mut *published, &mut *staging)
                 .expect("fixed simulation reference storage");
+            owner.attach_presentation_storage(&mut *presentation);
             ptr::addr_of_mut!((*self.storage).runtime)
                 .cast::<Runtime<'static>>()
                 .write(owner);
@@ -114,19 +117,22 @@ impl Host {
     /// refreshed at most five times per second unless a command/report changes.
     pub fn service(&mut self, app: &mut App, now: u32, budget: u32) {
         let active = app.simulation_active();
+        let engine_active = active && !app.simulation_presentation_active();
+        let presentation = app.simulation_presentation_selection();
         let pending = app.simulation.command;
         if !active && pending.is_none() && !self.ready {
             return;
         }
         let needs_work = !self.ready
             || matches!(pending, Some(Command::Begin { .. } | Command::Recorded(_)))
-            || active && !self.runtime().has_selection();
+            || active && !self.runtime().has_selection()
+            || presentation.is_some_and(|s| self.runtime().presentation_report(s).is_none());
         if budget == 0 && needs_work {
             if self.ready {
-                if !active {
-                    // Pausing on exit does no initialization or simulation.
-                    let _ = self.runtime_mut().service(None, false, 0);
-                } else if self.runtime().has_selection() {
+                // Pausing on exit or inside the presentation never performs
+                // initialization, simulation, or an unfinished summary step.
+                let _ = self.runtime_mut().service(None, engine_active, 0);
+                if active && self.runtime().has_selection() {
                     let owner = self.runtime();
                     app.simulation_publish_metadata(owner.report(), owner.origin());
                 }
@@ -139,9 +145,18 @@ impl Host {
         if matches!(command, Some(Command::Begin { .. })) {
             self.initialize_custom();
         }
-        let update = self.runtime_mut().service(command, active, budget);
+        let update = self.runtime_mut().service(command, engine_active, budget);
         match update {
             Ok(update) => {
+                if budget > 0
+                    && let Some(selection) = presentation
+                {
+                    match self.runtime_mut().prepare_presentation(selection) {
+                        Ok(true) => app.dirty = true,
+                        Ok(false) => {}
+                        Err(error) => app.simulation_error(error),
+                    }
+                }
                 if active {
                     let owner = self.runtime();
                     app.simulation_publish_metadata(owner.report(), owner.origin());
@@ -163,14 +178,28 @@ impl Host {
     }
     pub fn render(&self, app: &mut App) {
         if self.ready && app.simulation_active() {
-            app.render_with_simulation(self.runtime().report());
+            if app.simulation_presentation_active() {
+                let report = app
+                    .simulation_presentation_selection()
+                    .and_then(|s| self.runtime().presentation_report(s));
+                app.render_with_presentation(report);
+            } else {
+                app.render_with_simulation(self.runtime().report());
+            }
         } else {
             app.render();
         }
     }
     pub fn render_round(&self, renderer: &mut RoundRenderer, app: &App, frame: &mut RoundCanvas) {
         if self.ready && app.simulation_active() {
-            renderer.render_with_simulation(app, self.runtime().report(), frame);
+            if app.simulation_presentation_active() {
+                let report = app
+                    .simulation_presentation_selection()
+                    .and_then(|s| self.runtime().presentation_report(s));
+                renderer.render_presentation(app, report, frame);
+            } else {
+                renderer.render_with_simulation(app, self.runtime().report(), frame);
+            }
         } else {
             renderer.render(app, frame);
         }
@@ -180,6 +209,14 @@ impl Host {
     }
     pub fn progress(&self) -> Option<stardust_blackjack::simulation::Progress> {
         self.ready.then(|| self.runtime().progress()).flatten()
+    }
+    pub fn presentation_report(
+        &self,
+        selection: stardust_blackjack::reference_studies::Selection,
+    ) -> Option<&Report> {
+        self.ready
+            .then(|| self.runtime().presentation_report(selection))
+            .flatten()
     }
     /// Reuse storage after browser boot/restore without a megabyte reset.
     pub fn reset(&mut self) {

@@ -320,13 +320,12 @@ pub fn buttons(mask: u32, now: u32) -> bool {
         app().cancel_buttons();
     }
     let game_now = clamp_clock(s, now);
-    app().tick(game_now);
-    let submit = app().view_name() == "CountAnswer" && app().count_practice.awaiting_answer();
-    for event in s.controls.update(down, now, submit).into_iter().flatten() {
-        app().event(event);
-        if s.ram_only {
-            app().resume_enabled = false;
-        }
+    // Game gestures use the same recognizer as native controls, including
+    // reveal-boundary tail consumption and context-specific Blue hold timing.
+    // The separate storage recognizer above still owns chooser/error screens.
+    app().buttons(down, game_now);
+    if s.ram_only {
+        app().resume_enabled = false;
     }
     false
 }

@@ -36,6 +36,7 @@ pub enum Error {
     Simulation(simulation::Error),
     Reference(reference_studies::Error),
     MissingCustomStorage,
+    MissingPresentationStorage,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Update {
@@ -55,6 +56,7 @@ pub struct Runtime<'a> {
     decoder: &'a mut DecompressorOxide,
     published: &'a mut Report,
     staging: &'a mut Report,
+    presentation: Option<&'a mut Report>,
     bank_ready: bool,
     selected: bool,
     user_paused: bool,
@@ -81,6 +83,7 @@ impl<'a> Runtime<'a> {
             decoder,
             published,
             staging,
+            presentation: None,
             bank_ready: false,
             selected: false,
             user_paused: false,
@@ -101,6 +104,40 @@ impl<'a> Runtime<'a> {
     }
     pub fn has_custom_storage(&self) -> bool {
         self.custom.is_some()
+    }
+    /// The lesson never borrows the custom runner's partially written staging
+    /// report. This separate host buffer keeps both in-progress work and the
+    /// user's published graph intact.
+    pub fn attach_presentation_storage(&mut self, report: &'a mut Report) {
+        report.point_count = 0;
+        self.presentation = Some(report);
+    }
+    pub fn presentation_report(&self, selection: Selection) -> Option<&Report> {
+        let config = reference_studies::configuration(selection).ok()?;
+        self.presentation.as_deref().filter(|r| {
+            reference_studies::is_comparison(selection)
+                && r.config == config
+                && r.point_count == reference_studies::CHECKPOINTS
+                && r.completed_sessions == config.sessions
+        })
+    }
+    /// Loads one genuine paired study without changing the active simulation,
+    /// its origin, or either of its output buffers. Returns whether it changed.
+    pub fn prepare_presentation(&mut self, selection: Selection) -> Result<bool, Error> {
+        if !reference_studies::is_comparison(selection) {
+            return Err(Error::Reference(reference_studies::Error::InvalidSelection));
+        }
+        if self.presentation_report(selection).is_some() {
+            return Ok(false);
+        }
+        if self.presentation.is_none() {
+            return Err(Error::MissingPresentationStorage);
+        }
+        self.ensure_reference()?;
+        Bank::from_uncompressed(&self.reference[..REFERENCE_BYTES])
+            .and_then(|bank| bank.fill_report(selection, self.presentation.as_deref_mut().unwrap()))
+            .map_err(Error::Reference)?;
+        Ok(true)
     }
     pub fn reference_ready(&self) -> bool {
         self.bank_ready
@@ -129,13 +166,20 @@ impl<'a> Runtime<'a> {
             Config::DEFAULT,
             SamplingWindow::full(Config::DEFAULT.rounds),
         );
+        if let Some(report) = &mut self.presentation {
+            report.point_count = 0;
+        }
     }
-    fn recorded(&mut self, selection: Selection) -> Result<(), Error> {
+    fn ensure_reference(&mut self) -> Result<(), Error> {
         if !self.bank_ready {
             reference_studies::load_with_decoder(self.reference, self.decoder)
                 .map_err(Error::Reference)?;
             self.bank_ready = true;
         }
+        Ok(())
+    }
+    fn recorded(&mut self, selection: Selection) -> Result<(), Error> {
+        self.ensure_reference()?;
         // The Bank exists only during this borrow: no self-referential owner.
         Bank::from_uncompressed(&self.reference[..REFERENCE_BYTES])
             .and_then(|bank| bank.fill_report(selection, self.staging))
@@ -223,6 +267,7 @@ pub struct HostStorage {
     pub runtime: MaybeUninit<Runtime<'static>>,
     pub published: MaybeUninit<Report>,
     pub staging: MaybeUninit<Report>,
+    pub presentation: MaybeUninit<Report>,
     pub decoder: MaybeUninit<DecompressorOxide>,
     pub reference: MaybeUninit<[u8; REFERENCE_BYTES]>,
     pub samples: MaybeUninit<[i64; SAMPLE_VALUES]>,

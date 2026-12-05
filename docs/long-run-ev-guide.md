@@ -140,3 +140,11 @@ The three 10,000-round catalog plans above used the trainer’s game engine with
 [Original catalog simulation results and provenance](data/results-fan.json) include the rules, fixed simulation seed, engine revision, source hashes, percentile method and balance checkpoints. The matched comparison has its own [matched checkpoint data](data/bankroll-paired-points.csv) and [study provenance](data/bankroll-paired-provenance.json). Percentile bands describe the spread at each checkpoint rather than confidence intervals for the mean or a guarantee for an entire path.
 
 The current device previews are native application renders. The [Suggested Setups manifest](media/reference/suggested-setups-manifest.json) identifies the capture driver, source hashes and image hashes, including the refreshed lesson controls. Earlier lesson, catalog and paired-graph captures retain their own historical images and manifests.
+
+To reproduce the current native screenshots from this checkout, run:
+
+```sh
+python3 tools/capture_suggested_setups.py --output target/suggested-setups-captures
+```
+
+The [capture helper](../examples/suggested_setups_screens.rs) uses real buttons and the production simulation host. The [PNG wrapper](../tools/capture_suggested_setups.py) checks the source hashes, then verifies all 24 images against the published PNG and pixel hashes. It writes to the output folder without replacing the public gallery.

@@ -4,7 +4,7 @@ use stardust_blackjack::{
     controls::{Event, Key},
     reference_studies,
     round::{RoundCanvas, RoundRenderer},
-    simulation::Report,
+    simulation::{Plan, Report},
     simulation_runtime::Runtime,
 };
 use std::{
@@ -57,6 +57,30 @@ fn service(app: &mut App, runtime: &mut Runtime<'_>) {
     if let Some(p) = update.progress {
         app.simulation_progress(p);
     }
+}
+fn catalog(app: &mut App, runtime: &mut Runtime<'_>, rounds: u32) {
+    main_actions(app);
+    choose(app, "Compare & simulate");
+    choose(app, "Table & length");
+    for _ in 0..reference_studies::HORIZONS.len() {
+        if reference_studies::HORIZONS[app.simulation.recorded.horizon] == rounds {
+            break;
+        }
+        choose(app, "Round limit");
+    }
+    assert_eq!(
+        reference_studies::HORIZONS[app.simulation.recorded.horizon],
+        rounds
+    );
+    choose(app, "Show this plan");
+    service(app, runtime);
+    assert_eq!(runtime.report().config.rounds, rounds);
+}
+fn graph_shape(runtime: &Runtime<'_>, rounds: u32, plan: Plan) {
+    let config = runtime.report().config;
+    assert_eq!(config.rounds, rounds);
+    assert_eq!(config.plan, plan);
+    assert_eq!(config.starting_bankroll, 100_000);
 }
 fn capture(app: &mut App, runtime: &Runtime<'_>, root: &Path, name: &str) {
     app.render_with_simulation(runtime.report());
@@ -126,32 +150,41 @@ pub fn main() {
         choose(&mut app, "Charts & guide");
         choose(&mut app, "Expected results");
         service(&mut app, &mut runtime);
-        // This driver captures the raw chart gallery. The guided presentation
-        // has its own App + platform-owner capture in results_story_runtime.
+        // This driver captures the larger catalog/help gallery. The current
+        // Suggested Setups and lesson gallery uses suggested_setups_screens.
         main_actions(&mut app);
         choose(&mut app, "Back to graph");
         service(&mut app, &mut runtime);
+        graph_shape(&runtime, 100, Plan::HiLoRamp);
         capture(&mut app, &runtime, root, "graph");
-        for name in ["opening-small-100k", "opening-large-10k", "opening-small-10k"] {
-            app.event(NEXT);
-            service(&mut app, &mut runtime);
-            capture(&mut app, &runtime, root, name);
-        }
-        main_actions(&mut app);
-        choose(&mut app, "Compare & simulate");
-        choose(&mut app, "Hi-Lo, counted bets");
-        service(&mut app, &mut runtime);
-        for name in [
-            "browse-basic-10k",
-            "browse-hilo-flat-10k",
-            "browse-counted-100k",
+        for (name, rounds, plan) in [
+            ("opening-basic-100", 100, Plan::Basic),
+            ("opening-hilo-flat-100", 100, Plan::HiLoFlat),
+            ("opening-counted-1000", 1_000, Plan::HiLoRamp),
         ] {
             app.event(NEXT);
             service(&mut app, &mut runtime);
+            graph_shape(&runtime, rounds, plan);
+            capture(&mut app, &runtime, root, name);
+        }
+        catalog(&mut app, &mut runtime, 10_000);
+        graph_shape(&runtime, 10_000, Plan::HiLoRamp);
+        for (name, plan) in [
+            ("browse-basic-10k", Plan::Basic),
+            ("browse-hilo-flat-10k", Plan::HiLoFlat),
+        ] {
+            app.event(NEXT);
+            service(&mut app, &mut runtime);
+            graph_shape(&runtime, 10_000, plan);
             capture(&mut app, &runtime, root, name);
         }
         app.event(NEXT);
         service(&mut app, &mut runtime);
+        graph_shape(&runtime, 10_000, Plan::HiLoRamp);
+        catalog(&mut app, &mut runtime, 100_000);
+        graph_shape(&runtime, 100_000, Plan::HiLoRamp);
+        capture(&mut app, &runtime, root, "browse-counted-100k");
+        catalog(&mut app, &mut runtime, 10_000);
 
         main_actions(&mut app);
         capture(&mut app, &runtime, root, "actions");

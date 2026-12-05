@@ -4,7 +4,7 @@
   "feature": "Suggested Setups, short opening graph and updated lesson controls",
   "generated_at": "2026-12-05T00:34:35.592209+00:00",
   "source_base_commit": "a317805374fc033c72b47760844af03621a88cea",
-  "source_binding": "Exact frozen working-tree file hashes identify these captures. The base commit is not claimed as the final feature commit. No prior capture PNG or manifest was overwritten.",
+  "source_binding": "Exact frozen working-tree file hashes identify these captures. The base commit is not claimed as the final feature commit. The repository capture helper reproduces the accepted image and pixel hashes; no prior capture PNG or historical manifest was overwritten.",
   "source_files_sha256": {
     "Cargo.lock": "613d6357f60b10a11aae65eb0391a226aa77c771084a435bf841ef228d1d7811",
     "Cargo.toml": "a6ee540338f66f1585c9786c170f838038aa36924b19d0ffd16995a16ef29f88",
@@ -82,11 +82,12 @@
   },
   "renderer": "Actual App event navigation, production firmware/src/simulation_host.rs Host::service/render/render_round, native 240x135 and 466x466 RGB565 framebuffers.",
   "capture_driver": {
-    "path": "/Users/xyz/Documents/Codex/2026-11-17/how-f/work/expected-results-suggested-01222/capture-project/src/main.rs",
-    "sha256": "f04249838731fff0d0b1469efb84e002104dd6e0b4b86be53bbdcf53bc617a30",
+    "path": "examples/suggested_setups_screens.rs",
+    "sha256": "b1dbbb24c846067cf015800caaae8fd7bf38a489c2c3f6df8dab0843b7ca320e",
     "app_seed": 331,
-    "command": "cargo run --offline --manifest-path capture-project/Cargo.toml -- native-final",
-    "working_directory": "/Users/xyz/Documents/Codex/2026-11-17/how-f/work/expected-results-suggested-01222"
+    "command": "python3 tools/capture_suggested_setups.py --output target/suggested-setups-captures",
+    "working_directory": "repository root",
+    "verification": "Repository helper rerun reproduced all 24 published PNGs and both native pixel hashes exactly."
   },
   "conversion": "Direct RGB565 to RGB888 channel expansion; lossless RGB8 PNG encoding. No resizing, retouching or graphical edits.",
   "checks": [
@@ -340,5 +341,11 @@
       "rgb888_pixels_sha256": "4c3eabbcd7ded950967d478836558a5ce67596377b97d2a4bd8ee8797969b40e",
       "rgb565le_pixels_sha256": "180ef360d7bb2ae66d876e856bc5c1ac3f712901887e7cf929aa486b30dd7cd1"
     }
-  ]
+  ],
+  "original_capture_driver_sha256": "f04249838731fff0d0b1469efb84e002104dd6e0b4b86be53bbdcf53bc617a30",
+  "png_encoder": {
+    "path": "tools/capture_suggested_setups.py",
+    "sha256": "39b98f58c0c9b3f43d2859b43bcf71dc06c9ddf94da5f41ee9029ad53e17c2b0",
+    "format": "RGB8 PNG, no filtering, zlib level 9"
+  }
 }

@@ -39,7 +39,10 @@ fn open(app: &mut App) {
     choose(app, "Expected results");
     main_actions(app);
     choose(app, "Compare & simulate");
-    choose(app, "Hi-Lo, counted bets");
+    choose(app, "Table & length");
+    choose(app, "Round limit");
+    choose(app, "Round limit");
+    choose(app, "Show this plan");
     // Preserve the original Actions landing for tests of the legacy catalog.
     app.event(ACTIONS);
     app.event(BACK);

@@ -6,13 +6,13 @@
   const tapHint = document.getElementById('control-taps');
   const holdHint = document.getElementById('control-holds');
   const defaultControls = [tapHint.textContent, holdHint.textContent];
-  const presentationControls = ['Grey / → next page · Blue / ← previous page', 'Hold Blue / ← for chart menu · Hold Grey / → for Topics'];
+  const presentationControls = ['Grey / → next page · Blue / ← Suggested Setups', 'Hold Blue / ← for chart menu · Hold Grey / → for Topics'];
   const screenControls = {
     Cut: ['Grey moves the marker · Blue cuts', 'Hold Grey for menu · Hold Blue on the first cut to choose decks'],
     OpeningDecks: ['Grey changes decks · Blue confirms', 'Hold Grey to cancel'],
     ChartGuide: ['Grey shows the next lesson · Blue opens the strategy chart', 'Hold Grey for Charts & guide'],
     FullStrategyChart: ['Grey shows the previous chart or page · Blue shows the next', 'Hold Grey for Charts & guide · Hold Blue for zoom or overview'],
-    LongRunEv: ['Examples: ← previous graph · → next graph · Inspection / your run: previous / next round', 'Hold Blue / ← for chart menu · Hold Grey / → for Charts & guide'],
+    LongRunEv: ['EXAMPLES: ← Suggested Setups · → next graph · POINTS / YOUR RUN: ← previous round · → next round', 'Hold Blue / ← for chart menu · Hold Grey / → for Charts & guide'],
     LongRunEvSetup: ['Grey moves to the next option · Blue selects it', 'Hold Grey to go back'],
     LongRunEvDetails: ['Grey changes page or opens run actions · Blue goes back', 'Hold Grey for chart actions']
   };

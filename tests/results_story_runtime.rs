@@ -128,6 +128,10 @@ fn host_app(round: bool) -> (device_host::Host, Box<App>) {
     });
     app.event(PREVIOUS);
     navigation::path(&mut app, &["Charts & guide", "Expected results"]);
+    app.event(ACTIONS);
+    navigation::choose(&mut app, "Understand results");
+    app.event(PREVIOUS);
+    navigation::choose(&mut app, "Bankroll & risk");
     (host, app)
 }
 
@@ -230,8 +234,13 @@ fn presentation_controls_load_real_scratch_graphs_and_preserve_raw_graph_and_liv
                 assert_eq!(app.simulation.detail_page, 0);
                 capture_story(&host, &mut app, "story-wrap");
                 app.event(PREVIOUS);
-                assert_eq!(app.simulation.detail_page, 5);
-                capture_story(&host, &mut app, "story-previous");
+                assert_eq!(app.simulation.menu, Menu::Suggested);
+                assert!(app.simulation.command.is_none());
+                capture_story(&host, &mut app, "story-setup");
+                navigation::choose(&mut app, "Back");
+                assert!(app.simulation_presentation_active());
+                assert_eq!(app.simulation.detail_page, 0);
+                for _ in 0..5 { app.event(NEXT); }
                 app.event(TOPICS);
                 assert_eq!(app.simulation.menu, Menu::Learn);
                 navigation::choose(&mut app, "Bankroll & risk");

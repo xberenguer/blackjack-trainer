@@ -2,34 +2,50 @@
 
 [Blackjack Trainer mini wiki](wiki.md)
 
-The first opening of **Charts & guide → Expected results** shows a **six-page presentation**. It starts with actual stopped-session counts, explains median and average, then shows two actual balance graphs. [All six screens and the worked example](bankroll-risk.md)
+Open **Charts & guide → Expected results** for a recorded **100-round example starting with $1,000**, using six decks and the $5-base Hi-Lo counted-bet plan. Gold is the average ending balance; blue dashes are the median. Each graph states its plan, round limit and sample count.
 
-- **Grey/Right:** next page. **Blue/Left:** previous page. The six pages wrap.
-- **Hold Blue/Left:** chart menu. **Hold Grey/Right:** Topics.
-- **Topics → Bankroll & risk:** restart the presentation.
+## Quick controls and suggested setups
 
-Presentation values are **ending balances: money left, including the start**. In the $1,000 / 100,000-round example, the middle two of 1,000 finishes were both **$2.50**. The average was **$4,195.33**, calculated by adding all the ending balances and dividing by 1,000. The sorted picture shows why these differ: 313 sessions ended at $0, 307 at $2.50, and 380 at $5 or more. Large winners can lift the average while most sessions stop below the minimum.
+| Where you are | Grey on StickS3 / Right on Waveshare | Blue / Left |
+| --- | --- | --- |
+| Complete recorded graph | Next graph | Suggested setups |
+| Six-page Bankroll & risk lesson | Next page, wrapping after page six | Suggested setups |
+| Explicit POINTS inspection or YOUR RUN | Next stored round | Previous stored round |
+| A menu | Next choice | Select choice |
 
-The presentation uses fixed recorded examples. It leaves the live game, selected detailed study, custom inputs and custom run intact. Reopening an existing study keeps that study. To replay the presentation, open **Topics → Bankroll & risk**.
+Hold **Blue/Left** for the deeper chart menu. On the lesson, hold **Grey/Right** for Topics. In Suggested setups, **Back** returns to the same graph or lesson page without changing its report, cursor or custom draft.
 
-## Open a detailed graph
+| Suggested choice | What it opens |
+| --- | --- |
+| 100 rounds / $1,000 | A short recorded session example |
+| 1,000 rounds / $1,000 | The same table and betting plan over a longer session |
+| 10,000 rounds / $1,000 | A longer recorded example with the same start |
+| Compare $1k / $10k | Matched 10,000-round studies at the same bets; Grey/Right switches starting bankroll |
+| Edit your simulation | Custom inputs; editing keeps the current results |
+| Useful info | Results, graph explanations and the six-page Bankroll & risk lesson |
+| All setups | The full recorded-study and comparison choices |
+| Back | The view you left |
+
+On an ordinary recorded graph, Grey/Right cycles contrasting playing/betting plans. The quick examples stay at practical lengths through 10,000 rounds. Longer studies remain in All setups. Blue/Left opens Setup rather than reversing the graph order. Computed **YOUR RUN** graphs retain round inspection; bare taps never replace a custom run.
+
+## Understand the results or explore further
 
 Hold **Blue/Left** for four tasks:
 
 | Choice | What it does |
 | --- | --- |
-| Understand results | Opens the selected study's summary: average, median, share below minimum and sample count. Blue/Left opens Topics. |
-| Compare & simulate | Opens the original three plan choices, the matched **Bankroll $1k vs $10k** study, **Table & length**, or **Your simulation**. |
-| Explore graph | Opens stored-round inspection, zoom, go to a round, **Scale & bands**, and **Round details**. |
+| Understand results | Opens the selected study’s summary: average, median, share below minimum and sample count. Blue/Left opens Topics. |
+| Compare & simulate | Opens three plan choices, the matched bankroll study, Table & length, or Your simulation. |
+| Explore graph | Opens stored-round inspection, zoom, go to a round, Scale & bands, and Round details. |
 | Back to graph | Shows your selected detailed study. |
 
-**Compare & simulate → Bankroll $1k vs $10k** opens the matched detailed graphs. Taps browse **$10k / 100k rounds → $1k / 100k → $10k / 10k → $1k / 10k**; Blue/Left reverses the order. This view shows **gain/loss from the starting money**, with a shared scale for each round limit. Its Details retain ending balances. [Matched bankroll comparison](bankroll-comparison.md)
+**Useful info → Bankroll & risk** opens the [six-page lesson](bankroll-risk.md). Its fixed long-run examples explain why the middle two finishes can both be **$2.50**, while the average is **$4,195.33** after up to 100,000 rounds. Those are ending balances, including the start. The lesson leaves the selected study, custom inputs and custom run intact; its 100,000-round figures do not change when you choose a short setup.
 
-The original catalog's three plans use the setup chosen in **Table & length**. Its initial setup is six decks, a $5 base and 10,000 rounds. Their graphs and custom graphs show **ending balances**. In the catalog, taps cycle counted bets, Basic flat, Hi-Lo flat and counted bets at the next supported length. At 1,000,000 rounds there are three graphs. Browsing the longer graph does not change the selected base length.
+Suggested setups opens the 10,000-round bankroll comparison; **All setups → Bankroll $1k vs $10k** opens the 100,000-round comparison. In either, Grey/Right switches bankrolls at the same limit. The [matched detailed bankroll graphs](bankroll-comparison.md) show **gain/loss from the starting money**; Details retain explicitly labelled ending balances. The original catalog and custom graphs show ending balances. Original-catalog plans use the setup selected in **Table & length**. Keep that setup fixed when comparing plans.
 
-**Explore graph → Inspect graph** changes taps to the next or previous stored round. Zoom and go-to actions also enter inspection. **Browse graphs** returns to complete examples, retaining the inspection cursor and window for later. Custom **YOUR RUN** graphs keep round inspection; bare taps never replace a custom run.
+**Explore graph → Inspect graph** changes taps to the next or previous stored round. Zoom and go-to also enter inspection. **Browse graphs** returns to complete examples, keeping the inspection cursor and window for later.
 
-After a Compare or Explore action, hold Blue/Left to reopen that same group at the same choice. The footer names **COMPARE** or **EXPLORE**. Hold Grey/Right in the group to return to the four tasks. Menus retain their dim, partly clipped preview of the next hidden choice.
+After a Compare or Explore action, hold Blue/Left to reopen the same group at the same choice. The footer names **COMPARE** or **EXPLORE**. Hold Grey/Right in the group to return to the four tasks. Menus have a dim, partly clipped preview of the next hidden choice.
 
 ## Read the graph
 
@@ -47,7 +63,7 @@ The **PAIRED**, **EXAMPLES**, **POINTS** or **YOUR RUN** badge gives the complet
 
 ## Enter your own inputs
 
-Open **Compare & simulate → Your simulation**. The custom draft starts at **128 sessions, 1,000 rounds each**, separately from the recorded study currently displayed.
+Tap **Blue/Left → Edit your simulation**, or use **Compare & simulate → Your simulation** in the deeper chart menu. The custom draft starts at **128 sessions, 1,000 rounds each**, separately from the recorded study currently displayed.
 
 | Menu | What you can change |
 | --- | --- |
@@ -70,19 +86,12 @@ Zoom changes the view, not the simulation’s rules, seed, sample count or round
 
 | Screen | M5Stack StickS3 | Waveshare 1.75C |
 | --- | :---: | :---: |
-| Detailed $10,000 / 100,000-round gain/loss graph | <a href="media/reference/simulation-example-sticks3.png"><img src="media/reference/simulation-example-sticks3.png" alt="StickS3 detailed paired graph showing gain/loss" width="280"></a> | <a href="media/reference/simulation-example-waveshare.png"><img src="media/reference/simulation-example-waveshare.png" alt="Waveshare detailed paired graph showing gain/loss" width="280"></a> |
-| Original catalog: $1,000 / 10,000 rounds | <a href="media/reference/long-run-sticks3.png"><img src="media/reference/long-run-sticks3.png" alt="StickS3 original-catalog average and median balances" width="280"></a> | <a href="media/reference/long-run-waveshare.png"><img src="media/reference/long-run-waveshare.png" alt="Waveshare original-catalog average and median balances" width="280"></a> |
-| Basic flat bets, 10,000 rounds | <a href="media/reference/long-run-basic-sticks3.png"><img src="media/reference/long-run-basic-sticks3.png" alt="StickS3 Basic flat 10,000-round example" width="280"></a> | <a href="media/reference/long-run-basic-waveshare.png"><img src="media/reference/long-run-basic-waveshare.png" alt="Waveshare Basic flat 10,000-round example" width="280"></a> |
-| Hi-Lo flat bets, 10,000 rounds | <a href="media/reference/long-run-flat-sticks3.png"><img src="media/reference/long-run-flat-sticks3.png" alt="StickS3 Hi-Lo flat 10,000-round example" width="280"></a> | <a href="media/reference/long-run-flat-waveshare.png"><img src="media/reference/long-run-flat-waveshare.png" alt="Waveshare Hi-Lo flat 10,000-round example" width="280"></a> |
-| Counted bets, 100,000 rounds | <a href="media/reference/long-run-100k-sticks3.png"><img src="media/reference/long-run-100k-sticks3.png" alt="StickS3 counted 100,000-round example with 1,000 sessions" width="280"></a> | <a href="media/reference/long-run-100k-waveshare.png"><img src="media/reference/long-run-100k-waveshare.png" alt="Waveshare counted 100,000-round example with 1,000 sessions" width="280"></a> |
-| Stored-round inspection | <a href="media/reference/simulation-inspect-sticks3.png"><img src="media/reference/simulation-inspect-sticks3.png" alt="StickS3 explicit POINTS cursor mode" width="280"></a> | <a href="media/reference/simulation-inspect-waveshare.png"><img src="media/reference/simulation-inspect-waveshare.png" alt="Waveshare explicit POINTS cursor mode" width="280"></a> |
-| Four clear tasks | <a href="media/reference/simulation-actions-sticks3.png"><img src="media/reference/simulation-actions-sticks3.png" alt="StickS3 four Expected Results tasks" width="280"></a> | <a href="media/reference/simulation-actions-waveshare.png"><img src="media/reference/simulation-actions-waveshare.png" alt="Waveshare four Expected Results tasks" width="280"></a> |
-| Three instant example plans | <a href="media/reference/simulation-compare-sticks3.png"><img src="media/reference/simulation-compare-sticks3.png" alt="StickS3 compare plans at the displayed table and length" width="280"></a> | <a href="media/reference/simulation-compare-waveshare.png"><img src="media/reference/simulation-compare-waveshare.png" alt="Waveshare compare plans at the displayed table and length" width="280"></a> |
-| Next choice before wrapping | <a href="media/reference/menu-next-sticks3.png"><img src="media/reference/menu-next-sticks3.png" alt="StickS3 subtle partial next-item preview" width="280"></a> | <a href="media/reference/menu-next-waveshare.png"><img src="media/reference/menu-next-waveshare.png" alt="Waveshare subtle partial next-item preview" width="280"></a> |
-| Your simulation inputs | <a href="media/reference/simulation-setup-sticks3.png"><img src="media/reference/simulation-setup-sticks3.png" alt="StickS3 Your Simulation" width="280"></a> | <a href="media/reference/simulation-setup-waveshare.png"><img src="media/reference/simulation-setup-waveshare.png" alt="Waveshare Your Simulation" width="280"></a> |
-| Enter a number | <a href="media/reference/simulation-number-sticks3.png"><img src="media/reference/simulation-number-sticks3.png" alt="StickS3 numeric input" width="280"></a> | <a href="media/reference/simulation-number-waveshare.png"><img src="media/reference/simulation-number-waveshare.png" alt="Waveshare numeric input" width="280"></a> |
-| Read average and median | <a href="media/reference/simulation-reading-sticks3.png"><img src="media/reference/simulation-reading-sticks3.png" alt="StickS3 Read Graph" width="280"></a> | <a href="media/reference/simulation-reading-waveshare.png"><img src="media/reference/simulation-reading-waveshare.png" alt="Waveshare Read Graph" width="280"></a> |
-| Results | <a href="media/reference/long-run-sticks3-details.png"><img src="media/reference/long-run-sticks3-details.png" alt="StickS3 Results" width="280"></a> | <a href="media/reference/long-run-waveshare-details.png"><img src="media/reference/long-run-waveshare-details.png" alt="Waveshare Results" width="280"></a> |
+| First 100-round graph | <a href="media/reference/suggested-opening-sticks3.png"><img src="media/reference/suggested-opening-sticks3.png" alt="StickS3 first short-session graph" width="280"></a> | <a href="media/reference/suggested-opening-waveshare.png"><img src="media/reference/suggested-opening-waveshare.png" alt="Waveshare first short-session graph" width="280"></a> |
+| Suggested setups | <a href="media/reference/suggested-setups-sticks3.png"><img src="media/reference/suggested-setups-sticks3.png" alt="StickS3 session length and starting bankroll suggestions" width="280"></a> | <a href="media/reference/suggested-setups-waveshare.png"><img src="media/reference/suggested-setups-waveshare.png" alt="Waveshare session length and starting bankroll suggestions" width="280"></a> |
+| Custom inputs and useful info | <a href="media/reference/suggested-options-sticks3.png"><img src="media/reference/suggested-options-sticks3.png" alt="StickS3 lower Suggested Setups choices and Back" width="280"></a> | <a href="media/reference/suggested-options-waveshare.png"><img src="media/reference/suggested-options-waveshare.png" alt="Waveshare lower Suggested Setups choices and Back" width="280"></a> |
+| Explicit stored-round inspection | <a href="media/reference/suggested-inspect-sticks3.png"><img src="media/reference/suggested-inspect-sticks3.png" alt="StickS3 POINTS mode retains previous-round control" width="280"></a> | <a href="media/reference/suggested-inspect-waveshare.png"><img src="media/reference/suggested-inspect-waveshare.png" alt="Waveshare POINTS mode retains previous-round control" width="280"></a> |
+
+[All six lesson pages](bankroll-risk.md#all-six-screens) · [Native screenshot provenance](media/reference/suggested-setups-manifest.json)
 
 ## Compare the same table three ways
 
@@ -130,4 +139,4 @@ The three 10,000-round catalog plans above used the trainer’s game engine with
 
 [Original catalog simulation results and provenance](data/results-fan.json) include the rules, fixed simulation seed, engine revision, source hashes, percentile method and balance checkpoints. The matched comparison has its own [matched checkpoint data](data/bankroll-paired-points.csv) and [study provenance](data/bankroll-paired-provenance.json). Percentile bands describe the spread at each checkpoint rather than confidence intervals for the mean or a guarantee for an entire path.
 
-The device previews are native application renders. The [image manifest](media/reference/manifest.json) and [paired-graph manifest](media/reference/bankroll-paired-manifest.json) record each refreshed image, source hashes and its capture driver. The [App capture example](../examples/simulation_app_screens.rs) reproduces the catalog and help gallery; the paired UI test captures the detailed bankroll graphs. The legacy `long_run_ev_screens` example forwards to the App workflow.
+The current device previews are native application renders. The [Suggested Setups manifest](media/reference/suggested-setups-manifest.json) identifies the capture driver, source hashes and image hashes, including the refreshed lesson controls. Earlier lesson, catalog and paired-graph captures retain their own historical images and manifests.

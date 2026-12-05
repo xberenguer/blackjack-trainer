@@ -66,7 +66,10 @@ fn with_host(f: impl FnOnce(&mut App, &mut Runtime<'_>)) {
     service(&mut app, &mut runtime, 1);
     main_actions(&mut app);
     choose(&mut app, "Compare & simulate");
-    choose(&mut app, "Hi-Lo, counted bets");
+    choose(&mut app, "Table & length");
+    choose(&mut app, "Round limit");
+    choose(&mut app, "Round limit");
+    choose(&mut app, "Show this plan");
     service(&mut app, &mut runtime, 1);
     f(&mut app, &mut runtime);
 }
@@ -92,7 +95,7 @@ fn text(app: &App, runtime: &Runtime<'_>) -> String {
 }
 
 #[test]
-fn catalog_graph_taps_cycle_real_plans_and_one_longer_horizon_symmetrically() {
+fn catalog_next_taps_cycle_real_plans_and_blue_opens_setup_without_changing_the_cohort() {
     with_host(|app, runtime| {
         let base = Selection::DEFAULT;
         let draft = app.simulation.draft;
@@ -113,13 +116,9 @@ fn catalog_graph_taps_cycle_real_plans_and_one_longer_horizon_symmetrically() {
                 plan: Plan::HiLoFlat,
                 ..base
             },
-            Selection {
-                horizon: base.horizon + 1,
-                ..base
-            },
         ];
         assert!(app.simulation_browsing_graph());
-        for index in [1, 2, 3, 0, 1, 2, 3, 0] {
+        for index in [1, 2, 0, 1, 2, 0] {
             app.event(NEXT);
             service(app, runtime, 1);
             assert_study(runtime, order[index]);
@@ -131,25 +130,17 @@ fn catalog_graph_taps_cycle_real_plans_and_one_longer_horizon_symmetrically() {
             assert!(painted.contains("6D / $5 unit / $1,000 start"));
             assert!(painted.contains("EXAMPLES"));
             assert!(painted.contains("AUTO"));
-            if index == 3 {
-                assert!(
-                    painted.contains("100,000"),
-                    "longer horizon is visible: {painted}"
-                );
-                assert!(
-                    painted.contains("1,000"),
-                    "actual smaller cohort is visible: {painted}"
-                );
-                assert_eq!(runtime.report().completed_sessions, 1_000);
-            } else {
-                assert_eq!(runtime.report().completed_sessions, 10_000);
-            }
+            assert_eq!(runtime.report().completed_sessions, 10_000);
         }
-        for index in [3, 2, 1, 0] {
-            app.event(PREVIOUS);
-            service(app, runtime, 1);
-            assert_study(runtime, order[index]);
-        }
+        let cursor = app.simulation.viewport;
+        app.event(PREVIOUS);
+        assert_eq!(app.simulation.menu, Menu::Suggested);
+        assert!(app.simulation.command.is_none());
+        assert_eq!(app.simulation.viewport, cursor);
+        choose(app, "Back");
+        assert_eq!(app.view_name(), "LongRunEv");
+        service(app, runtime, 0);
+        assert_study(runtime, base);
         assert_eq!(
             *runtime.report(),
             original,
@@ -232,8 +223,14 @@ fn table_setup_and_locked_scale_survive_browsing_and_maximum_horizon_has_three_p
             service(app, runtime, 1);
             assert_study(runtime, Selection { plan, ..maximum });
         }
+        let selected = *runtime.report();
         app.event(PREVIOUS);
-        service(app, runtime, 1);
+        assert_eq!(app.simulation.menu, Menu::Suggested);
+        assert!(app.simulation.command.is_none());
+        choose(app, "Back");
+        service(app, runtime, 0);
+        assert_eq!(*runtime.report(), selected);
+        for _ in 0..2 { app.event(NEXT); service(app, runtime, 1); }
         assert_study(runtime, maximum);
     });
 }

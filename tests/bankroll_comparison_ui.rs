@@ -127,18 +127,19 @@ fn capture(app: &mut App, report: &Report, index: usize) {
 }
 
 #[test]
-fn underlying_graph_starts_large_long_run_but_reopening_preserves_selection() {
+fn underlying_graph_starts_at_one_hundred_rounds_but_reopening_preserves_selection() {
     for round in [false, true] {
         with_host(round, |app, runtime| {
-            let opening = reference_studies::comparison_selection(true, 3).unwrap();
+            let opening = reference_studies::Selection { horizon: 0, ..reference_studies::Selection::DEFAULT };
             assert_eq!(runtime.origin(), Origin::Recorded(opening));
             capture(app, runtime.report(), 20);
-            assert_eq!(runtime.report().config.starting_bankroll, 1_000_000);
-            assert_eq!(runtime.report().config.rounds, 100_000);
-            assert_eq!(runtime.report().points[50].mean, 1_745_503);
+            assert_eq!(runtime.report().config.starting_bankroll, 100_000);
+            assert_eq!(runtime.report().config.rounds, 100);
+            assert_eq!(runtime.report().completed_sessions, 10_000);
+            assert_eq!(runtime.report().config, reference_studies::configuration(opening).unwrap());
             assert_eq!(
                 app.simulation.recorded,
-                reference_studies::Selection::DEFAULT
+                opening
             );
             app.event(NEXT);
             service(app, runtime);
@@ -183,6 +184,12 @@ fn paired_graphs_cycle_both_bankrolls_and_lengths_on_both_devices_without_touchi
                     .into_iter()
                     .enumerate()
                     {
+                        if index == 2 {
+                            app.event(SELECT);
+                            assert_eq!(app.simulation.menu, Menu::Suggested);
+                            choose(app, "Compare $1k / $10k");
+                            service(app, runtime);
+                        }
                         let report = runtime.report();
                         assert_eq!(
                             (
@@ -254,14 +261,13 @@ fn paired_graphs_cycle_both_bankrolls_and_lengths_on_both_devices_without_touchi
                     assert_eq!(scales[0], scales[1]);
                     assert_eq!(scales[2], scales[3]);
                     assert_eq!(runtime.report().config.starting_bankroll, 1_000_000);
-                    assert_eq!(runtime.report().config.rounds, 100_000);
-                    app.event(SELECT);
-                    service(app, runtime);
-                    assert_eq!(runtime.report().config.starting_bankroll, 100_000);
                     assert_eq!(runtime.report().config.rounds, 10_000);
-                    // Return to the opening graph for the endpoint-risk checks below.
-                    app.event(NEXT);
+                    app.event(SELECT);
+                    assert_eq!(app.simulation.menu, Menu::Suggested);
+                    choose(app, "All setups");
+                    choose(app, "Bankroll $1k vs $10k");
                     service(app, runtime);
+                    assert_eq!(runtime.report().config.rounds, 100_000);
                     app.event(ACTIONS);
                     assert_eq!(
                         (app.simulation.menu, app.menu_item()),
@@ -457,7 +463,9 @@ fn locks_survive_same_axis_domain_and_reset_on_pair_normal_or_empty_custom_trans
         service(app, runtime);
         assert_eq!(runtime.report().config.starting_bankroll, 100_000);
         assert_eq!(app.simulation.viewport.y_scale, change);
-        app.event(NEXT);
+        app.event(SELECT);
+        assert_eq!(app.simulation.menu, Menu::Suggested);
+        choose(app, "Compare $1k / $10k");
         service(app, runtime);
         assert_eq!(runtime.report().config.rounds, 10_000);
         assert_eq!(app.simulation.viewport.y_scale, change);

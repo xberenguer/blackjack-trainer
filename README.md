@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.21.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.22.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -502,21 +502,24 @@ The displayed normal-reference band is available from 30 settled observations an
 
 <a id="settings-sound-display-speed-and-count-aids"></a>
 
-### Long-run bankroll
+<a id="long-run-bankroll"></a>
 
-Hold **Grey** on StickS3 or **Right** on Waveshare, then open **Charts & guide → Expected results**. The first opening shows a **six-page presentation** with risk bars, a sorted-results picture, and two balance graphs. **Grey/Right** goes forward; **Blue/Left** goes backward. Hold **Blue/Left** for the chart menu, or hold **Grey/Right** for Topics. Both directions wrap.
+### Expected results
 
-The presentation explains a confusing result: after starting with $1,000, the **median finish was $2.50**, while the **average finish was $4,195.33**. Of 1,000 simulated sessions, **313 finished at $0**, **307 at $2.50**, and **380 could still afford the $5 minimum**. The middle two finishes were both $2.50. A smaller share of large winners lifted the average. These figures are **money left**, including the starting money. [See all six pages](docs/bankroll-risk.md)
+Open **Charts & guide → Expected results** for a **100-round example starting with $1,000**. Gold shows the average ending balance; blue dashes show the median. The shaded bands show how widely the simulated sessions differ. These are recorded examples, separate from your playing balance.
 
-Hold **Blue/Left** for **Understand results**, **Compare & simulate**, **Explore graph**, and **Back to graph**. **Understand results** opens the numerical summary; **Topics → Bankroll & risk** reopens the presentation. **Back to graph** returns to your selected detailed study. The presentation leaves a custom run and its inputs intact.
+**Grey/Right** shows the next graph. **Blue/Left** opens **Suggested setups**: 100, 1,000 or 10,000 rounds starting with $1,000, a $1,000 versus $10,000 bankroll comparison, custom inputs and useful explanations. Opening Setup keeps the current graph; **Back** returns to it. Each choice states its round limit and starting money.
 
-For detailed exploration, **Compare & simulate → Bankroll $1k vs $10k** opens the matched bankroll graphs. Their **gain/loss** view starts at $0; presentation graphs show **ending balance**. **Basic, fixed bet**, **Hi-Lo, fixed bet** and **Hi-Lo, counted bets** open the original catalog at the setup in **Table & length**. Keep that setup fixed when comparing plans. [Bankroll comparison](docs/bankroll-comparison.md)
+**Useful info → Bankroll & risk** opens a six-page visual lesson on risk, average and median. Grey/Right advances; Blue/Left opens Setup. Its explicitly labelled long-run example explains why a **$2.50 median finish** can coexist with a **$4,195.33 average finish** after up to 100,000 rounds. These figures are money left, including the start. [See all six pages](docs/bankroll-risk.md)
 
-**Explore graph → Inspect graph** switches to stored-round inspection. Zoom, numeric scale bounds, outcome bands and round details remain available. **Your simulation** accepts custom rounds, bankroll, wagers, rules, repeats and seed. Editing its draft keeps the existing results; **Run simulation** computes a new cohort. All 675 catalog examples remain available. [Detailed controls and assumptions](docs/long-run-ev-guide.md)
+Hold **Blue/Left** for the deeper chart menu. **Understand results** opens the selected study’s numerical summary. **Compare & simulate** provides plan comparisons and all 675 catalog examples; **Explore graph** provides zoom, scales, outcome bands and stored-round inspection. In explicit **POINTS** or **YOUR RUN** mode, taps move to the next or previous stored round. [Detailed controls and assumptions](docs/long-run-ev-guide.md)
 
-| M5Stack StickS3 | Waveshare AMOLED 1.75C |
-| :---: | :---: |
-| <a href="docs/media/reference/results-story-1-sticks3.png"><img src="docs/media/reference/results-story-1-sticks3.png" alt="StickS3 first presentation page: observed stopping rates at two bankrolls" width="360" /></a> | <a href="docs/media/reference/results-story-1-waveshare.png"><img src="docs/media/reference/results-story-1-waveshare.png" alt="Waveshare first presentation page: observed stopping rates at two bankrolls" width="360" /></a> |
+**Edit your simulation** accepts rounds, bankroll, wagers, rules, repeats and seed. Editing the draft keeps the existing results; **Run simulation** computes a new cohort. Opening a recorded example while a custom run is active asks whether to keep that run first. The [matched bankroll graphs](docs/bankroll-comparison.md) show gain/loss; ordinary examples and the lesson show ending balances.
+
+| Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
+| --- | :---: | :---: |
+| 100 rounds / $1,000 start | <a href="docs/media/reference/suggested-opening-sticks3.png"><img src="docs/media/reference/suggested-opening-sticks3.png" alt="StickS3 100-round example with next graph and Setup controls" width="320" /></a> | <a href="docs/media/reference/suggested-opening-waveshare.png"><img src="docs/media/reference/suggested-opening-waveshare.png" alt="Waveshare 100-round example with next graph and Setup controls" width="320" /></a> |
+| Suggested setups | <a href="docs/media/reference/suggested-setups-sticks3.png"><img src="docs/media/reference/suggested-setups-sticks3.png" alt="StickS3 suggested session lengths and bankroll comparison" width="320" /></a> | <a href="docs/media/reference/suggested-setups-waveshare.png"><img src="docs/media/reference/suggested-setups-waveshare.png" alt="Waveshare suggested session lengths and bankroll comparison" width="320" /></a> |
 
 ## Settings: sound, display and speed
 
@@ -645,7 +648,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.21.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.22.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

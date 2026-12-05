@@ -14,6 +14,7 @@ use core::fmt::Write;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Menu {
+    Suggested,
     Actions,
     Learn,
     Compare,
@@ -177,6 +178,8 @@ pub struct Model {
     pub graph_menu: Menu,
     pub graph_focus: u8,
     pub inspect_graph: bool,
+    /// A setup shortcut returns to its exact story page, or 255 for the graph.
+    setup_origin: Option<u8>,
     pub editor: Editor,
     pub error: Option<&'static str>,
     pub command: Option<Command>,
@@ -202,6 +205,7 @@ impl Model {
         graph_menu: Menu::Actions,
         graph_focus: 0,
         inspect_graph: false,
+        setup_origin: None,
         editor: Editor::EMPTY,
         error: None,
         command: None,
@@ -329,12 +333,11 @@ impl Data for ChartReport<'_> {
         self.0.config.rounds
     }
 }
-// Start with a long-run comparison that shows both the advantage and its risk.
-// Keep Model.recorded as the ordinary catalog setup; paired IDs are not presets.
+// A recognizable short session comes before the long-run research examples.
 const OPENING_STUDY: Selection = Selection {
-    scenario: reference_studies::SCENARIO_COUNT + 1,
+    scenario: reference_studies::DEFAULT_SCENARIO,
     plan: Plan::HiLoRamp,
-    horizon: 3,
+    horizon: 0,
 };
 
 fn change_origin(origin: Origin) -> bool {
@@ -398,6 +401,16 @@ fn rules_name(rules: Rules) -> Text<64> {
 }
 fn menu_labels(menu: Menu) -> &'static [&'static str] {
     match menu {
+        Menu::Suggested => &[
+            "100 rounds / $1,000",
+            "1,000 rounds / $1,000",
+            "10,000 rounds / $1,000",
+            "Compare $1k / $10k",
+            "Edit your simulation",
+            "Useful info",
+            "All setups",
+            "Back",
+        ],
         Menu::ReplaceRun => &["Keep current run", "Open study and stop run"],
         Menu::Actions => &[
             "Understand results",
@@ -490,6 +503,9 @@ fn menu_labels(menu: Menu) -> &'static [&'static str] {
     }
 }
 fn menu_label(model: &Model, menu: Menu, id: usize) -> Option<&'static str> {
+    if model.setup_origin.is_some() && matches!((menu, id), (Menu::Learn, 6) | (Menu::Compare, 7)) {
+        return Some("Back");
+    }
     if menu == Menu::Balance && change_model(model) {
         match id {
             3 => return Some("Maximum loss ($)"),
@@ -502,6 +518,7 @@ fn menu_label(model: &Model, menu: Menu, id: usize) -> Option<&'static str> {
 }
 fn menu_title(menu: Menu) -> &'static str {
     match menu {
+        Menu::Suggested => "SUGGESTED SETUPS",
         Menu::ReplaceRun => "STOP CURRENT RUN?",
         Menu::Actions => "EXPECTED RESULTS",
         Menu::Learn => "RESULTS & GUIDE",
@@ -519,6 +536,7 @@ fn menu_title(menu: Menu) -> &'static str {
 }
 fn menu_purpose(menu: Menu) -> &'static str {
     match menu {
+        Menu::Suggested => "Choose an example or edit a setup",
         Menu::ReplaceRun => "Choose whether to replace the run",
         Menu::Actions => "Choose what you want to learn or try",
         Menu::Learn => "About the results currently displayed",
@@ -576,6 +594,14 @@ impl App {
     pub fn simulation_presentation_active(&self) -> bool {
         self.view == View::LongRunEvDetails && self.simulation.detail == Detail::Bankroll
     }
+    /// Setup opened from a lesson retains that lesson's background-run pause.
+    pub fn simulation_presentation_pauses_runner(&self) -> bool {
+        self.simulation_presentation_active()
+            || self
+                .simulation
+                .setup_origin
+                .is_some_and(|page| page < crate::results_story::PAGES)
+    }
     pub fn simulation_presentation_selection(&self) -> Option<Selection> {
         if self.simulation_presentation_active() {
             crate::results_story::graph_selection(self.simulation.detail_page)
@@ -609,16 +635,41 @@ impl App {
         true
     }
     pub(crate) fn open_simulation(&mut self) {
+        self.simulation.setup_origin = None;
         self.simulation.graph_menu = Menu::Actions;
         self.simulation.graph_focus = 0;
         if !self.simulation.custom_context {
             self.simulation.inspect_graph = false;
         }
         if self.simulation.metadata.is_none() && !self.simulation.custom_context {
+            self.simulation.recorded = OPENING_STUDY;
             self.simulation.command = Some(Command::Recorded(OPENING_STUDY));
-            self.sim_detail(Detail::Bankroll);
+        }
+        self.set(View::LongRunEv);
+    }
+    fn sim_suggested(&mut self) {
+        self.simulation.setup_origin = Some(if self.simulation_presentation_active() {
+            self.simulation.detail_page
         } else {
-            self.set(View::LongRunEv);
+            u8::MAX
+        });
+        self.sim_menu(Menu::Suggested);
+    }
+    fn sim_close_suggested(&mut self) {
+        match self.simulation.setup_origin.take() {
+            Some(page) if page < crate::results_story::PAGES => {
+                self.simulation.detail = Detail::Bankroll;
+                self.simulation.detail_page = page;
+                self.set(View::LongRunEvDetails);
+            }
+            _ => self.set(View::LongRunEv),
+        }
+    }
+    fn sim_setup_or_graph(&mut self) {
+        if self.simulation.setup_origin.is_some() {
+            self.sim_menu(Menu::Suggested);
+        } else {
+            self.sim_return_graph();
         }
     }
     fn sim_menu(&mut self, menu: Menu) {
@@ -1050,9 +1101,10 @@ impl App {
         if self.view == View::LongRunEv {
             let count = self.simulation.metadata.map_or(0, |m| m.point_count);
             match event {
-                Event::Tap(key) if self.simulation_browsing_graph() => {
-                    self.sim_browse_graph(key == Key::Grey)
+                Event::Tap(Key::Grey) if self.simulation_browsing_graph() => {
+                    self.sim_browse_graph()
                 }
+                Event::Tap(Key::Blue) if self.simulation_browsing_graph() => self.sim_suggested(),
                 Event::Tap(Key::Grey) => self.simulation.viewport.move_cursor(1, count),
                 Event::Tap(Key::Blue) => self.simulation.viewport.move_cursor(-1, count),
                 Event::Hold(Key::Blue) => {
@@ -1082,11 +1134,7 @@ impl App {
                         self.simulation.detail_page =
                             (self.simulation.detail_page + 1) % crate::results_story::PAGES
                     }
-                    Event::Tap(Key::Blue) => {
-                        self.simulation.detail_page =
-                            (self.simulation.detail_page + crate::results_story::PAGES - 1)
-                                % crate::results_story::PAGES
-                    }
+                    Event::Tap(Key::Blue) => self.sim_suggested(),
                     Event::Hold(Key::Grey) => self.sim_menu(Menu::Learn),
                     Event::Hold(Key::Blue) => self.sim_menu(Menu::Actions),
                     _ => {}
@@ -1150,7 +1198,7 @@ impl App {
         }
         true
     }
-    fn sim_browse_graph(&mut self, forward: bool) {
+    fn sim_browse_graph(&mut self) {
         let Some(meta) = self.simulation.metadata else {
             return;
         };
@@ -1158,12 +1206,8 @@ impl App {
             return;
         };
         if reference_studies::is_comparison(current) {
-            let at = usize::from(current.horizon == 3) * 2
-                + usize::from(meta.config.starting_bankroll == 1_000_000);
-            // Large/long -> small/long -> large/short -> small/short.
-            let next = (at + if forward { 3 } else { 1 }) % 4;
             if let Ok(selection) =
-                reference_studies::comparison_selection(next % 2 == 1, 2 + next / 2)
+                reference_studies::comparison_selection(current.scenario == 45, current.horizon)
             {
                 self.simulation.command = Some(Command::Recorded(selection));
                 self.dirty = true;
@@ -1171,7 +1215,9 @@ impl App {
             return;
         }
         let base = self.simulation.recorded;
-        let count = if base.horizon < reference_studies::HORIZONS.len() - 1 {
+        let count = if base.horizon < 2
+            || (base.horizon >= 3 && base.horizon < reference_studies::HORIZONS.len() - 1)
+        {
             4
         } else {
             3
@@ -1191,13 +1237,7 @@ impl App {
         } else {
             None
         };
-        let next = at.map_or(if forward { 0 } else { count - 1 }, |i| {
-            if forward {
-                (i + 1) % count
-            } else {
-                (i + count - 1) % count
-            }
-        });
+        let next = at.map_or(0, |i| (i + 1) % count);
         self.simulation.command = Some(Command::Recorded(Selection {
             scenario: base.scenario,
             plan: match next {
@@ -1215,6 +1255,7 @@ impl App {
         self.set(View::LongRunEv);
     }
     fn sim_return_graph(&mut self) {
+        self.simulation.setup_origin = None;
         let (menu, focus) = match self.simulation.menu {
             Menu::Compare => (Menu::Compare, self.selected),
             Menu::Recorded => (Menu::Compare, 4),
@@ -1267,9 +1308,19 @@ impl App {
     }
     fn sim_back(&mut self) {
         match self.simulation.menu {
+            Menu::Suggested => self.sim_close_suggested(),
             Menu::ReplaceRun => {
                 self.simulation.pending_study = None;
-                self.sim_menu(Menu::Compare);
+                self.sim_menu(if self.simulation.setup_origin.is_some() {
+                    Menu::Suggested
+                } else {
+                    Menu::Compare
+                });
+            }
+            Menu::Learn | Menu::Compare | Menu::Inputs
+                if self.simulation.setup_origin.is_some() =>
+            {
+                self.sim_menu(Menu::Suggested)
             }
             Menu::Actions => self.sim_return_graph(),
             Menu::Learn | Menu::Compare | Menu::Explore => self.sim_menu(Menu::Actions),
@@ -1286,6 +1337,19 @@ impl App {
             self.simulation.inspect_graph = true;
         }
         match (self.simulation.menu, self.selected) {
+            (Menu::Suggested, 0..=2) => self.sim_choose_study(Selection {
+                horizon: self.selected,
+                ..OPENING_STUDY
+            }),
+            (Menu::Suggested, 3) => {
+                if let Ok(selection) = reference_studies::comparison_selection(true, 2) {
+                    self.sim_choose_study(selection);
+                }
+            }
+            (Menu::Suggested, 4) => self.sim_menu(Menu::Inputs),
+            (Menu::Suggested, 5) => self.sim_menu(Menu::Learn),
+            (Menu::Suggested, 6) => self.sim_menu(Menu::Compare),
+            (Menu::Suggested, _) => self.sim_close_suggested(),
             (Menu::Actions, 0) => self.sim_detail(Detail::Results),
             (Menu::Actions, 1) => self.sim_menu(Menu::Compare),
             (Menu::Actions, 2) => self.sim_menu(Menu::Explore),
@@ -1305,10 +1369,14 @@ impl App {
                 self.sim_detail(Detail::Results);
                 self.simulation.detail_page = 5;
             }
-            (Menu::Learn, _) => self.sim_return_graph(),
+            (Menu::Learn, _) => self.sim_setup_or_graph(),
             (Menu::ReplaceRun, 0) => {
                 self.simulation.pending_study = None;
-                self.sim_menu(Menu::Compare);
+                self.sim_menu(if self.simulation.setup_origin.is_some() {
+                    Menu::Suggested
+                } else {
+                    Menu::Compare
+                });
             }
             (Menu::ReplaceRun, _) => {
                 if let Some(selection) = self.simulation.pending_study.take() {
@@ -1325,12 +1393,14 @@ impl App {
                 self.sim_choose_study(selection);
             }
             (Menu::Compare, 3) => {
-                self.sim_choose_study(OPENING_STUDY);
+                if let Ok(selection) = reference_studies::comparison_selection(true, 3) {
+                    self.sim_choose_study(selection);
+                }
             }
             (Menu::Compare, 4) => self.sim_menu(Menu::Recorded),
             (Menu::Compare, 5) => self.sim_menu(Menu::Inputs),
             (Menu::Compare, 6) => self.sim_detail(Detail::Progress),
-            (Menu::Compare, _) => self.sim_return_graph(),
+            (Menu::Compare, _) => self.sim_setup_or_graph(),
             (Menu::Explore, 0) => self.sim_return_graph(),
             (Menu::Explore, 7) => self.sim_detail(Detail::Inspect),
             (Menu::Explore, 8) => {
@@ -1464,6 +1534,7 @@ impl App {
             (Menu::Run, _) => self.set(View::LongRunEvDetails),
             (Menu::Inputs, 0) => {
                 if c.valid() {
+                    self.simulation.setup_origin = None;
                     self.simulation.custom_context = true;
                     self.simulation.command = Some(Command::Begin {
                         config: c,
@@ -1488,7 +1559,11 @@ impl App {
             (Menu::Inputs, 2) => self.sim_menu(Menu::Betting),
             (Menu::Inputs, 3) => self.sim_menu(Menu::Table),
             (Menu::Inputs, 4) => self.sim_menu(Menu::Sampling),
-            (Menu::Inputs, _) => self.sim_menu(Menu::Compare),
+            (Menu::Inputs, _) => self.sim_menu(if self.simulation.setup_origin.is_some() {
+                Menu::Suggested
+            } else {
+                Menu::Compare
+            }),
             (Menu::Session, 0) => {
                 self.sim_number(Field::Rounds, u64::from(c.rounds), 1, 100_000_000, 1)
             }

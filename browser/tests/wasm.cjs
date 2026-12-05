@@ -163,72 +163,63 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   select('Reports');assert.equal(view(),'AnalysisMenu');
   assert.deepEqual(rows(),['Session statistics','Net history','Round records','Decision accuracy','Decision EV','Decision history','About these reports','Back']);
   select('Net history');assert.equal(view(),'AnalysisGraph');tap();assert.equal(view(),'AnalysisMenu');
-  home();select('Charts & guide');select('Expected results');assert.equal(view(),'LongRunEvDetails');
+  home();select('Charts & guide');select('Expected results');assert.equal(view(),'LongRunEv');
   const reportTable = [w.sb_rounds(), w.sb_bankroll(), w.sb_wager()];
-  // The footer names the remembered task. Compare the actual chart separately
-  // when a deliberate menu-context change updates that footer.
+  // The footer names the remembered task; compare the chart separately when
+  // deliberate setup/menu navigation changes that footer.
   const graph = () => { w.sb_render(); return Buffer.from(new Uint8Array(w.memory.buffer,w.sb_frame(),240*120*2)).toString('base64'); };
   const digest = base64 => createHash('sha256').update(Buffer.from(base64,'base64')).digest('hex');
   const actions = () => {hold(1);if(!rows().includes('Understand results'))hold(2);assert(rows().includes('Understand results'));};
-  // Fresh entry opens the actual six-page presentation. Its two fan charts
-  // use a separate scratch report, while the raw paired carousel stays intact.
-  const presentationOpening = capture();
+  const suggestedRows=['100 rounds / $1,000','1,000 rounds / $1,000','10,000 rounds / $1,000','Compare $1k / $10k','Edit your simulation','Useful info','All setups','Back'];
+  assert.deepEqual([pairedGolden.opening.scenario,pairedGolden.opening.horizon_index,pairedGolden.opening.start_cents,pairedGolden.opening.rounds,pairedGolden.opening.sessions],
+    [3,0,100000,100,10000],'fresh Expected results is the real100-round/$1k/10k-session study');
+  const openingFrame=capture();
+  assert.equal(digest(openingFrame),pairedGolden.opening.frame_sha256,'fresh100-round graph matches native pixels');
+  assert.equal(w.sb_simulation_presentation_active(),0);
+  for(let index=0;index<4;index++){
+    assert.equal(digest(graph()),pairedGolden.short[index].graph_sha256,'Grey cycles three100-round plans and the fixed1000-round next length');
+    assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],reportTable);
+    tap(2);
+  }
+  assert.equal(capture(),openingFrame,'fourGrey taps return to the exact100-round opening');
+  tap();assert.deepEqual(rows(),suggestedRows);
+  assert.equal(digest(capture()),pairedGolden.suggested_sha256,'Blue opens the native Suggested Setups menu');
+  select('Back');assert.equal(capture(),openingFrame,'Back restores the precise raw graph, including its menu bookmark');
+  tap();select('Useful info');select('Bankroll & risk');
   assert.equal(w.sb_simulation_presentation_active(),1);
   for(let page=0;page<6;page++){
-    assert.equal(digest(capture()),pairedGolden.story[page].frame_sha256,`presentation page${page} matches native App+Host pixels`);
-    assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],reportTable,'presentation pages leave the live table unchanged');
+    const frame=capture();
+    assert.equal(digest(frame),pairedGolden.story[page].frame_sha256,`explicit presentation page${page} matches native real-data pixels`);
+    tap();assert.deepEqual(rows(),suggestedRows);assert.equal(w.sb_simulation_presentation_active(),0);
+    select('Edit your simulation');select('Back');assert.deepEqual(rows(),suggestedRows);
+    select('Back');assert.equal(capture(),frame,'nested setupBack restores this exact presentation page');
+    assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],reportTable);
     tap(2);
   }
-  assert.equal(capture(),presentationOpening,'six Grey taps wrap the full presentation');
-  for(const page of [5,4,3,2,1,0]){
-    tap(1);assert.equal(digest(capture()),pairedGolden.story[page].frame_sha256,'Blue exactly reverses the presentation');
-  }
+  assert.equal(digest(capture()),pairedGolden.story[0].frame_sha256,'sixGrey taps wrap all presentation pages');
   hold(2);assert.equal(item(),'Bankroll & risk');assert.equal(w.sb_simulation_presentation_active(),0);
-  assert.equal(digest(capture()),pairedGolden.story_topics_sha256,'Hold Grey opens the native Topics menu');
-  select('Bankroll & risk');assert.equal(capture(),presentationOpening,'Topics reopens page1 of the fixed-cohort presentation');
-  hold(1);assert.equal(item(),'Understand results');assert.equal(w.sb_simulation_presentation_active(),0);
-  select('Back to graph');assert.equal(view(),'LongRunEv');
-  // The separate raw paired carousel retains all four reports and its own footer.
-  // Match fixtures by their actual cohort context, not their capture-file order.
-  const pairedOrder = [[1000000,100000],[100000,100000],[1000000,10000],[100000,10000]];
-  const pairedFixtures = pairedOrder.map(([start,rounds]) => {
-    const found = pairedGolden.paired.filter(p=>p.start_cents===start&&p.rounds===rounds);
-    assert.equal(found.length,1,`one native fixture for start${start}/rounds${rounds}`);
-    return found[0];
+  assert.equal(digest(capture()),pairedGolden.story_topics_sha256,'HoldGrey opens native Topics');
+  select('Bankroll & risk');hold(1);assert.equal(item(),'Understand results');
+  select('Back to graph');assert.equal(capture(),openingFrame,'the explicit story preserves its underlying100-round report');
+  const pairedOrder=[[1000000,100000],[100000,100000],[1000000,10000],[100000,10000]];
+  const pairedFixtures=pairedOrder.map(([start,rounds])=>{
+    const found=pairedGolden.paired.filter(p=>p.start_cents===start&&p.rounds===rounds);assert.equal(found.length,1);return found[0];
   });
-  assert.deepEqual([pairedGolden.opening.scenario,pairedGolden.opening.horizon_index,pairedGolden.opening.start_cents,pairedGolden.opening.rounds,pairedGolden.opening.sessions],
-    [46,3,1000000,100000,1000],'the native fresh-opening oracle identifies the large-bankroll 100k cohort');
-  const openingFrame = capture();
-  assert.equal(digest(openingFrame),pairedGolden.opening.frame_sha256,'leaving the presentation restores the native underlying large100k graph');
-  for(let page=0;page<4;page++){
-    assert.equal(digest(graph()),pairedFixtures[page].graph_sha256,
-      'raw Grey cycle is large100k, small100k, large10k, small10k');
-    assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],reportTable,'fresh examples leave the live table unchanged');
-    tap(2);
-  }
-  assert.equal(capture(),openingFrame,'four Grey taps restore the exact fresh graph and footer');
-  for(const page of [3,2,1,0]){
-    tap(1);assert.equal(digest(graph()),pairedFixtures[page].graph_sha256,'Blue exactly reverses the fresh paired cycle');
-  }
-  assert.equal(capture(),openingFrame,'four Blue taps restore the same fresh opening');
-  // The legacy catalog anchor remains Selection::DEFAULT. Selecting its plan
-  // explicitly keeps the older catalog/zoom fixtures independent of defaults.
+  // Deliberately restore10k before the older catalog/inspection fixtures.
+  tap();select('10,000 rounds / $1,000');
   actions();select('Compare & simulate');select('Hi-Lo, counted bets');
   const recordedData=graph();
-  tap(1);const longerData=graph();assert.notEqual(longerData,recordedData,'legacy Blue shows the previous whole graph, the longer counted-bet example');
-  tap(2);assert.equal(graph(),recordedData,'Grey reverses the graph change and restores the same recorded cohort');
   tap(2);const browsedBasic=graph();assert.notEqual(browsedBasic,recordedData);
   tap(2);const browsedFlat=graph();assert.notEqual(browsedFlat,browsedBasic);
-  tap(2);assert.equal(graph(),longerData,'the fourth example retains its fixed longer horizon');
-  tap(2);assert.equal(graph(),recordedData,'four next-graph taps wrap without ratcheting the horizon');
-  for(const expected of [longerData,browsedFlat,browsedBasic,recordedData]) {tap(1);assert.equal(graph(),expected,'previous graph exactly reverses the curated cycle');}
+  tap(2);assert.equal(graph(),recordedData,'10k preset caps the next length and cycles three unique plans');
+  tap();assert.deepEqual(rows(),suggestedRows);select('Back');assert.equal(graph(),recordedData,'BlueSetup never changes the displayed cohort');
   actions();assert.equal(view(),'LongRunEvSetup');
   assert.deepEqual(rows(),['Understand results','Compare & simulate','Explore graph','Back to graph']);
   select('Understand results');assert.equal(view(),'LongRunEvDetails');uniquePages(6,2);
   tap();assert.deepEqual(rows(),['Bankroll & risk','Results','Why the lines move','Read the graph','Setup & samples','Model limits','Back to graph']);
   select('Bankroll & risk');assert.equal(view(),'LongRunEvDetails');uniquePages(6,2);
   assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],reportTable,'the six-page presentation never changes the live table');
-  tap();assert.equal(digest(capture()),pairedGolden.story[5].frame_sha256,'Blue shows the previous presentation page');
+  tap();assert.deepEqual(rows(),suggestedRows);select('Back');assert.equal(digest(capture()),pairedGolden.story[0].frame_sha256,'BlueSetup/Back preserves the presentation page');
   hold(2);assert.equal(item(),'Bankroll & risk','Hold Grey returns from the presentation to Topics');
   select('Bankroll & risk');hold(2);assert.equal(item(),'Bankroll & risk','Hold Grey returns to the parent Topics');
   select('Bankroll & risk');hold(1);assert.equal(item(),'Understand results','Hold Blue keeps the existing four-task shortcut');
@@ -277,6 +268,7 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     assert.equal(item(),'Save');tap();
   };
   for(let page=0;page<4;page++){
+    if(page===2){tap();select('Compare $1k / $10k');}
     pairedGraphs.push(graph());
     assert.equal(digest(graph()),pairedFixtures[page].graph_sha256,'WASM gain/loss graph matches the native raw-balance adapter in the intended story order');
     assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],reportTable,'paired examples preserve the live table');
@@ -288,14 +280,10 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     tap(2);
   }
   assert.equal(new Set(pairedGraphs).size,4,'four real paired pages distinguish both starting bankrolls and horizons');
-  assert.equal(graph(),pairedGraphs[0],'four Grey taps wrap the paired pages without changing their horizons');
-  for(const expected of [pairedGraphs[3],pairedGraphs[2],pairedGraphs[1],pairedGraphs[0]]){
-    tap(1);assert.equal(graph(),expected,'Blue exactly reverses the four paired pages');
-  }
-  // Retain the audited small10k range-editor fixture independently of which
-  // paired story opens first. Blue then selects its large10k partner.
-  for(let page=0;page<3;page++)tap(2);
-  assert.equal(graph(),pairedGraphs[3]);
+  assert.equal(graph(),pairedGraphs[2],'Grey toggles the short pair without silently changing its horizon');
+  tap();assert.deepEqual(rows(),suggestedRows);select('Back');assert.equal(graph(),pairedGraphs[2]);
+  // Choose the small10k partner with NEXT, then inspect its exact signed scale.
+  tap(2);assert.equal(graph(),pairedGraphs[3]);
   actions();select('Explore graph');select('Scale & bands');
   assert.deepEqual(rows(),['Fit all outcomes','Focus average / median','Outcome bands','Maximum loss ($)','Maximum gain ($)','Apply gain/loss range','Keep scale across plans','Back']);
   select('Maximum loss ($)');
@@ -306,7 +294,7 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   number(pairedGolden.range.gain_default,4000,pairedGolden.range.digits);
   select('Keep scale across plans');
   assert.equal(digest(graph()),pairedGolden.range['paired-locked_sha256'],'positive loss magnitude applies a negative $2000 bound and positive $4000 gain');
-  actions();select('Explore graph');select('Browse graphs');tap(1);
+  actions();select('Explore graph');select('Browse graphs');tap(2);
   assert.equal(digest(graph()),pairedGolden.range['paired-locked-next_sha256'],'a locked gain/loss scale survives a starting-bankroll comparison');
   actions();select('Compare & simulate');select('Hi-Lo, counted bets');
   assert.equal(digest(graph()),pairedGolden.range['normal-auto-after-pair_sha256'],'switching to balance restores auto scale rather than reusing gain/loss bounds');
@@ -408,7 +396,19 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     assert.equal(w.sb_simulation_presentation_active(),1);
     for(let page=0;page<6;page++){
       for(let i=0;i<extraTicks;i++)tick(1000);
-      assert.equal(digest(capture()),pairedGolden.story[page].frame_sha256,'custom-run presentation uses the original fixed cohorts');
+      const storyFrame=capture();
+      assert.equal(digest(storyFrame),pairedGolden.story[page].frame_sha256,'custom-run presentation uses the original fixed cohorts');
+      tap();assert.deepEqual(rows(),suggestedRows);
+      for(let i=0;i<extraTicks;i++)tick(1000);
+      select('Edit your simulation');
+      for(let i=0;i<extraTicks;i++)tick(1000);
+      select('Back');
+      if(page===3){
+        select('1,000 rounds / $1,000');assert.equal(item(),'Keep current run');
+        for(let i=0;i<extraTicks;i++)tick(1000);
+        tap();assert.deepEqual(rows(),suggestedRows,'cancelling replacement returns to Suggested Setups');
+      }
+      select('Back');assert.equal(capture(),storyFrame,'setupBack preserves this real story graph and page');
       tap(2);
     }
     hold(1);select('Back to graph');assert.equal(w.sb_simulation_presentation_active(),0);
@@ -420,7 +420,7 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     assert.deepEqual([w.sb_rounds(),w.sb_bankroll(),w.sb_wager()],live,'presentation and custom work preserve the live table');
     return {customGraph,progress};
   };
-  assert.deepEqual(customStoryProbe(0),customStoryProbe(20),'120 extra browser ticks across six pages cannot advance or replace the custom job');
+  assert.deepEqual(customStoryProbe(0),customStoryProbe(20),'380 extra browser ticks in story/setup/nested menus/replacement cannot advance or replace the custom job');
   // A long custom run remains protected from the instant recorded examples.
   boot(331);tap();home();select('Charts & guide');select('Expected results');
   const beforeCustom=[w.sb_rounds(),w.sb_bankroll(),w.sb_wager()];
@@ -428,7 +428,7 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
   number(1000,100000000,9);select('Back');select('Run simulation');
   assert.equal(view(),'LongRunEvDetails');hold(1);
   assert(rows().includes('Pause / resume'));select('View graph');
-  hold(2);assert.equal(view(),'Reference');tap();assert.equal(view(),'LongRunEv','reopening an unfinished custom run does not replace it with the new paired default');
+  hold(2);assert.equal(view(),'Reference');tap();assert.equal(view(),'LongRunEv','reopening an unfinished custom run does not replace it with the short default study');
   actions();select('Compare & simulate');select('Bankroll $1k vs $10k');
   assert.equal(view(),'LongRunEvSetup');assert.deepEqual(rows(),['Keep current run','Open study and stop run']);
   assert.equal(item(),'Keep current run','replacement defaults to preserving the active custom run');tap();
@@ -498,5 +498,5 @@ const moduleBytes = fs.readFileSync(path.join(root, 'stardust-rust.wasm'));
     w.sb_render();
     assert.notDeepEqual(Buffer.from(new Uint8Array(w.memory.buffer, w.sb_frame(), 64800)), initialFrame);
   }
-  console.log(`PASS: standalone Rust WASM, six actual native-golden presentation pages with real scratch graphs and exact Grey/Blue wrap/Topics/holds, matched custom-job pause/resume through120 extra presentation ticks, preserved underlying large100k opening and reversible four-report paired ring, paired gain/loss graphs with raw-balance Summary/POINT parity, loss/gain editors and scale-domain locks, guarded custom-run replacement/reopen, preserved legacy catalog/carousel, native ordinary/double/insured/split result tapes and19 split reveal/held-tail/card-cue checkpoints, faded menu-preview focus/wrap, high-limit presets/funding/scaled wagers, explicit checkpoint inspection, four-task menus/repeat zoom, RGB565 frame, holds/chords/cancellation, ${seatedRounds} seven-seat rounds,14 PCM clips,V1–V8 migrations,${totalRounds} normal rounds/48 seeds.`);
+  console.log(`PASS: standalone Rust WASM, real100-round opening andSuggestedSetups/Back; six explicit native-golden presentation pages withGreywrap/Topics/holds, matched custom-job pause/resume through380 extra story/setup/nested/replacement ticks, preserved underlying short opening and two exact same-horizon paired comparisons, paired gain/loss graphs with raw-balance Summary/POINT parity, loss/gain editors and scale-domain locks, guarded custom-run replacement/reopen, preserved legacy catalog/carousel, native ordinary/double/insured/split result tapes and19 split reveal/held-tail/card-cue checkpoints, faded menu-preview focus/wrap, high-limit presets/funding/scaled wagers, explicit checkpoint inspection, four-task menus/repeat zoom, RGB565 frame, holds/chords/cancellation, ${seatedRounds} seven-seat rounds,14 PCM clips,V1–V8 migrations,${totalRounds} normal rounds/48 seeds.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

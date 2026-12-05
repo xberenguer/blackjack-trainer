@@ -6,11 +6,10 @@ Start with **$1,000 or $10,000**. Use the same **$5–$60 Hi-Lo target betting p
 
 ## On the devices
 
-**Charts & guide → Expected results** first opens the [six-page presentation](bankroll-risk.md). Its graphs show **ending balances**. For the detailed **gain/loss** graphs on this page, hold Blue/Left and choose **Compare & simulate → Bankroll $1k vs $10k**.
+In **Charts & guide → Expected results**, tap **Blue/Left** for **Suggested setups**, then choose **Compare $1k / $10k**. It opens the **$10,000 start / 10,000-round** study. **Grey/Right** switches between the two starting bankrolls at the same round limit; **Blue/Left** returns to Setup. The comparison keeps the same bets and other conditions.
 
-The detailed loop is **$10k / 100k rounds → $1k / 100k → $10k / 10k → $1k / 10k**, then back to the start. The two bankrolls stay adjacent at each round limit. Reopening a selected detailed study keeps that study.
+**All setups → Bankroll $1k vs $10k** opens the longer **100,000-round** matched study; Grey/Right still switches only the starting bankroll, keeping the round limit fixed. The deeper chart menu’s **Compare & simulate** reaches the same choice. The [six-page Bankroll & risk lesson](bankroll-risk.md) deliberately uses the longer 100,000-round example; its graphs show **ending balances**.
 
-- **Grey/Right:** next graph. **Blue/Left:** previous graph. The four examples wrap.
 - **Gain/loss** starts at $0 on both graphs. +$500 means $500 gained; −$500 means $500 lost. Average and median use these same units.
 - Both starts use the **same vertical scale** within each round limit. Blue bands show the middle 50% and 80% of outcomes.
 - **Below $5** is the share of sessions that could no longer afford the minimum bet. Stopped balances remain in the statistics.
@@ -19,10 +18,10 @@ Hold Blue/Left for chart menus. If **Compare** or **Explore** opens, hold Grey/R
 
 | Example | M5Stack StickS3 | Waveshare 1.75C |
 | --- | :---: | :---: |
-| $10,000 start; 100,000 rounds | <a href="media/reference/bankroll-paired-0-sticks3.png"><img src="media/reference/bankroll-paired-0-sticks3.png" alt="StickS3 $10,000 starting bankroll, 100,000 rounds" width="280"></a> | <a href="media/reference/bankroll-paired-0-waveshare.png"><img src="media/reference/bankroll-paired-0-waveshare.png" alt="Waveshare $10,000 starting bankroll, 100,000 rounds" width="280"></a> |
-| $1,000 start; 100,000 rounds | <a href="media/reference/bankroll-paired-1-sticks3.png"><img src="media/reference/bankroll-paired-1-sticks3.png" alt="StickS3 $1,000 starting bankroll, 100,000 rounds" width="280"></a> | <a href="media/reference/bankroll-paired-1-waveshare.png"><img src="media/reference/bankroll-paired-1-waveshare.png" alt="Waveshare $1,000 starting bankroll, 100,000 rounds" width="280"></a> |
-| $10,000 start; 10,000 rounds | <a href="media/reference/bankroll-paired-2-sticks3.png"><img src="media/reference/bankroll-paired-2-sticks3.png" alt="StickS3 $10,000 starting bankroll, 10,000 rounds" width="280"></a> | <a href="media/reference/bankroll-paired-2-waveshare.png"><img src="media/reference/bankroll-paired-2-waveshare.png" alt="Waveshare $10,000 starting bankroll, 10,000 rounds" width="280"></a> |
-| $1,000 start; 10,000 rounds | <a href="media/reference/bankroll-paired-3-sticks3.png"><img src="media/reference/bankroll-paired-3-sticks3.png" alt="StickS3 $1,000 starting bankroll, 10,000 rounds" width="280"></a> | <a href="media/reference/bankroll-paired-3-waveshare.png"><img src="media/reference/bankroll-paired-3-waveshare.png" alt="Waveshare $1,000 starting bankroll, 10,000 rounds" width="280"></a> |
+| $10,000 start; 10,000 rounds | <a href="media/reference/suggested-paired-large-sticks3.png"><img src="media/reference/suggested-paired-large-sticks3.png" alt="StickS3 $10,000 starting bankroll, 10,000 rounds" width="280"></a> | <a href="media/reference/suggested-paired-large-waveshare.png"><img src="media/reference/suggested-paired-large-waveshare.png" alt="Waveshare $10,000 starting bankroll, 10,000 rounds" width="280"></a> |
+| $1,000 start; 10,000 rounds | <a href="media/reference/suggested-paired-small-sticks3.png"><img src="media/reference/suggested-paired-small-sticks3.png" alt="StickS3 $1,000 starting bankroll, 10,000 rounds" width="280"></a> | <a href="media/reference/suggested-paired-small-waveshare.png"><img src="media/reference/suggested-paired-small-waveshare.png" alt="Waveshare $1,000 starting bankroll, 10,000 rounds" width="280"></a> |
+
+[Native screenshot provenance](media/reference/suggested-setups-manifest.json)
 
 ## What changed?
 

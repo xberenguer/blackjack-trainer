@@ -134,9 +134,9 @@ fn footer(out: &mut Emit<'_>, round: bool, page: u8) {
         "{}/6  {}",
         page + 1,
         if round {
-            "RIGHT NEXT  LEFT PREV"
+            "RIGHT NEXT  LEFT SETUP"
         } else {
-            "GREY NEXT  BLUE PREV"
+            "GREY NEXT  BLUE SETUP"
         }
     );
     label(
@@ -244,9 +244,9 @@ fn paint_inner(page: u8, round: bool, report: Option<&Report>, out: &mut Emit<'_
             "{}/6  {}",
             page + 1,
             if round {
-                "RIGHT NEXT  LEFT PREV"
+                "RIGHT NEXT  LEFT SETUP"
             } else {
-                "GREY NEXT  BLUE PREV"
+                "GREY NEXT  BLUE SETUP"
             }
         );
         label(

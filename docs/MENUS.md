@@ -31,13 +31,13 @@ A `>` opens another screen. A row showing a value, such as **Speed: Fast**, chan
 | Counting guide | Hi-Lo card tags, true count and a worked conversion. |
 | Betting guide | Wager steps, the example ramp and insurance. |
 | Count deviations | The index key and the Hi-Lo plays it explains. |
-| Expected results | First opens a six-page visual presentation. Grey/Right goes forward; Blue/Left goes backward. Hold Blue/Left for the four chart tasks or Grey/Right for Topics. Bankroll & risk reopens the presentation; detailed studies, custom runs and inspection remain available. |
+| Expected results | First opens a 100-round / $1,000 example. Grey/Right shows the next graph; Blue/Left opens Suggested setups, useful info and custom inputs. Hold Blue/Left for deeper chart tasks. Explicit Inspect and Your run graphs retain next/previous round controls. |
 | Controls | Six pages of table buttons, menu controls, opening shortcuts and chart navigation. |
 | Training modes | Off, Test, Coach and Guide; Guide shows the move, reason and counts. |
 
 [Strategy charts](full-strategy-charts.md) · [Hi-Lo guide](counting.md) · [Read a bankroll graph](long-run-ev-guide.md)
 
-The first **Expected results** visit opens the six-page [Bankroll & risk presentation](bankroll-risk.md). Hold Grey/Right for Topics; choose **Bankroll & risk** to restart it. Risk bars, sorted endings and actual balance graphs explain the average and median.
+In **Expected results**, tap Blue/Left for **Suggested setups**: 100, 1,000 or 10,000 rounds at a $1,000 start, a matched bankroll comparison, **Edit your simulation**, **Useful info**, **All setups** and **Back**. **Useful info → Bankroll & risk** opens the six-page [lesson](bankroll-risk.md). Grey/Right advances, Blue/Left opens Setup, and Back returns to the same page. Risk bars, sorted endings and actual balance graphs explain the average and median.
 
 ## Training
 

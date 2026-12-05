@@ -1,15 +1,15 @@
 # Bankroll & risk
 
-The first opening of **Charts & guide → Expected results** shows six pages on bankroll, median, average and session length. These are recorded examples, separate from your playing balance or custom simulation.
+Open **Charts & guide → Expected results**, tap **Blue/Left** for **Suggested setups**, then choose **Useful info → Bankroll & risk**. The six-page lesson explains bankroll, median, average and session length using fixed long-run examples. These are separate from the short session you selected, your playing balance and your custom simulation.
 
 | Control | In the presentation |
 | --- | --- |
 | Grey on StickS3 / Right on Waveshare | Next page |
-| Blue / Left | Previous page |
+| Blue / Left | Suggested setups |
 | Hold Blue / Left | Chart menu |
 | Hold Grey / Right | Topics |
 
-Both page directions wrap. **Topics → Bankroll & risk** restarts the presentation. **Back to graph** in the chart menu returns to your selected detailed study.
+Grey/Right advances through all six pages and wraps to the first. **Back** in Suggested setups returns to the same lesson page. **Topics → Bankroll & risk** restarts the lesson. **Back to graph** in the chart menu returns to your selected detailed study.
 
 ## What the six pages show
 
@@ -40,14 +40,14 @@ The average uses all 1,000 balances, including large winners. An average finish 
 
 | Page | M5Stack StickS3 | Waveshare 1.75C |
 | --- | :---: | :---: |
-| 1. Bankroll and stopped sessions | <a href="media/reference/results-story-1-sticks3.png"><img src="media/reference/results-story-1-sticks3.png" alt="StickS3 actual stopped-session counts for two starting bankrolls" width="280"></a> | <a href="media/reference/results-story-1-waveshare.png"><img src="media/reference/results-story-1-waveshare.png" alt="Waveshare actual stopped-session counts for two starting bankrolls" width="280"></a> |
-| 2. Find the middle finish | <a href="media/reference/results-story-2-sticks3.png"><img src="media/reference/results-story-2-sticks3.png" alt="StickS3 sorted 313 zero, 307 at $2.50 and 380 playable endings" width="280"></a> | <a href="media/reference/results-story-2-waveshare.png"><img src="media/reference/results-story-2-waveshare.png" alt="Waveshare sorted ending balances and middle two results" width="280"></a> |
-| 3. Average versus median | <a href="media/reference/results-story-3-sticks3.png"><img src="media/reference/results-story-3-sticks3.png" alt="StickS3 average $4195.33 left and median $2.50 left" width="280"></a> | <a href="media/reference/results-story-3-waveshare.png"><img src="media/reference/results-story-3-waveshare.png" alt="Waveshare total ending money divided by 1000 defines average" width="280"></a> |
-| 4. Start with $1,000 | <a href="media/reference/results-story-4-sticks3.png"><img src="media/reference/results-story-4-sticks3.png" alt="StickS3 $1000 starting balance fan graph" width="280"></a> | <a href="media/reference/results-story-4-waveshare.png"><img src="media/reference/results-story-4-waveshare.png" alt="Waveshare $1000 ending-balance distribution over time" width="280"></a> |
-| 5. Start with $10,000 | <a href="media/reference/results-story-5-sticks3.png"><img src="media/reference/results-story-5-sticks3.png" alt="StickS3 $10000 starting balance on the same graph scale" width="280"></a> | <a href="media/reference/results-story-5-waveshare.png"><img src="media/reference/results-story-5-waveshare.png" alt="Waveshare $10000 ending-balance distribution on the shared scale" width="280"></a> |
-| 6. Compare session lengths | <a href="media/reference/results-story-6-sticks3.png"><img src="media/reference/results-story-6-sticks3.png" alt="StickS3 447 versus 620 stopped sessions at different round limits" width="280"></a> | <a href="media/reference/results-story-6-waveshare.png"><img src="media/reference/results-story-6-waveshare.png" alt="Waveshare actual stopped-session counts for 10000 and 100000 rounds" width="280"></a> |
+| 1. Bankroll and stopped sessions | <a href="media/reference/suggested-story-1-sticks3.png"><img src="media/reference/suggested-story-1-sticks3.png" alt="StickS3 actual stopped-session counts for two starting bankrolls" width="280"></a> | <a href="media/reference/suggested-story-1-waveshare.png"><img src="media/reference/suggested-story-1-waveshare.png" alt="Waveshare actual stopped-session counts for two starting bankrolls" width="280"></a> |
+| 2. Find the middle finish | <a href="media/reference/suggested-story-2-sticks3.png"><img src="media/reference/suggested-story-2-sticks3.png" alt="StickS3 sorted 313 zero, 307 at $2.50 and 380 playable endings" width="280"></a> | <a href="media/reference/suggested-story-2-waveshare.png"><img src="media/reference/suggested-story-2-waveshare.png" alt="Waveshare sorted ending balances and middle two results" width="280"></a> |
+| 3. Average versus median | <a href="media/reference/suggested-story-3-sticks3.png"><img src="media/reference/suggested-story-3-sticks3.png" alt="StickS3 average $4195.33 left and median $2.50 left" width="280"></a> | <a href="media/reference/suggested-story-3-waveshare.png"><img src="media/reference/suggested-story-3-waveshare.png" alt="Waveshare total ending money divided by 1000 defines average" width="280"></a> |
+| 4. Start with $1,000 | <a href="media/reference/suggested-story-4-sticks3.png"><img src="media/reference/suggested-story-4-sticks3.png" alt="StickS3 $1000 starting balance fan graph" width="280"></a> | <a href="media/reference/suggested-story-4-waveshare.png"><img src="media/reference/suggested-story-4-waveshare.png" alt="Waveshare $1000 ending-balance distribution over time" width="280"></a> |
+| 5. Start with $10,000 | <a href="media/reference/suggested-story-5-sticks3.png"><img src="media/reference/suggested-story-5-sticks3.png" alt="StickS3 $10000 starting balance on the same graph scale" width="280"></a> | <a href="media/reference/suggested-story-5-waveshare.png"><img src="media/reference/suggested-story-5-waveshare.png" alt="Waveshare $10000 ending-balance distribution on the shared scale" width="280"></a> |
+| 6. Compare session lengths | <a href="media/reference/suggested-story-6-sticks3.png"><img src="media/reference/suggested-story-6-sticks3.png" alt="StickS3 447 versus 620 stopped sessions at different round limits" width="280"></a> | <a href="media/reference/suggested-story-6-waveshare.png"><img src="media/reference/suggested-story-6-waveshare.png" alt="Waveshare actual stopped-session counts for 10000 and 100000 rounds" width="280"></a> |
 
-[Native screenshot provenance](media/reference/results-story-manifest.json)
+[Native screenshot provenance](media/reference/suggested-setups-manifest.json)
 
 ## Why a $5 minimum does not mean small risk
 

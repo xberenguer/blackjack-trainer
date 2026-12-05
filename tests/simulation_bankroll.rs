@@ -77,7 +77,10 @@ fn bankroll_is_first_topic_and_six_pages_navigate_without_starting_a_simulation(
             }
             assert_eq!(app.simulation.detail_page, 0, "Exactly six presentation pages wrap");
             app.event(SELECT);
-            assert_eq!(app.simulation.detail_page, 5, "Blue reverses the presentation");
+            assert_eq!(app.simulation.menu, Menu::Suggested, "Blue opens Suggested Setups");
+            assert!(app.simulation.command.is_none());
+            choose(&mut app, "Back");
+            assert_eq!(app.simulation.detail_page, 0, "Back preserves the presentation page");
             app.event(BACK);
             assert_eq!(app.simulation.menu, Menu::Learn);
             assert_eq!(app.menu_item(), "Bankroll & risk");

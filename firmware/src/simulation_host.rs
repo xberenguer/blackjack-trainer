@@ -117,7 +117,7 @@ impl Host {
     /// refreshed at most five times per second unless a command/report changes.
     pub fn service(&mut self, app: &mut App, now: u32, budget: u32) {
         let active = app.simulation_active();
-        let engine_active = active && !app.simulation_presentation_active();
+        let engine_active = active && !app.simulation_presentation_pauses_runner();
         let presentation = app.simulation_presentation_selection();
         let pending = app.simulation.command;
         if !active && pending.is_none() && !self.ready {

@@ -1,14 +1,14 @@
 {
-  "schema": 2,
-  "provenance": "Native Rust App via real buttons/ticks at frozen0.12.21 source. Display-only uppercase changes are confined to Topics menu and the SAVE/CANCEL paint labels in two numeric editor fixtures. All other raw story/graph/summary/point/result/reveal frames and all button/cue/config/statistic records are byte-identical to the independently qualified0.12.20 native oracle. Semantic menu labels and routes remain mixed case. No injected cards, money, or private WASM memory.",
-  "harness_sha256": "33fc28d12d8894097cdea06c2c33c9acc2234e6d18aeabbf7851c08b591f8ab5",
+  "schema": 3,
+  "provenance": "Native0.12.22 Rust App via actual buttons/ticks: 100-round/$1k opening; Suggested Setups; forward-only recorded examples; explicit100k and10k paired paths; six fixed-data presentation pages with Blue setup/Back preservation. Exact cohort statistics, result tapes and split cue/tail checkpoints are independently retained. No injected cards/money/private WASM memory.",
+  "harness_sha256": "09b163961c2f5f5a2bdbdba5734725f54e356e65ff5ebc0e0da2b65bd193897a",
   "opening": {
-    "scenario": 46,
-    "horizon_index": 3,
-    "start_cents": 1000000,
-    "rounds": 100000,
-    "sessions": 1000,
-    "frame_sha256": "280ac0b5d8523540604f171d900b9cafcd4182825c3fcce8368e79a06bcec9c7"
+    "scenario": 3,
+    "horizon_index": 0,
+    "start_cents": 100000,
+    "rounds": 100,
+    "sessions": 10000,
+    "frame_sha256": "801505f1882f0529126753993803cc6bd73344ed1d762db6a38973d6c01e42fc"
   },
   "paired": [
     {
@@ -496,27 +496,27 @@
   "story": [
     {
       "page": 0,
-      "frame_sha256": "331099fb232f17b989e48c19bff9630bea1596d6162cfe904d22b3fdd6bb1cb1"
+      "frame_sha256": "06c34d98bb55bef3114f75e40f17b613ece09a1422e9b4a58f838c0d75f0e927"
     },
     {
       "page": 1,
-      "frame_sha256": "08d3a0dbe13f86c48a56c07b048bd7cad6d424e1e605b7827f1011af2220dfd7"
+      "frame_sha256": "4eeb81d0c2b728b30b8b0fe82625abc837bef7801a18cced4cc2f40e4dd722b3"
     },
     {
       "page": 2,
-      "frame_sha256": "b4f77d86856a115b6d49be18f3148c409ceb96088e9a4f965413dc9fae7d22ca"
+      "frame_sha256": "52cab420d54d0d2be252c09e2bd06d53e468da24850a6156f3bbe245da585189"
     },
     {
       "page": 3,
-      "frame_sha256": "732c4079df2c3a1efe47c4acc8c8cf438eaec9186420da06a12c1a5eca5f4f84"
+      "frame_sha256": "7526f302492cdb0d726524fe69251dbdec0062998b837489dafd1f8e29ad72df"
     },
     {
       "page": 4,
-      "frame_sha256": "3723a9f2db659e90a25388ed44715337956fa6503d3fa8498f08815ce4949104"
+      "frame_sha256": "534a81e6c040b0f2949f64b816133578b437aeefcb42f9001843b5745547b674"
     },
     {
       "page": 5,
-      "frame_sha256": "00573f41484e7679b632aacbeb7502ea315a39a63c3b024d31df0ac2cce3f177"
+      "frame_sha256": "b649130de9bf143fb29f0a65d9cd87afddb43bb140de6c86fe1a6eeb367786bd"
     }
   ],
   "story_topics_sha256": "afeb8d5f600c62d48d7d5f2b85b2dd2e5e69097c8ffa59b7782651f52e1a587f",
@@ -2663,5 +2663,40 @@
       "cues": [],
       "frame_sha256": "de0bd53ac18c6bfaecb3e4c91346f4a8fba488d9b2d996b8db8aed8c62adeeec"
     }
-  ]
+  ],
+  "short": [
+    {
+      "index": 0,
+      "rounds": 100,
+      "sessions": 10000,
+      "start_cents": 100000,
+      "plan": "HiLoRamp",
+      "graph_sha256": "ca05fb92cd98fc9f26f8161d6456fa42d63a427b48b53fae76d690071ced4cba"
+    },
+    {
+      "index": 1,
+      "rounds": 100,
+      "sessions": 10000,
+      "start_cents": 100000,
+      "plan": "Basic",
+      "graph_sha256": "d76d2f7240fad4d7ccacbdd2fb6fbe66945628f39fffde3027e1efb10a8e6971"
+    },
+    {
+      "index": 2,
+      "rounds": 100,
+      "sessions": 10000,
+      "start_cents": 100000,
+      "plan": "HiLoFlat",
+      "graph_sha256": "35b5db5a683c29e56aa084ad0bdaccad655047ee5df353391ae06a340836cda6"
+    },
+    {
+      "index": 3,
+      "rounds": 1000,
+      "sessions": 10000,
+      "start_cents": 100000,
+      "plan": "HiLoRamp",
+      "graph_sha256": "750cab17f6b8454423473e8a04313c4258283a887a45455986cc1604747dd713"
+    }
+  ],
+  "suggested_sha256": "f212692d134a0062129a4ba275a755565aae875d6ac63ff61489de2bbead2862"
 }

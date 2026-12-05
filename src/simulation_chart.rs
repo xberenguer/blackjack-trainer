@@ -1381,7 +1381,13 @@ fn paint_inner(
         AVERAGE,
     );
     let mut footer = Text::<64>::new();
-    let _ = if round {
+    let _ = if data.browse_mode() {
+        footer.write_str(if round {
+            "RIGHT NEXT  LEFT SETUP"
+        } else {
+            "GREY NEXT GRAPH  BLUE SETUP"
+        })
+    } else if round {
         write!(
             footer,
             "RIGHT NEXT / LEFT PREV {}",

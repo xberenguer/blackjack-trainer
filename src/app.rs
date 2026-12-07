@@ -685,6 +685,11 @@ impl App {
     }
     pub(crate) fn set(&mut self, v: View) {
         self.checkpoint_changed();
+        if matches!(v, View::Cut | View::Burn | View::Table | View::CoachCheck | View::Summary) {
+            self.return_view = v;
+        } else if v == View::RoundReview {
+            self.return_view = View::Table;
+        }
         if !matches!(v, View::Cut | View::OpeningDecks) {
             self.opening_cut_volume = None;
             self.opening_deck_choice = false;
@@ -1055,6 +1060,10 @@ impl App {
             Choice::Insurance(y) => self.game.insure(y),
         };
         if ok {
+            // Keep the last played split hand on the table while the dealer
+            // plays and when its result first appears. Queued draws explicitly
+            // choose their own visible snapshot until that handoff completes.
+            self.result_hand = self.game.active.min(self.game.hand_count.saturating_sub(1));
             for _ in pos..self.game.position {
                 self.emit(Cue::CardDeal)
             }
@@ -1084,7 +1093,7 @@ impl App {
                     Cue::Push
                 },
             );
-            self.result_hand = 0;
+            self.result_hand = self.result_hand.min(self.game.hand_count.saturating_sub(1));
             self.review_due = Some(self.now)
         }
         if matches!(self.game.phase, Phase::Dealer | Phase::OtherPlayers)
@@ -1104,25 +1113,31 @@ impl App {
         }
         self.dirty = true;
     }
-    fn finish_training_round(&mut self) {
+    fn finish_training_round(&mut self, allow_coach: bool) {
         if self.game.phase == Phase::Result
-            && self.training.mode == Mode::Test
-            && self.test_round
+            && ((self.training.mode == Mode::Test && self.test_round)
+                || (allow_coach && self.training.mode == Mode::Coach && self.round_decisions() > 0))
             && self.last_review != self.round_id
             && self.reveal.is_none()
             && self.other_reveal_len == 0
         {
             self.last_review = self.round_id;
             self.review_due = None;
-            self.set(View::RoundReview)
+            self.set(View::RoundReview);
+            if self.training.mode == Mode::Coach { self.page = 1; }
         }
+    }
+    pub(crate) fn coach_review_available(&self) -> bool {
+        self.training.mode == Mode::Coach && self.game.phase == Phase::Result
+            && self.review_due.is_some() && self.last_review != self.round_id
+            && self.round_decisions() > 0 && !self.is_busy()
     }
     fn next_deal(&mut self) {
         if self.is_busy() {
             return;
         }
         if self.game.phase == Phase::Result && self.review_due.is_some() {
-            self.finish_training_round();
+            self.finish_training_round(true);
             self.review_due = None;
             if self.view == View::RoundReview {
                 return;
@@ -1331,13 +1346,14 @@ impl App {
             self.dirty = true;
         }
         if self.view == View::Table
+            && self.training.mode != Mode::Coach
             && self
                 .review_due
                 .is_some_and(|at| now.wrapping_sub(at) >= 900)
             && self.reveal.is_none()
             && self.other_reveal_len == 0
         {
-            self.finish_training_round();
+            self.finish_training_round(false);
             self.review_due = None;
         }
         if self.toast.is_some() && now.wrapping_sub(self.toast_clock) >= 1000 {
@@ -1431,9 +1447,22 @@ impl App {
             }
         }
     }
+    #[cfg_attr(target_arch = "xtensa", optimize(size))]
     pub fn event(&mut self, event: Event) {
         self.checkpoint_changed();
         self.load_allowed = false;
+        if event == Event::Hold(Key::Grey)
+            && !matches!(self.view, View::Cut | View::Burn | View::Table | View::CoachCheck | View::RoundReview | View::Summary)
+        {
+            self.cancel_drill();
+            self.cancel_wager();
+            if let Some(q) = self.count_practice.question() {
+                self.count_practice.cancel(q.token);
+            }
+            self.set(self.return_view);
+            self.emit(Cue::MenuSelect);
+            return;
+        }
         if self.handle_simulation_event(event) {
             self.dirty = true;
             return;
@@ -2355,3 +2384,298 @@ pub(crate) mod menu_ui;
 #[cfg(test)]
 #[path = "../tests/support/split_flow_timing.rs"]
 mod split_flow_timing;
+
+#[cfg(test)]
+mod settings_return_tests {
+    use super::*;
+    use std::boxed::Box;
+    const BLUE: Event = Event::Tap(Key::Blue);
+    const GREY: Event = Event::Tap(Key::Grey);
+    const BACK: Event = Event::Hold(Key::Grey);
+    fn choose(a: &mut App, label: &str) {
+        for _ in 0..32 {
+            if a.menu_item() == label { a.event(BLUE); return; }
+            a.event(GREY);
+        }
+        panic!("missing {label} in {}",a.view_name());
+    }
+    fn state(a: &App) -> std::string::String {
+        let e=&a.game;
+        std::format!("{:?}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}|{}",e.phase,e.rules,e.hands,e.dealer,e.others,
+            [e.extra_seats as i128,e.player_seat as i128,e.active_seat as i128,e.emergency_shuffles as i128,e.position as i128,e.marker as i128,e.hand_count as i128,e.active as i128,e.shoe_number as i128,e.cut_at as i128,e.bankroll as i128,e.deposits as i128,e.cashouts as i128,e.selected_bet as i128,e.insurance as i128,e.round_stake as i128,e.round_return as i128,e.round_net as i128,e.rng as i128,e.rounds as i128,e.wins as i128,e.losses as i128,e.pushes as i128,e.diagnostic_shoe_hash() as i128],
+            [e.hole_visible,e.insurance_resolved,e.insured,e.cut_pending],e.message)
+    }
+    fn first_guide_result(round: bool) -> (Box<App>,u32) {
+        let mut a=Box::new(if round {App::new_waveshare175c(7)} else {App::new_sticks3(7)});
+        assert_eq!((a.view,a.game.phase),(View::Cut,Phase::Cut));
+        a.event(BLUE);assert_eq!(a.view,View::Burn);
+        for _ in 0..3 {a.event(Event::Hold(Key::Blue));}
+        assert_eq!(a.training.mode,Mode::Guide);
+        a.event(BLUE);let mut now=0;
+        for _ in 0..300 {
+            if !a.is_busy() && matches!(a.game.phase,Phase::Player|Phase::Insurance) {a.event(BLUE);}
+            now+=400;a.tick(now);a.render();
+            if a.game.phase==Phase::Result && !a.is_busy() {break;}
+        }
+        assert_eq!(a.view,View::Table);assert_eq!(a.game.phase,Phase::Result);assert_eq!(a.game.rounds,1);assert_eq!(a.game.hand_count,1);
+        (a,now)
+    }
+    fn user_route(round: bool) {
+        let (mut a,mut now)=first_guide_result(round);let unchanged=state(&a);
+        a.event(GREY);assert_eq!(a.view,View::Wager);
+        a.event(BACK);assert_eq!(a.view,View::Table);
+        a.event(BACK);assert_eq!(a.view,View::Menu);
+        choose(&mut a,"Settings");assert_eq!(a.view,View::Settings);
+        a.event(BACK);
+        std::eprintln!("public-event return: view={:?} phase={:?} return={:?}",a.view,a.game.phase,a.return_view);
+        assert_eq!(state(&a),unchanged,"Menus must preserve finances/RNG/shoe/hand");
+        assert_eq!(a.view,View::Table,"Settings return must resume the live game, not stale Cut");
+        let rounds=a.game.rounds;a.event(BLUE);
+        for _ in 0..20 {now+=400;a.tick(now);a.render();}
+        assert!(a.game.rounds>rounds || matches!(a.game.phase,Phase::Player|Phase::Insurance|Phase::Dealer));
+    }
+    #[test] fn guide_first_hand_settings_return_stick() {user_route(false);}
+    #[test] fn guide_first_hand_settings_return_round() {user_route(true);}
+    fn button(a: &mut App, key: Key, hold: bool, sampled: bool, now: &mut u32) {
+        let down=if key==Key::Blue {[true,false]} else {[false,true]};
+        *now+=1;a.buttons(down,*now);
+        if hold && sampled {
+            *now+=Controls::HOLD_MS;a.buttons(down,*now);
+            let view=a.view;let unchanged=state(a);
+            *now+=100;a.buttons(down,*now);
+            assert_eq!(a.view,view,"An already-fired hold must not cascade");assert_eq!(state(a),unchanged);
+            *now+=20;a.buttons([false,false],*now);
+            assert_eq!(a.view,view,"Hold release must not add a tap");assert_eq!(state(a),unchanged);
+        } else {
+            *now+=if hold {Controls::HOLD_MS+100}else{20};a.buttons([false,false],*now);
+        }
+        let view=a.view;let unchanged=state(a);*now+=20;a.buttons([false,false],*now);
+        assert_eq!(a.view,view,"Neutral sample must not cascade");assert_eq!(state(a),unchanged);
+    }
+    fn physical_user_route(round: bool, sampled: bool) {
+        let (mut a,mut now)=first_guide_result(round);let unchanged=state(&a);
+        button(&mut a,Key::Grey,false,sampled,&mut now);assert_eq!(a.view,View::Wager);
+        button(&mut a,Key::Grey,true,sampled,&mut now);assert_eq!(a.view,View::Table);
+        button(&mut a,Key::Grey,true,sampled,&mut now);assert_eq!(a.view,View::Menu);
+        for _ in 0..32 {
+            if a.menu_item()=="Settings" {button(&mut a,Key::Blue,false,sampled,&mut now);break;}
+            button(&mut a,Key::Grey,false,sampled,&mut now);
+        }
+        assert_eq!(a.view,View::Settings);
+        button(&mut a,Key::Grey,true,sampled,&mut now);
+        std::eprintln!("buttons return round={round} sampled={sampled}: view={:?} phase={:?} return={:?}",a.view,a.game.phase,a.return_view);
+        assert_eq!(state(&a),unchanged);
+        assert_eq!(a.view,View::Table,"Physical Settings return must resume current game");
+        let rounds=a.game.rounds;button(&mut a,Key::Blue,false,sampled,&mut now);
+        for _ in 0..20 {now+=400;a.tick(now);a.render();}
+        assert!(a.game.rounds>rounds || matches!(a.game.phase,Phase::Player|Phase::Insurance|Phase::Dealer));
+    }
+    #[test] fn buttons_sampled_hold_stick() {physical_user_route(false,true);}
+    #[test] fn buttons_sampled_hold_round() {physical_user_route(true,true);}
+    #[test] fn buttons_release_classified_hold_stick() {physical_user_route(false,false);}
+    #[test] fn buttons_release_classified_hold_round() {physical_user_route(true,false);}
+
+    #[test]
+    fn every_auxiliary_view_returns_in_one_hold_without_financial_or_release_effects() {
+        let children = [
+            View::AnalysisMenu,
+            View::AnalysisSummary,
+            View::AnalysisGraph,
+            View::AnalysisRounds,
+            View::AnalysisAccuracy,
+            View::AnalysisCosts,
+            View::AnalysisDecisions,
+            View::AnalysisAssumptions,
+            View::DeviationPractice,
+            View::DeviationTarget,
+            View::DeviationQuestion,
+            View::DeviationContext,
+            View::DeviationReference,
+            View::DeviationResult,
+            View::DeviationStats,
+            View::DeviationHistory,
+            View::DeviationPolicy,
+            View::TableSeats,
+            View::SeatCards,
+            View::WagerPractice,
+            View::WagerAnswer,
+            View::WagerHelp,
+            View::WagerResult,
+            View::WagerStats,
+            View::WagerHistory,
+            View::WagerPolicy,
+            View::Menu,
+            View::Wager,
+            View::Amount,
+            View::Training,
+            View::TrainingStats,
+            View::TrainingReview,
+            View::Hint,
+            View::ActionEv,
+            View::EvReview,
+            View::CountPractice,
+            View::CountAnswer,
+            View::CountResult,
+            View::CountStats,
+            View::CountHistory,
+            View::CountInfo,
+            View::Settings,
+            View::Profile,
+            View::ProfilePreset,
+            View::ProfileAmount,
+            View::ProfileDepth,
+            View::ShoeInfo,
+            View::Rules,
+            View::Session,
+            View::Bankroll,
+            View::Cards,
+            View::Controls,
+            View::Leave,
+            View::Refill,
+            View::Notice,
+            View::Sound,
+            View::AudioVolume,
+            View::Display,
+            View::Brightness,
+            View::TableMenu,
+            View::SessionMenu,
+            View::SessionOverview,
+            View::BankrollMenu,
+            View::NewSessionConfirm,
+            View::ResetStatsConfirm,
+            View::HelpMenu,
+            View::TrainingModes,
+            View::LiveCounts,
+            View::PracticeMenu,
+            View::ProgressMenu,
+            View::AdviceMenu,
+            View::SoundCategories,
+            View::SoundTests,
+            View::HandProgress,
+            View::CountProgress,
+            View::WagerProgress,
+            View::DeviationProgress,
+            View::CardBackPreview,
+            View::LongRunEv,
+            View::Reference,
+            View::BasicReference,
+            View::CountReference,
+            View::FullStrategyChart,
+            View::OpeningDecks,
+            #[cfg(feature = "dual-boot-preferences")]
+            View::DualBoot,
+            View::LongRunEvSetup,
+            View::LongRunEvDetails,
+            View::ChartGuide,
+        ];
+        for round in [false,true] {
+            let (mut a,mut now)=first_guide_result(round);let unchanged=state(&a);
+            for view in children {
+                for sampled in [false,true] {
+                    a.set(view);
+                    button(&mut a,Key::Grey,true,sampled,&mut now);
+                    assert_eq!(a.view,View::Table,"one hold from {view:?}, round={round}");
+                    assert_eq!(state(&a),unchanged,"view {view:?} changed the game");
+                }
+            }
+        }
+    }
+    #[test]
+    fn visible_back_rows_keep_their_parent_and_focus() {
+        for round in [false,true] {
+            let (mut a,_)=first_guide_result(round);let unchanged=state(&a);
+            a.event(BACK);choose(&mut a,"Settings");choose(&mut a,"Sound");choose(&mut a,"Categories");
+            choose(&mut a,"Back");assert_eq!((a.view,a.selected),(View::Sound,9));
+            choose(&mut a,"Back");assert_eq!((a.view,a.selected),(View::Settings,1));
+            choose(&mut a,"Back");assert_eq!((a.view,a.selected),(View::Menu,a.extras().1+3));
+            assert_eq!(state(&a),unchanged);a.event(BACK);assert_eq!(a.view,View::Table);
+        }
+    }
+    #[test]
+    fn amount_notice_and_all_pending_questions_cancel_to_the_current_game() {
+        for round in [false,true] {
+            let (mut a,_)=first_guide_result(round);let unchanged=state(&a);
+            a.event(GREY);for _ in 0..4 {a.event(GREY);}a.event(BLUE);assert_eq!(a.view,View::Amount);
+            a.event(BACK);assert_eq!(a.view,View::Table);assert_eq!(state(&a),unchanged);
+            a.set(View::Wager);a.notice("Test parent",View::Wager);a.event(BLUE);assert_eq!(a.view,View::Wager);
+            a.notice("Test global exit",View::Wager);a.event(BACK);assert_eq!(a.view,View::Table);assert_eq!(state(&a),unchanged);
+            a.open_count(Kind::Running);assert_eq!(a.view,View::CountAnswer);assert!(a.count_practice.awaiting_answer());
+            a.event(BACK);assert_eq!(a.view,View::Table);assert!(!a.count_practice.awaiting_answer());assert_eq!(state(&a),unchanged);
+            let wagers=a.wager_practice.history_count();a.open_wager_question();assert_eq!(a.view,View::WagerAnswer);assert!(a.wager_practice.awaiting_answer());
+            a.event(BACK);assert_eq!(a.view,View::Table);assert!(!a.wager_practice.awaiting_answer());assert_eq!(a.wager_practice.history_count(),wagers);assert_eq!(state(&a),unchanged);
+            a.event(BACK);choose(&mut a,"Training");choose(&mut a,"Practice");choose(&mut a,"Deviations");choose(&mut a,"Practice now");
+            assert_eq!(a.view,View::DeviationQuestion);assert!(a.deviation_practice.question().is_some());let drills=a.deviation_practice.history_count();
+            a.event(BACK);assert_eq!(a.view,View::Table);assert!(a.deviation_practice.question().is_none());assert_eq!(a.deviation_practice.history_count(),drills);assert_eq!(state(&a),unchanged);
+        }
+    }
+    #[test]
+    fn cut_and_burn_origins_keep_their_required_acknowledgment() {
+        for round in [false,true] {
+            let mut a=Box::new(if round {App::new_waveshare175c(7)} else {App::new_sticks3(7)});
+            // Opening sound shortcut remains primary and must not open a menu.
+            a.event(BACK);assert_eq!((a.view,a.game.phase),(View::Cut,Phase::Cut));assert_eq!(a.opening_cut_volume_text(),Some("100%"));
+            a.set(View::Training);a.set(View::Cut);let cut=state(&a);
+            a.event(BACK);assert_eq!(a.view,View::Menu);choose(&mut a,"Settings");a.event(BACK);
+            assert_eq!((a.view,a.game.phase),(View::Cut,Phase::Cut));assert_eq!(state(&a),cut);
+            a.event(BLUE);assert_eq!((a.view,a.game.phase),(View::Burn,Phase::Ready));let burn=state(&a);
+            a.event(BACK);assert_eq!(a.view,View::Menu);choose(&mut a,"Settings");a.event(BACK);
+            assert_eq!((a.view,a.game.phase),(View::Burn,Phase::Ready));assert_eq!(state(&a),burn);
+            a.event(BLUE);assert_eq!(a.view,View::Table);assert_ne!(state(&a),burn);
+        }
+    }
+    #[test]
+    fn coach_pending_choice_and_review_and_closed_summary_are_preserved() {
+        for round in [false,true] {
+            let mut a=Box::new(if round {App::new_waveshare175c(7)} else {App::new_sticks3(7)});
+            a.event(BLUE);for _ in 0..2 {a.event(Event::Hold(Key::Blue));}assert_eq!(a.training.mode,Mode::Coach);a.event(BLUE);
+            let mut now=0;
+            for _ in 0..40 {now+=200;a.tick(now);if !a.is_busy(){break;}}
+            assert_eq!(a.game.phase,Phase::Player);
+            let best=a.best().unwrap().0;
+            a.event(if best==Choice::Play(Action::Stand) {GREY}else{BLUE});assert_eq!(a.view,View::CoachCheck);
+            let pending=a.pending.unwrap();let unchanged=state(&a);
+            button(&mut a,Key::Grey,true,true,&mut now);assert_eq!(a.view,View::Menu);choose(&mut a,"Settings");
+            button(&mut a,Key::Grey,true,true,&mut now);assert_eq!(a.view,View::CoachCheck);assert_eq!(state(&a),unchanged);
+            let after=a.pending.unwrap();assert_eq!(after.attempt.token,pending.attempt.token);assert_eq!(after.attempt.hand,pending.attempt.hand);assert_eq!(after.best,pending.best);
+            // Explicitly select the retained best action; holding/releasing did not perform it.
+            a.selected=1;a.event(BLUE);
+            for _ in 0..300 {
+                if a.view==View::CoachCheck {a.selected=1;a.event(BLUE);}
+                else if !a.is_busy() && matches!(a.game.phase,Phase::Player|Phase::Insurance){a.event(BLUE);}
+                now+=400;a.tick(now);a.render();if a.game.phase==Phase::Result&&!a.is_busy(){break;}
+            }
+            assert_eq!(a.game.phase,Phase::Result);a.event(BLUE);assert_eq!(a.view,View::RoundReview);let result=state(&a);
+            a.event(BACK);assert_eq!(a.view,View::Menu);choose(&mut a,"Settings");a.event(BACK);assert_eq!(a.view,View::Table);assert_eq!(state(&a),result);
+            a.set(View::Leave);a.event(GREY);a.event(BLUE);assert_eq!((a.view,a.game.phase),(View::Summary,Phase::Closed));let closed=state(&a);
+            a.event(BACK);assert_eq!(a.view,View::Menu);choose(&mut a,"Settings");a.event(BACK);assert_eq!((a.view,a.game.phase),(View::Summary,Phase::Closed));assert_eq!(state(&a),closed);
+        }
+    }
+    #[test]
+    fn settings_during_reveal_and_next_deal_resumes_without_a_release_action() {
+        for round in [false,true] {
+            for sampled in [false,true] {
+                let mut a=Box::new(if round {App::new_waveshare175c(7)} else {App::new_sticks3(7)});
+                a.event(BLUE);for _ in 0..3 {a.event(Event::Hold(Key::Blue));}a.event(BLUE);
+                let mut now=0;
+                for cycle in 0..2 {
+                    assert_eq!(a.view,View::Table);assert!(a.is_busy(),"fresh deal must still be revealing");
+                    a.event(BACK);assert_eq!(a.view,View::Menu);choose(&mut a,"Settings");let unchanged=state(&a);
+                    button(&mut a,Key::Grey,true,sampled,&mut now);assert_eq!(a.view,View::Table);assert_eq!(state(&a),unchanged);
+                    for _ in 0..40 {now+=200;a.tick(now);a.render();if !a.is_busy(){break;}}
+                    assert!(!a.is_busy(),"reveal must continue after Settings");
+                    assert!(matches!(a.game.phase,Phase::Player|Phase::Insurance|Phase::Result));
+                    // A completed hold/release must never become a Stand in the waiting hand.
+                    let waiting=state(&a);button(&mut a,Key::Grey,true,sampled,&mut now);assert_eq!(a.view,View::Menu);
+                    choose(&mut a,"Settings");button(&mut a,Key::Grey,true,sampled,&mut now);
+                    assert_eq!(a.view,View::Table);assert_eq!(state(&a),waiting);
+                    for _ in 0..100 {
+                        if !a.is_busy()&&matches!(a.game.phase,Phase::Player|Phase::Insurance){a.event(BLUE);}
+                        now+=400;a.tick(now);a.render();if a.game.phase==Phase::Result&&!a.is_busy(){break;}
+                    }
+                    assert_eq!(a.game.phase,Phase::Result);
+                    if cycle==0 {a.event(BLUE);}
+                }
+            }
+        }
+    }
+}

@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "provenance": "Native0.12.22 Rust App via actual buttons/ticks: 100-round/$1k opening; Suggested Setups; forward-only recorded examples; explicit100k and10k paired paths; six fixed-data presentation pages with Blue setup/Back preservation. Exact cohort statistics, result tapes and split cue/tail checkpoints are independently retained. No injected cards/money/private WASM memory.",
+  "provenance": "Native0.12.22 cohort, graph and statistical fixtures retained unchanged. Native0.12.23 result/split frames and saves revalidated against the same frozen button/tick tapes; all financial, state and cue expectations retained. Suggested/Topics changes are limited to the navigation footer. No injected cards, money or private WASM memory.",
   "harness_sha256": "09b163961c2f5f5a2bdbdba5734725f54e356e65ff5ebc0e0da2b65bd193897a",
   "opening": {
     "scenario": 3,
@@ -145,7 +145,7 @@
           650
         ]
       ],
-      "frame_sha256": "313830c0414069ebd6a1053cb92ed78718056cbe69a3db99df3b45504e894782"
+      "frame_sha256": "ec3f1fe3c321def2fe0e8218ae492af77cc9ca136f41d6b8dc4d39b7c4b1b28a"
     },
     {
       "kind": "double",
@@ -238,7 +238,7 @@
           650
         ]
       ],
-      "frame_sha256": "9b86fa7524e2f16b89f9efa2d4e7b7f0020c89a663df3e4b84580385084d0ca7"
+      "frame_sha256": "94edd04da3896cae73043cdf515c7a68289c929509296cc2f1263a0f69a01b2b"
     },
     {
       "kind": "insured",
@@ -316,7 +316,7 @@
           1
         ]
       ],
-      "frame_sha256": "9985362105aaec21ed37e0d131d25199926c1733a86aeea5d754d6d791c8bd3c"
+      "frame_sha256": "e458e63b013c43026dcef89d22c3cd21cb9960771864f9f967b0d726a9b4ee32"
     },
     {
       "kind": "split",
@@ -479,8 +479,8 @@
           650
         ]
       ],
-      "frame_sha256": "f96f21a16ffb6eadb3e71b784cbe057cc321b1b0d9c8c37ce9631275882ba7e4",
-      "other_hand_sha256": "f907e6dc848b7c34b6ff08534763fce3d97acbb2eefc21aed1d3e2586420e15a"
+      "frame_sha256": "a8ba9efcc7f77a4d99ff4103c1f9bc6fb5ffcf90459729cbaa72036580c1e551",
+      "other_hand_sha256": "b853d589e8c7ed1c549b98c9abf7eb8b24a007cd5bd7211e5282ca15c15aa233"
     }
   ],
   "range": {
@@ -519,7 +519,7 @@
       "frame_sha256": "b649130de9bf143fb29f0a65d9cd87afddb43bb140de6c86fe1a6eeb367786bd"
     }
   ],
-  "story_topics_sha256": "afeb8d5f600c62d48d7d5f2b85b2dd2e5e69097c8ffa59b7782651f52e1a587f",
+  "story_topics_sha256": "5010f98c3cda2e746a20d58075f65766039a15b4d390f8026294cfdce3c4d90a",
   "split_flows": [
     {
       "kind": "normal-dwell",
@@ -624,7 +624,7 @@
         1,
         3
       ],
-      "frame_sha256": "06fc77cf9cd81304132acdd29f17db3ec5a0557ae3fd2629d91680914f02bd74"
+      "frame_sha256": "13cb9ad293e532d56e3b6f28497b63869af339dfb6403dd631002dc0a56391d6"
     },
     {
       "kind": "normal-dwell",
@@ -722,7 +722,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "06fc77cf9cd81304132acdd29f17db3ec5a0557ae3fd2629d91680914f02bd74"
+      "frame_sha256": "13cb9ad293e532d56e3b6f28497b63869af339dfb6403dd631002dc0a56391d6"
     },
     {
       "kind": "normal-dwell",
@@ -825,7 +825,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "1e0a5828979489c401971596a7562433864d0d2ce33a5c94d88be0e247c0fe72"
+      "frame_sha256": "9c995e20f43e86ffadf45d6b2b56b36296affed046e54ef3326d46d1cec03987"
     },
     {
       "kind": "rapid-tail",
@@ -930,7 +930,7 @@
         1,
         3
       ],
-      "frame_sha256": "06fc77cf9cd81304132acdd29f17db3ec5a0557ae3fd2629d91680914f02bd74"
+      "frame_sha256": "13cb9ad293e532d56e3b6f28497b63869af339dfb6403dd631002dc0a56391d6"
     },
     {
       "kind": "rapid-tail",
@@ -1033,7 +1033,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "1e0a5828979489c401971596a7562433864d0d2ce33a5c94d88be0e247c0fe72"
+      "frame_sha256": "9c995e20f43e86ffadf45d6b2b56b36296affed046e54ef3326d46d1cec03987"
     },
     {
       "kind": "rapid-tail",
@@ -1150,7 +1150,7 @@
         3,
         3
       ],
-      "frame_sha256": "248f63a924e96f06bd83ba292868b404557f0a5cd5d1bf57c15d3a5de6ffd151"
+      "frame_sha256": "16dac1396020d9b55a46ef2e46d2c7140dba6d8db105a56a4bb50c585f650f16"
     },
     {
       "kind": "double-held-tail",
@@ -1294,7 +1294,7 @@
         3,
         3
       ],
-      "frame_sha256": "248f63a924e96f06bd83ba292868b404557f0a5cd5d1bf57c15d3a5de6ffd151"
+      "frame_sha256": "e7ffe6af650408951404d17263c8c9a6fa28fcd7d4934e5115f228af5635434e"
     },
     {
       "kind": "double-held-tail",
@@ -1442,7 +1442,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "c42724e31f6a9fcb4e82b13e2646ef043d803b5d70b0c9cf2124339049267af0"
+      "frame_sha256": "c1904f74df4da3eba1b1fbcb2c721e46f7f08bb4b871c6fb1c313b99d1faf359"
     },
     {
       "kind": "double-held-tail",
@@ -1603,7 +1603,7 @@
         1,
         3
       ],
-      "frame_sha256": "27642c3f1025f345ad92c8a0c95eaa2ad9d167d2de3a2c0a2b2195677ed7b119"
+      "frame_sha256": "dc2b0c244b6078990b533b9f2c57dec9934f2d50f59413cbe6c84fab814df819"
     },
     {
       "kind": "aces-dwell",
@@ -1709,7 +1709,7 @@
         3,
         3
       ],
-      "frame_sha256": "b663ed8220b8c8c6aba7de0c956b26aa98cad7b962d69f9c4e4a55f641e3ec99"
+      "frame_sha256": "ab2eec49cffd5a548537724840063577682128fa4585c0a403f901c6f2eb7926"
     },
     {
       "kind": "aces-dwell",
@@ -1807,7 +1807,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "b663ed8220b8c8c6aba7de0c956b26aa98cad7b962d69f9c4e4a55f641e3ec99"
+      "frame_sha256": "ab2eec49cffd5a548537724840063577682128fa4585c0a403f901c6f2eb7926"
     },
     {
       "kind": "aces-dwell",
@@ -1910,7 +1910,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "07e72d532d866ab0c77e8e8b9a4644ec38190e8b95f26226ba2993609e8d9b86"
+      "frame_sha256": "1c3367ebf54ee66864d7076da0bdf7510d111efe1244f3d0bc6433cdc39199c0"
     },
     {
       "kind": "aces-dwell",
@@ -2018,7 +2018,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "07e72d532d866ab0c77e8e8b9a4644ec38190e8b95f26226ba2993609e8d9b86"
+      "frame_sha256": "1c3367ebf54ee66864d7076da0bdf7510d111efe1244f3d0bc6433cdc39199c0"
     },
     {
       "kind": "aces-dwell",
@@ -2133,7 +2133,7 @@
       "cues": [
         4
       ],
-      "frame_sha256": "52bbdb0047d7287a936355f8c3cc709b01e2fcfa076365eb191ae2aa9d7ea9e3"
+      "frame_sha256": "e788270141c0078a37897c7f9c5d2d244297ba72c2afd9d485c36ad54b7d4748"
     },
     {
       "kind": "auto21-dwell",
@@ -2239,7 +2239,7 @@
         3,
         3
       ],
-      "frame_sha256": "6a1364600e7149bfbe9d45b41d4624bd156a916daa3cdebeb2c7c2dba72c7182"
+      "frame_sha256": "738943bb2873a8161736cd0a5bb9177e7ae45c8af12f9f260da395faad700a28"
     },
     {
       "kind": "auto21-dwell",
@@ -2337,7 +2337,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "6a1364600e7149bfbe9d45b41d4624bd156a916daa3cdebeb2c7c2dba72c7182"
+      "frame_sha256": "738943bb2873a8161736cd0a5bb9177e7ae45c8af12f9f260da395faad700a28"
     },
     {
       "kind": "auto21-dwell",
@@ -2440,7 +2440,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "a08cbd1a9e009ec70ecad18aeb89caa0a6d989183a9624514056adb3cdf4b30e"
+      "frame_sha256": "e36f764dc53b8c6b10f5107d8c0904266c7a160226b4888c58e925868d1078aa"
     },
     {
       "kind": "auto21-dwell",
@@ -2548,7 +2548,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "a08cbd1a9e009ec70ecad18aeb89caa0a6d989183a9624514056adb3cdf4b30e"
+      "frame_sha256": "e36f764dc53b8c6b10f5107d8c0904266c7a160226b4888c58e925868d1078aa"
     },
     {
       "kind": "auto21-dwell",
@@ -2661,7 +2661,7 @@
         ]
       ],
       "cues": [],
-      "frame_sha256": "de0bd53ac18c6bfaecb3e4c91346f4a8fba488d9b2d996b8db8aed8c62adeeec"
+      "frame_sha256": "93c0a394f2542d541c8382e1bc34550b0cf8a798687f482c2a11f2dada9a8920"
     }
   ],
   "short": [
@@ -2698,5 +2698,70 @@
       "graph_sha256": "750cab17f6b8454423473e8a04313c4258283a887a45455986cc1604747dd713"
     }
   ],
-  "suggested_sha256": "f212692d134a0062129a4ba275a755565aae875d6ac63ff61489de2bbead2862"
+  "suggested_sha256": "883dbd5c399244d643b0d22e0534f38c2a5fc1c09e0a5e29538a085d60dff60d",
+  "frame_refresh": {
+    "version": "0.12.23",
+    "native_replay_sha256": "1f33b45a5111368f79672e81f17a235043eeb2d7db0c4f1b7a5824c4cc4f0691",
+    "wasm_sha256": "d505f2b3f98e326c3e82bb5a3e960378aaeb5e58853c768030fccfcb2f5e1fa3",
+    "frame_count": 24,
+    "source_sha256": {
+      "src/app.rs": "274c1a305e701f173daaf13e7c7702fbc4c84fd343e4964ef04c850d5dbeb17e",
+      "src/app_resume.rs": "8df1b21b05f95ca2eb81d64196e02d3fe41416e6b6089e2b0dce0107384650bb",
+      "src/assets.rs": "b3284ecb6c2edf9b6ecc4faee9e960be65e0489035d2672accee1dfbf795c3fd",
+      "src/audio.rs": "41b4f8fc428352d640815556247711cd1bc77e8f618903ef38a651fec918e227",
+      "src/audio_gain.rs": "ae72111a51b7bff91edcf71ab2d55ab08742a3f2ca5161182180d5b233102475",
+      "src/canvas.rs": "7163f486f6aea2326b13a423e4bd9064907fde23f6a44adfaef56183b926d853",
+      "src/cards.rs": "f1208d46f9eba2b095a1b6a0442f6c7efab37bc0ebeaed7c9543b1d80190c955",
+      "src/controls.rs": "3acbb95edc7c6e5d269f8c56bcb18fcc54d10283e1dc3bf7ddc82d83f72ef1bc",
+      "src/count_practice.rs": "af9e485a93ef84ffcf495359f7702f0dc9a032fc45e9422cf9230815547bc3dd",
+      "src/count_reference.rs": "6e4af6ecd71f7621126ee6f609244e1aba85950266d856c5df3dffbc2f2626e8",
+      "src/counting.rs": "dc75faa256834ac5749b3395b86fdbefda4709d7003e6524132ffbb6342389f7",
+      "src/deviation_ui.rs": "27ce349d318112eda546a96cf72fb60318531f5234ef4824a85f25b828627ba2",
+      "src/deviations.rs": "73c64113591e980f3ad76f5be7c969119878cb70e0a6aeebd84bf2daa2b9df7a",
+      "src/engine.rs": "90fa6112c5d82cab729bf7ecae15fa2e0b9eb1641e08092fba0746dde1beba86",
+      "src/ev.rs": "5ec4e1291be6484c7b2653638a5450337c35560c3c68f56936989c496f4d82f4",
+      "src/full_strategy_chart.rs": "7c625fa3c03b4a5561f8d03b97251489fc6dce9363f9cf504c8396e48823570c",
+      "src/guide.rs": "b4076536e5239d5e21a7dbd1fc084780b20a138ed5ee46a7dc388b5e07b312ce",
+      "src/lib.rs": "bc73184f6d070128c020acba44ea9174e2e7789fe0c16aab27e0553ef3a167fe",
+      "src/long_run_ev.rs": "7acc974edab90273fd6e974694dd8bf03c09c1bd21131aa10a0318ad0e9c5c69",
+      "src/long_run_ev_codec.rs": "be1782f1326eeab0708ff93dc3de76486507ff36abcf6c71af081358f8d1b906",
+      "src/long_run_ev_data.rs": "97a41a9d4a5bd2ef6604d40fe1b8ad267ae842ce63f6ae2b44b4f65a9944f915",
+      "src/long_run_ev_scenarios.rs": "0b9b32927d8efe18e8fd8b1b5d39fbb12a919130f8e0f292935e5ae150d1e559",
+      "src/menu_ui.rs": "4ddcbab3af57fe3617d01ccebf818ce9923bcf5e5c6a0a8232dba3a131c3a335",
+      "src/packed_ev_data.rs": "f46aff774618e34f430bfa40da1fcb00179bca43d853c67cb6c2f03234f8372e",
+      "src/persistence.rs": "199d731aecbc23f84e47455e61419dff7d536bc0ec22251f16328691676a9ef4",
+      "src/reference_studies.rs": "d2579d56d4c489825dc66a1e6433a6a3779ebe7ce18142495e327dea0e2ecb9c",
+      "src/reference_studies_generated.rs": "995b148954d4a55c03eea7927c2fb5b266a051b030c3d6a8085e4a81b09d4ec8",
+      "src/render.rs": "32599885d86dae9358f70dad6e00dbe182c1aa590b17715f556f3b3973ca42a3",
+      "src/results_story.rs": "98e13db5725274f757161a13f0f3d77e9418022f4d08d4639fda830bb95aaa90",
+      "src/resume_binding.rs": "02367a187d576d86faba02515c1d2d186878912ab148e6a839d51b827ddf0ae3",
+      "src/resume_private.rs": "0610f67842950d1097fdaf21952f115244d12986ba3b46744edb42abfb0900e8",
+      "src/resume_strings.rs": "624603b57cf27ccbcd14940ffb15297b825aae20ac77c3e895c6796bbdddbb0e",
+      "src/resume_ui.rs": "5f4320cad5c9a11b758a1d3ed695342abbee0a93a2bcb11554870ecf5a870474",
+      "src/round.rs": "377d68022eb4c9bca5c14cf29315eeb423e091d0205c665194ae57dbf4d5b592",
+      "src/rules.rs": "b96f7d604339c15ff151a7158965643be3e6e3a00ea4f0348658e1d198215012",
+      "src/screens.rs": "3c297e0d5fb396b6ad50ecc026bc1bb31df85b28e2c55f2ee9f209d03a762107",
+      "src/seats.rs": "881d1fdcd14420933dd3070b1f92646f2e6ad954d7c3a9182f3dda4855328f16",
+      "src/session_analysis.rs": "6875e53ebefcdb6f1dbd1a272202c038094d46ec400fc6c55997cadbec043f3c",
+      "src/session_metrics.rs": "09a1bdd234f4bfbb53ea82747b6d4f864ac421cb1f8f44a916212fb4d076e7d8",
+      "src/session_ui.rs": "58aaf64abcd17903174a831e05351f70d3e6213656800bca6b4abf9dce64f332",
+      "src/settings_ui.rs": "dfa45f442ac420ec16ee51b3b623e00f31a51dd8383244ef2edefefbe98bea3c",
+      "src/simulation.rs": "a06d7e18eb3985828e33f319adff520ffe9f9d010e927c3e811cc8257082e592",
+      "src/simulation_chart.rs": "b70d861666baee763b7ad4772896b06ab969c7c3d527d87885714f8f8dbfb72f",
+      "src/simulation_runtime.rs": "2019b6b3f0ec05a826e71db9ed270739583e5663fad9d6c3b74c9c4c0069919f",
+      "src/simulation_ui.rs": "659a2e2ccc17b7b398ce10e7b2068cede4427b7a0812270142f859a5a170e94c",
+      "src/split_ev.rs": "64ffab76faae150a4e474b0f15793053196500208c8c77988eab4a51877985f7",
+      "src/strategy.rs": "54232a1db24cd57053bd5f7d64ab5eb0a660c5171910268ef6eaee6ad5df0364",
+      "src/strategy_reference.rs": "08ba450f98a5f4f2a4135a0055fd5a3e28dae5e2e2a3ac131ff11682e50d7668",
+      "src/table.rs": "4270300dd2514bf4ce598f414aee9c6bccb600d958542500597b844ff3efd170",
+      "src/table_setup.rs": "b71968a23ce7bd320b8e896ead6831c2b3883def2c7e888c28e4f7314345ede3",
+      "src/text.rs": "ba7674bcb0cbe113ec2aac97285498a83f4b73a071b10ac85ec20dfb98bf5bf4",
+      "src/training.rs": "e7d696e06806e27f7b2c651afa2b6f6d2c6eee4108b4ab41e909ca758ce33c5f",
+      "src/wager_practice.rs": "39728e8f136265abb70624cd223e0b67993555e838c557789700b07f49a5315e",
+      "src/wager_ui.rs": "15240648110772e6f7d08fde654cf7a96093ce43d6b243512ec5e2c665d8ed94",
+      "src/widgets.rs": "9e06c76d5204824e7b34d835c98a1f3a9ab6448b30d44d96f418305b1aeba815",
+      "src/wiki.rs": "4c9c4d6c4183becc01368eac123fe3ffe4a1131e6350f4c3184d750d309a8869"
+    },
+    "scope": "Only result/split frame hashes refreshed from actual native Rust App; original Native22 harness/cohort and all input, financial and cue fields preserved."
+  }
 }

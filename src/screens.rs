@@ -10,6 +10,8 @@ use crate::{
     widgets::{GOLD, MUTED, WHITE, Widgets},
 };
 use core::fmt::Write;
+
+#[inline(never)]
 fn label(w: &mut Widgets<'_>, x: i32, y: i32, s: &str, size: u8, color: u16, bold: bool) {
     let mut size = size;
     while size > 8 && text_width(s, size, bold) > 224 {
@@ -29,6 +31,7 @@ fn label(w: &mut Widgets<'_>, x: i32, y: i32, s: &str, size: u8, color: u16, bol
 fn line(w: &mut Widgets<'_>, y: i32, s: &str) {
     label(w, 8, y, s, 13, WHITE, false)
 }
+#[cfg_attr(target_arch = "xtensa", optimize(size))]
 fn paragraph(w: &mut Widgets<'_>, y: i32, s: &str, size: u8, max: usize) {
     let mut rest = s;
     for row in 0..max {
@@ -189,6 +192,118 @@ fn review(w: &mut Widgets<'_>, d: Option<Decision>, page: usize, count: usize, c
             false,
         );
         w.footer("GREY: HISTORY   BLUE: BACK")
+    }
+}
+/// Replay the exact recorded decision. Later cards and counts never enter this teaching row.
+#[cfg_attr(target_arch = "xtensa", optimize(size))]
+#[cfg_attr(target_arch = "xtensa", inline(never))]
+fn decision_chart_row(d: Decision) -> Option<(crate::guide::ChartRow, crate::rules::Rules)> {
+    let Choice::Play(best) = d.best else { return None; };
+    let a = d.attempt;
+    let rules = crate::rules::Rules::for_profile(a.profile).with_decks(a.decks)?;
+    let row = if a.policy == Policy::HiLo {
+        crate::guide::counted_chart_row(&a.hand, a.dealer_up, a.legal_mask, rules, a.count?)?.0
+    } else {
+        crate::guide::chart_row(&a.hand, a.dealer_up, a.legal_mask, rules)?
+    };
+    // Corrupt/incompatible history falls back to its recorded explanation.
+    // Never put a contradictory chart beneath the retained large action.
+    (row.current_action() == best).then_some((row, rules))
+}
+
+// A complete one-line rule for CoachCheck's single available explanation row.
+// All inputs come from the recorded attempt; no live/post-round count enters.
+#[cfg_attr(target_arch = "xtensa", optimize(size))]
+#[cfg_attr(target_arch = "xtensa", inline(never))]
+fn coach_strategy_line(d: Decision) -> Option<Text<96>> {
+    let Choice::Play(best)=d.best else{return None;};
+    let (row,rules)=decision_chart_row(d)?;
+    let mut hand=Text::<24>::new();
+    match row.kind {
+        crate::guide::RowKind::Hard(n)=>{let _=write!(hand,"{n}");}
+        crate::guide::RowKind::Soft(n)=>{let _=write!(hand,"Soft {n}");}
+        crate::guide::RowKind::Pair(11)=>{let _=hand.write_str("Aces");}
+        crate::guide::RowKind::Pair(n)=>{let _=write!(hand,"Pair {n}s");}
+    }
+    let mask=row.action_mask(best);let mut line=Text::<96>::new();
+    if mask==0x3ff {
+        let _=write!(line,"{}: {} against any dealer",hand.as_str(),table::action_name(best));
+    } else {
+        let mut except=Text::<96>::new();
+        let _=write!(line,"{}: {} vs dealer {}",hand.as_str(),table::action_name(best),crate::guide::ChartRow::dealer_words(mask).as_str());
+        let _=write!(except,"{}: {} except dealer {}",hand.as_str(),table::action_name(best),crate::guide::ChartRow::dealer_words(0x3ff^mask).as_str());
+        if mask.count_ones()>5 && crate::render::guide_text_width(except.as_str(),9)<crate::render::guide_text_width(line.as_str(),9){line=except;}
+    }
+    if d.attempt.policy==Policy::HiLo {
+        if crate::deviations::indices_supported(rules) {
+            if let Some(count)=d.attempt.count
+                && let Some(tc)=count.integer_true_count(rules) {
+                let _=write!(line," at RC{:+} TC{:+}",count.running,tc);
+            }
+        } else {let _=line.write_str("; 1D basic");}
+    }
+    Some(line)
+}
+
+#[cfg_attr(target_arch = "xtensa", optimize(size))]
+#[cfg_attr(target_arch = "xtensa", inline(never))]
+fn coach_threshold_line(up: crate::cards::Card, best: Action, change: crate::deviations::IndexDecision) -> Text<96> {
+    use crate::deviations::Threshold;
+    let mut line=Text::<96>::new();
+    if up.value()==11 {let _=line.write_str("vs A: ");}
+    else {let _=write!(line,"vs {}: ",up.value());}
+    let _=write!(line,"{} ",table::action_name(best));
+    match change.threshold {
+        Threshold::AtLeast(n) => {if change.reached {let _=write!(line,"at TC{:+} or higher",n);} else {let _=write!(line,"below TC{:+}",n);}}
+        Threshold::AtMost(n) => {if change.reached {let _=write!(line,"at TC{:+} or lower",n);} else {let _=write!(line,"above TC{:+}",n);}}
+        Threshold::PositiveRunning => {let _=line.write_str(if change.reached {"at RC above 0"} else {"at RC 0 or lower"});}
+        Threshold::NegativeRunning => {let _=line.write_str(if change.reached {"at RC below 0"} else {"at RC 0 or higher"});}
+    }
+    line
+}
+
+#[inline(never)]
+#[cfg_attr(target_arch = "xtensa", optimize(size))]
+fn chart_review(w: &mut Widgets<'_>, d: Option<Decision>, page: usize, count: usize) {
+    let Some(d) = d else { review(w, d, page, count, false); return; };
+    let Choice::Play(best) = d.best else { review(w, Some(d), page, count, false); return; };
+    let Some((row, rules)) = decision_chart_row(d)
+        else { review(w, Some(d), page, count, false); return; };
+    let advice = if d.attempt.policy == Policy::HiLo {
+        d.attempt.count.map(|c| crate::deviations::recommend(&d.attempt.hand, d.attempt.dealer_up, d.attempt.legal_mask, rules, c))
+    } else { None };
+    let change = advice.and_then(|a| a.change);
+    let mut b = Text::<128>::new();
+    let _ = b.write_str(row.context().as_str());
+    if d.attempt.policy == Policy::HiLo
+        && let Some(count) = d.attempt.count
+        && let Some(tc) = count.integer_true_count(rules) {
+        let _ = write!(b, " RC{:+} TC{:+}", count.running, tc);
+    }
+    w.renderer.guide_text(w.frame, (8, REVIEW_CONTEXT_Y as i32), b.as_str(), 12, WHITE);
+    label(w, 8, 40, table::action_name(best), 24, GOLD, true);
+    label(w, 8, 68, text(&mut b, format_args!("You: {} / {}", choice(d.attempt.choice),
+        if d.correct { "correct" } else { "best shown above" })), 10, MUTED, false);
+    label(w, 188, 5, text(&mut b, format_args!("{}/{}", page + 1, count.max(1))), 9, MUTED, false);
+    let (mut lines, active) = row.learning_lines(best, 224);
+    let mut n = lines.iter().filter(|s| !s.as_str().is_empty()).count();
+    if let Some(change) = change {
+        if n < lines.len() { let _ = lines[n].write_str(coach_threshold_line(d.attempt.dealer_up,best,change).as_str()); n += 1; }
+    } else if n < lines.len() {
+        if let Some(note) = row.availability_note(&d.attempt.hand, rules) {
+            let _ = lines[n].write_str(note); n += 1;
+        } else if rules.decks == 1 && d.attempt.policy == Policy::HiLo {
+            let _ = lines[n].write_str("1D: BASIC ONLY"); n += 1;
+        }
+    }
+    let px = if n >= 4 { 9 } else { 10 };
+    let height = lines.iter().map(|s| crate::render::guide_text_height(s.as_str(), px)).max().unwrap_or(0);
+    let pitch = if n > 1 { 12.min((120 - 82 - height) / (n as i32 - 1)) } else { 12 };
+    for (i, s) in lines.iter().enumerate() {
+        if !s.as_str().is_empty() {
+            w.renderer.guide_text(w.frame, (8, 82 + i as i32 * pitch), s.as_str(), px,
+                if active & (1 << i) != 0 { GOLD } else { MUTED });
+        }
     }
 }
 fn ev(
@@ -573,6 +688,11 @@ pub fn draw(a: &mut App) {
         return;
     }
     if a.view == View::Table {
+        let player_reveal_snapshot = a.round_face_reveal()
+            .filter(|r| r.seat == a.game.player_seat);
+        let player_reveal = player_reveal_snapshot.as_ref()
+            .map(|r| table::PlayerReveal { hand_index: usize::from(r.hand_index), hand: &r.hand });
+        let coach_review = a.coach_review_available();
         let exposure = table::draw(
             &mut a.frame,
             &mut a.renderer,
@@ -584,7 +704,9 @@ pub fn draw(a: &mut App) {
                 normal_counter: a.count_display,
                 guide_counter: a.guide_count_display,
                 reveal: a.reveal,
+                player_reveal,
                 result_hand: a.result_hand,
+                coach_review,
                 insurance_yes: a.selected == 1,
                 toast: a.toast,
             },
@@ -839,6 +961,8 @@ pub fn draw(a: &mut App) {
                     MUTED,
                     false,
                 );
+            } else if a.training.mode == crate::training::Mode::Coach {
+                chart_review(&mut w, review_d, a.page - 1, round_count)
             } else {
                 review(&mut w, review_d, a.page - 1, round_count, false)
             }
@@ -862,26 +986,40 @@ pub fn draw(a: &mut App) {
             w.footer("BLUE: BACK")
         }
         View::CoachCheck => {
-            w.title(
-                "COACH CHECK",
-                Some("First answer recorded before acting"),
-                false,
-            );
+            w.title("COACH CHECK", Some(""), false);
+            label(&mut w,8,18,"Your first choice is scored.",11,MUTED,false);
             if let Some(d) = a.pending {
-                line(
-                    &mut w,
-                    31,
-                    text(&mut b, format_args!("You: {}", choice(d.attempt.choice))),
-                );
-                line(
-                    &mut w,
-                    49,
-                    text(&mut b, format_args!("Best: {}", choice(d.best))),
-                );
-                paragraph(&mut w, 66, d.explanation, 9, 1);
+                // Recommendation first, with the same visual emphasis as a
+                // live Guide action. The recorded answer is secondary.
+                let best = choice(d.best);
+                let mut size = 24;
+                while size > 14 && text_width(best, size, true) > 220 { size -= 1; }
+                label(&mut w, 8, 31, best, size, GOLD, true);
+                label(&mut w, 8, 55,
+                    text(&mut b, format_args!("YOU CHOSE: {}", choice(d.attempt.choice))),
+                    11, MUTED, false);
+                if let Some(rule)=coach_strategy_line(d) {
+                    let split=rule.as_str().find(" at RC").unwrap_or(rule.as_str().len());
+                    let first=&rule.as_str()[..split];
+                    let mut px=11;
+                    while px>8&&crate::render::guide_text_width(first,px)>224{px-=1;}
+                    w.renderer.guide_text(w.frame,(8,69),first,px,MUTED);
+                    if split<rule.as_str().len() {
+                        w.renderer.guide_text(w.frame,(8,84),&rule.as_str()[split+1..],11,MUTED);
+                    }
+                } else if matches!(d.best,Choice::Play(_)) {
+                    w.renderer.guide_text(w.frame,(8,69),"Recorded recommendation above",11,MUTED);
+                } else if let Some(count)=d.attempt.count
+                    && let Some(rules)=crate::rules::Rules::for_profile(d.attempt.profile).with_decks(d.attempt.decks)
+                    && d.attempt.policy==Policy::HiLo && crate::deviations::indices_supported(rules)
+                    && let Some(tc)=count.integer_true_count(rules)
+                {
+                    w.renderer.guide_text(w.frame,(8,69),"If affordable: insure at TC+3 or above.",10,MUTED);
+                    w.renderer.guide_text(w.frame,(8,84),text(&mut b,format_args!("at RC{:+} TC{:+}",count.running,tc)),11,MUTED);
+                } else {paragraph(&mut w,69,d.explanation,11,2);}
             }
-            w.row(82, "Use best action", a.selected == 1, true);
-            w.row(102, "Play my choice", a.selected == 0, true);
+            w.coach_choice(8, "Use best action", a.selected == 1);
+            w.coach_choice(124, "Play my choice", a.selected == 0);
             w.footer("GREY: NEXT   BLUE: PLAY")
         }
         View::ActionEv => {
@@ -1455,11 +1593,11 @@ pub fn draw(a: &mut App) {
                 32,
                 [
                     "GREY: hit. BLUE: stand/deal. At results, GREY changes bet for one hand or reviews split hands.",
-                    "At the table, hold GREY for the menu. In menus, hold GREY to go back. GREY moves, BLUE selects. Double, split and surrender come first.",
+                    "Hold GREY: menu at table; game in menus. Back: one level up. GREY moves; BLUE selects. Double/split/surrender come first.",
                     "At the table, hold BLUE to cycle Off, Test, Coach and Guide. Releasing a held button leaves the cards alone.",
-                    "Count quizzes: GREY minus, BLUE plus; both submit once. Hold GREY cancels the question and goes back.",
+                    "Count quizzes: GREY minus, BLUE plus; both submit once. Hold GREY cancels the question and returns to the game.",
                     "At Cut the Shoe, hold BLUE for deck count. On StickS3, hold GREY for 100% or 10% sound. Release before continuing.",
-                    "Charts: GREY goes back a page; BLUE goes forward. Hold BLUE for larger sections and the key, or the full overview. Hold GREY to exit.",
+                    "Charts: GREY goes back a page; BLUE goes forward. Hold BLUE for larger sections and the key, or the full overview. Hold GREY for the game.",
                 ][page],
                 13,
                 5,
@@ -1493,7 +1631,7 @@ pub fn draw(a: &mut App) {
             w.title("ADD VIRTUAL CHIPS", None, false);
             label(&mut w, 8, 37, "REFILL $1000", 23, GOLD, true);
             line(&mut w, 75, "Session totals retain deposits");
-            w.footer("BLUE: REFILL   HOLD GREY: MENU")
+            w.footer("BLUE: REFILL   HOLD GREY: GAME")
         }
         View::Notice => {
             w.title("TABLE NOTICE", None, false);
@@ -1543,5 +1681,127 @@ pub fn draw(a: &mut App) {
     }
     if let Some(m) = a.toast {
         w.mode_footer(m)
+    }
+}
+
+#[cfg(test)]
+mod coach_snapshot_tests {
+    use super::{decision_chart_row, coach_strategy_line, coach_threshold_line};
+    use crate::{cards::{Card, Hand}, deviations::Count, engine::{Action, Engine},
+        rules::{Profile, Rules}, training::{Attempt, Choice, Mode, Model, Policy}};
+    fn hand(ranks: &[u8]) -> Hand {
+        let mut h = Hand::EMPTY; h.bet = 500;
+        for (i, &rank) in ranks.iter().enumerate() {
+            assert!(h.add(Card::from_id(rank - 2).unwrap(), i as u16));
+        }
+        h
+    }
+    #[test]
+    fn recorded_count_rules_hand_and_legal_actions_own_review() {
+        let snapshot = Count {running:6, undealt:156, decks:6, observed:6, shoe:100};
+        let a = Attempt {token:1, round:1, hand_index:0, profile:Profile::SixH17,
+            decks:6, hand:hand(&[10,2]), dealer_up:Card::from_id(1).unwrap(),
+            legal_mask:31, choice:Choice::Play(Action::Stand), policy:Policy::HiLo,
+            count:Some(snapshot), assisted:false, values:None};
+        let mut model = Model::EMPTY; model.mode = Mode::Coach;
+        let decision = model.record(a).decision.unwrap();
+        let (row, rules) = decision_chart_row(decision).unwrap();
+        assert_eq!(decision.best, Choice::Play(Action::Stand));
+        assert_eq!(crate::guide::dealer_ranges(row.action_mask(Action::Stand)).as_str(), "3-6");
+        let (tips, active) = row.learning_lines(Action::Stand,224);
+        assert_eq!(tips[0].as_str(),"vs 3-6"); assert_eq!(tips[1].as_str(),"HIT all others");
+        assert_eq!(active,1);
+        // Current post-round state/count differ; the recorded row cannot read them.
+        let mut live = Engine::new(999, Rules::for_profile(Profile::SixS17).with_decks(1).unwrap()).unwrap();
+        live.hands[0] = hand(&[14,7]); live.bankroll = 0; live.rng = 777;
+        let later_count = Count {running:0, observed:12, ..snapshot};
+        let later_row = crate::guide::counted_chart_row(&a.hand,a.dealer_up,a.legal_mask,rules,later_count).unwrap().0;
+        assert_eq!(later_row.current_action(),Action::Hit);
+        assert_eq!(decision_chart_row(decision).unwrap().0,row);
+        assert_eq!(decision.attempt.count,Some(snapshot)); assert_eq!(live.rng,777);
+        let unfunded = Attempt {token:2, hand:hand(&[4,5]), dealer_up:Card::from_id(4).unwrap(),
+            legal_mask:Action::Hit.bit()|Action::Stand.bit(), choice:Choice::Play(Action::Hit),
+            policy:Policy::Basic, count:None, ..a};
+        let saved = model.record(unfunded).decision.unwrap();
+        let row = decision_chart_row(saved).unwrap().0;
+        assert_eq!(row.action_mask(Action::Hit),0x3ff);
+        live.bankroll = 100_000;
+        assert!(live.bankroll >= unfunded.hand.bet);
+        assert_eq!(crate::guide::chart_row(&unfunded.hand,unfunded.dealer_up,31,rules).unwrap().current_action(),Action::Double);
+        assert_eq!(decision_chart_row(saved).unwrap().0,row);
+        assert!(row.actions.iter().all(|&a|a==Action::Hit));
+    }
+    #[test]
+    fn coach_check_line_teaches_saved_rule_without_unavailable_double_text() {
+        let count = Count {running:6, undealt:156, decks:6, observed:6, shoe:100};
+        let mut model=Model::EMPTY;model.mode=Mode::Coach;
+        for (i,ranks,up,policy,saved_count,wrong,expected) in [
+            (1,&[2,2,5][..],2,Policy::Basic,None,Action::Stand,"9: HIT against any dealer"),
+            (2,&[2,3,6][..],6,Policy::Basic,None,Action::Stand,"11: HIT against any dealer"),
+            (3,&[10,2][..],3,Policy::HiLo,Some(count),Action::Hit,"12: STAND vs dealer 3-6 at RC+6 TC+2"),
+            (4,&[10,2][..],10,Policy::Basic,None,Action::Stand,"12: HIT except dealer 4-6"),
+        ] {
+            let attempt=Attempt {token:i,round:1,hand_index:0,profile:Profile::SixH17,decks:6,
+                hand:hand(ranks),dealer_up:Card::from_id(up-2).unwrap(),
+                legal_mask:Action::Hit.bit()|Action::Stand.bit(),choice:Choice::Play(wrong),
+                policy,count:saved_count,assisted:false,values:None};
+            let decision=model.record(attempt).decision.unwrap();assert!(!decision.correct);
+            let line=coach_strategy_line(decision).unwrap();assert_eq!(line.as_str(),expected);
+            assert!(!line.as_str().contains("unavailable")&&!line.as_str().contains("all others"));
+            assert!(crate::render::guide_text_width(line.as_str(),8)<=224);
+            if i==2 {assert!(decision.explanation.contains("Doubling is unavailable"));}
+        }
+    }
+    #[test]
+    fn coach_check_whole_counted_row_is_scoped_to_saved_rc_and_tc() {
+        let mut model=Model::EMPTY;model.mode=Mode::Coach;
+        for running in [-1,1] {
+            let count=Count {running,undealt:156,decks:6,observed:6,shoe:100};
+            for (token,ranks,up,wrong) in [(1,&[5,5,6][..],10,if running>0 {Action::Hit} else {Action::Stand}),(2,&[10,2][..],3,Action::Stand)] {
+                let attempt=Attempt {token:token+if running>0 {2}else{0},round:1,hand_index:0,profile:Profile::SixH17,decks:6,
+                    hand:hand(ranks),dealer_up:Card::from_id(up-2).unwrap(),
+                    legal_mask:Action::Hit.bit()|Action::Stand.bit(),choice:Choice::Play(wrong),
+                    policy:Policy::HiLo,count:Some(count),assisted:false,values:None};
+                let decision=model.record(attempt).decision.unwrap();let line=coach_strategy_line(decision).unwrap();
+                assert_eq!(count.integer_true_count(Rules::for_profile(Profile::SixH17)),Some(0));
+                assert!(line.as_str().ends_with(if running>0 {" at RC+1 TC+0"} else {" at RC-1 TC+0"}));
+                assert!(crate::render::guide_text_width(line.as_str(),8)<=224);
+                if token==1 {assert_eq!(decision.best,Choice::Play(if running>0 {Action::Stand} else {Action::Hit}));}
+                else {
+                    assert_eq!(decision.best,Choice::Play(Action::Hit));
+                    assert!(line.as_str().contains(if running<0 {"except dealer 5-6"} else {"except dealer 4-6"}));
+                }
+            }
+        }
+    }
+    #[test]
+    fn coach_minority_actions_name_the_dealer_cards_directly() {
+        let mut model=Model::EMPTY;model.mode=Mode::Coach;
+        let attempt=Attempt {token:11,round:1,hand_index:0,profile:Profile::SixH17,decks:6,
+            hand:hand(&[10,6]),dealer_up:Card::from_id(8).unwrap(),legal_mask:31,
+            choice:Choice::Play(Action::Stand),policy:Policy::Basic,count:None,assisted:false,values:None};
+        let d=model.record(attempt).decision.unwrap();
+        assert_eq!(coach_strategy_line(d).unwrap().as_str(),"16: SURRENDER vs dealer 9,10,Ace");
+        let hit=Attempt {token:12,hand:hand(&[10,2]),legal_mask:Action::Hit.bit()|Action::Stand.bit(),..attempt};
+        let d=model.record(hit).decision.unwrap();
+        assert_eq!(coach_strategy_line(d).unwrap().as_str(),"12: HIT except dealer 4-6");
+    }
+    #[test]
+    fn count_threshold_names_the_recorded_dealer_and_correct_boundary() {
+        use crate::deviations::{IndexDecision,Threshold::*};
+        for (threshold,reached,expected) in [
+            (AtLeast(2),true,"vs 3: STAND at TC+2 or higher"),
+            (AtLeast(2),false,"vs 3: HIT below TC+2"),
+            (AtMost(-1),true,"vs 3: STAND at TC-1 or lower"),
+            (AtMost(-1),false,"vs 3: HIT above TC-1"),
+            (PositiveRunning,true,"vs 3: STAND at RC above 0"),
+            (PositiveRunning,false,"vs 3: HIT at RC 0 or lower"),
+            (NegativeRunning,true,"vs 3: STAND at RC below 0"),
+            (NegativeRunning,false,"vs 3: HIT at RC 0 or higher"),
+        ] {
+            let line=coach_threshold_line(Card::from_id(1).unwrap(),if reached {Action::Stand} else {Action::Hit},IndexDecision {threshold,reached});
+            assert_eq!(line.as_str(),expected);
+            assert!(crate::render::guide_text_width(line.as_str(),10)<=224);
+        }
     }
 }

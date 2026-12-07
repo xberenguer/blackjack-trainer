@@ -133,12 +133,14 @@ fn reference_help_is_gated_sticky_and_rules_alone_do_not_assist() {
 #[test]
 fn cancellation_consumes_question_without_scoring_and_modes_do_not_change_its_policy() {
     let mut a = configured();
+    let before = live(&a);
     a.event(B);
     let q = a.deviation_practice.question().unwrap();
     a.event(Event::Hold(Key::Blue));
     assert_eq!(a.deviation_practice.question(), Some(q));
     a.event(Event::Hold(Key::Grey));
-    assert_eq!(a.view_name(), "DeviationPractice");
+    assert_eq!(a.view_name(), "Cut", "Hold Grey returns to the saved game context");
+    assert_eq!(live(&a), before);
     assert!(a.deviation_practice.question().is_none());
     assert_eq!(a.deviation_practice.stats().first.all.decisions, 0);
     assert!(!a.deviation_practice.begin(q));

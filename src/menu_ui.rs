@@ -1514,15 +1514,15 @@ mod tests {
         assert_eq!(a.menu_spec().unwrap().len, 5);
         choose(&mut a, "Categories");
         assert_eq!(a.view, View::SoundCategories);
-        a.event(BACK);
+        choose(&mut a, "Back");
         assert_eq!((a.view, a.selected), (View::Sound, 9));
         path(&mut a, &["Training", "Live counts"]);
         choose(&mut a, "Guide mode");
-        a.event(BACK);
+        choose(&mut a, "Back");
         assert_eq!((a.view, a.selected), (View::Training, 11));
     }
     #[test]
-    fn every_progress_page_has_one_level_blue_and_hold_back() {
+    fn every_progress_page_has_parent_blue_and_global_hold_exit() {
         for (group, stats, history) in [
             ("Hand play", View::TrainingStats, View::TrainingReview),
             ("Counting", View::CountStats, View::CountHistory),
@@ -1539,7 +1539,7 @@ mod tests {
             choose(&mut a, "History");
             assert_eq!(a.view, history);
             a.event(BACK);
-            assert_eq!((a.view, a.selected), (parent, 1));
+            assert_eq!(a.view, View::Cut);
         }
         for (group, view) in [
             ("Counting", View::CountPractice),
@@ -1556,8 +1556,11 @@ mod tests {
                     .iter()
                     .any(|t| matches!(t.as_str(), "Accuracy >" | "History >"))
             );
-            a.event(BACK);
+            choose(&mut a, "Back");
             assert_eq!(a.view, View::PracticeMenu);
+            choose(&mut a, group);
+            a.event(BACK);
+            assert_eq!(a.view, View::Cut);
         }
     }
     #[test]

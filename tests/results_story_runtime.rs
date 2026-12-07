@@ -18,7 +18,6 @@ mod navigation;
 
 const NEXT: Event = Event::Tap(Key::Grey);
 const PREVIOUS: Event = Event::Tap(Key::Blue);
-const TOPICS: Event = Event::Hold(Key::Grey);
 const ACTIONS: Event = Event::Hold(Key::Blue);
 
 fn custom_result(with_presentation: bool) -> Report {
@@ -241,7 +240,9 @@ fn presentation_controls_load_real_scratch_graphs_and_preserve_raw_graph_and_liv
                 assert!(app.simulation_presentation_active());
                 assert_eq!(app.simulation.detail_page, 0);
                 for _ in 0..5 { app.event(NEXT); }
-                app.event(TOPICS);
+                app.event(PREVIOUS);
+                assert_eq!(app.simulation.menu, Menu::Suggested);
+                navigation::choose(&mut app, "Useful info");
                 assert_eq!(app.simulation.menu, Menu::Learn);
                 navigation::choose(&mut app, "Bankroll & risk");
                 assert_eq!(app.simulation.detail_page, 0);

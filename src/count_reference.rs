@@ -363,5 +363,5 @@ pub fn paint_round(page: usize, c: &mut RoundCanvas, r: &RoundRenderer) {
         false,
         300,
     );
-    r.text(c, 233, 422, "HOLD RIGHT: BACK", 13, MUTED, false, 250);
+    r.text(c, 233, 422, "HOLD RIGHT: GAME", 13, MUTED, false, 250);
 }

@@ -165,7 +165,7 @@ fn both_display_menus_have_live_preview_and_preserve_historical_back_ids() {
         );
         app.event(BLUE);
         app.event(GREY);
-        app.event(Event::Hold(Key::Grey));
+        nav::choose(&mut app, "Back");
         assert_eq!(
             (app.view_name(), app.menu_item(), app.focus()),
             ("Display", "Colors", 4)

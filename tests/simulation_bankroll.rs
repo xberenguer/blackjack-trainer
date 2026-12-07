@@ -81,12 +81,15 @@ fn bankroll_is_first_topic_and_six_pages_navigate_without_starting_a_simulation(
             assert!(app.simulation.command.is_none());
             choose(&mut app, "Back");
             assert_eq!(app.simulation.detail_page, 0, "Back preserves the presentation page");
-            app.event(BACK);
+            app.event(SELECT);
+            assert_eq!(app.simulation.menu, Menu::Suggested);
+            choose(&mut app, "Useful info");
             assert_eq!(app.simulation.menu, Menu::Learn);
             assert_eq!(app.menu_item(), "Bankroll & risk");
             app.event(SELECT);
-            app.event(BACK);
-            assert_eq!(app.simulation.menu, Menu::Learn, "Hold back returns to parent");
+            app.event(SELECT);
+            choose(&mut app, "Useful info");
+            assert_eq!(app.simulation.menu, Menu::Learn, "Useful info returns to the lesson topics");
             app.event(SELECT);
             app.event(ACTIONS);
             assert_eq!(app.simulation.menu, Menu::Actions);

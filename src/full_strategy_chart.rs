@@ -731,12 +731,12 @@ pub fn paint_zoom<F: for<'a> FnMut(Paint<'a>)>(page: usize, rules: Rules, round:
     for (index, line) in if round {
         [
             "RIGHT: PREV   LEFT: NEXT",
-            "HOLD LEFT: FULL   HOLD RIGHT: BACK",
+            "HOLD LEFT: FULL   HOLD RIGHT: GAME",
         ]
     } else {
         [
             "GREY: PREV   BLUE: NEXT",
-            "HOLD BLUE: FULL   HOLD GREY: BACK",
+            "HOLD BLUE: FULL   HOLD GREY: GAME",
         ]
     }
     .into_iter()

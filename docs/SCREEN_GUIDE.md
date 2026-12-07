@@ -1,12 +1,12 @@
-# Screen guide — Stardust Blackjack 0.12.5
+# Screen guide — Stardust Blackjack
 
-The feature examples use the current renderer with the StickS3’s blue table and blue card backs. Use the [current illustrated menu guide](MENUS.md) for every current route and submenu. The old cash-out example below is archival and absent from normal navigation. See the [native round-screen guide](WAVESHARE.md) for Waveshare’s black table and red card backs.
+The feature examples are native Rust captures with the StickS3’s blue table and blue card backs. Some images show earlier layouts; the instructions below describe the current controls. Use the [illustrated menu guide](MENUS.md) for current routes and submenus. The old cash-out example below is archival and absent from normal navigation. See the [native round-screen guide](WAVESHARE.md) for Waveshare’s black table and red card backs.
 
 > These images reproduce the actual renderer using synthetic demonstration sessions. Third-party materials retain their separate rights and notices; see [attribution](THIRD_PARTY.md). Publication does not grant a blanket asset license.
 
 This tour assumes you already play blackjack. It explains this app’s readouts, navigation and training behavior, rather than teaching the underlying game. All cards, bankrolls and scores here are **synthetic demonstrations**, created with deterministic seeds and actual native Rust rendering. No connected device, player save, private checkpoint or installed score was used. Independent walkthrough branches intentionally use different demo histories; values across pictures are not one player’s continuous ledger.
 
-Every one of the 65 App screen types is represented, along with the shared recovery layouts and additional table states. The large previews are native 240×135 frames enlarged exactly 3× with nearest-neighbor scaling; each image links to its native PNG. Animated GIFs contain actual successive native frames and use a shared 256-color palette; the PNGs preserve exact decoded RGB565 colors.
+The gallery covers 65 App screen types from the captured version, along with shared recovery layouts and additional table states. The large previews are native 240×135 frames enlarged exactly 3× with nearest-neighbor scaling; each image links to its native PNG. Animated GIFs contain actual successive native frames and use a shared 256-color palette; the PNGs preserve exact decoded RGB565 colors.
 
 For the complete illustrated feature manual use [Blackjack Trainer](../README.md).
 
@@ -25,7 +25,7 @@ For the complete illustrated feature manual use [Blackjack Trainer](../README.md
 
 ## First-hand flow
 
-[Player cut](#player-cut) → [shoe-ready notice](#shoe-ready-notice) → [ordinary table](#ordinary-table-and-table-state-variants) → automatic dealer/result presentation → Blue for the next hand. Hold Grey for the unified menu whenever you need an app feature.
+[Player cut](#player-cut) → [shoe-ready notice](#shoe-ready-notice) → [ordinary table](#ordinary-table-and-table-state-variants) → automatic dealer/result presentation → Blue for the next hand. After the opening cut, hold Grey for the unified menu. From any menu level, hold Grey to return directly to the game; visible Back rows return one level.
 
 [![Actual native dealing sequence](media/deal.gif)](media/deal.gif)
 
@@ -41,7 +41,7 @@ For the complete illustrated feature manual use [Blackjack Trainer](../README.md
 
 The cut marker is positioned on the shuffled stack. The new-session defaults remain training Off, Hi-Lo selected, Fast pacing and a $5 wager. This is a player cut, separate from penetration.
 
-**Buttons:** Grey moves the cut; Blue accepts. Hold Grey opens the menu.
+**Buttons:** Grey moves the cut; Blue accepts. At the opening cut, hold Grey to switch between 100% and 10% volume, or hold Blue to choose the deck count.
 
 **Use:** Move directly into the session without a buy-in setup sequence.
 
@@ -53,7 +53,7 @@ The cut marker is positioned on the shuffled stack. The new-session defaults rem
 
 The notice confirms that one unseen burn card is excluded from the visible count. It does not reveal its face.
 
-**Buttons:** Blue deals immediately; otherwise the paced notice ends automatically. Hold Grey opens the menu.
+**Buttons:** Blue confirms the notice and deals; the notice waits until you confirm. Hold Grey opens the menu.
 
 **Use:** Distinguish the burn notice from the next-hand decision state.
 
@@ -190,7 +190,7 @@ A short reason explains why an operation was refused. This example requests card
 
 The refill is a deposit in the session ledger. It is not counted as gambling profit. It is available only at a suitable completed-round checkpoint.
 
-**Buttons:** Blue adds $1,000; hold Grey opens the menu.
+**Buttons:** Blue adds $1,000; hold Grey returns to the game.
 
 **Use:** Continue a virtual session while retaining accurate funding and net totals.
 
@@ -234,9 +234,9 @@ Mode and strategy are separate choices. Fresh installations select Hi-Lo, but tr
 
 **Modes:** Off keeps ordinary play quiet; Test reviews after the round; Coach pauses incorrect first choices before acting; Guide displays inline advice. Changing mode does not change the selected Basic/Hi-Lo policy or table rules.
 
-**Guide-mode table:** this separate real native frame shows the fresh Hi-Lo policy, advice and its Guide count display. Visible advice/counts are assistance; Off’s ordinary table remains quiet.
+**Guide-mode table:** the current layout shows a large legal move, hand/dealer context and short dealer-card rules. Specific cases come before **all others**; **Always** applies to the displayed hand and legal actions. Small digits distinguish 6 from 8. StickS3 groups RC and TC directly below BET. Visible advice/counts are assistance; Off’s ordinary table remains quiet. The example below shows the current StickS3 layout.
 
-[![Hi-Lo Guide table — synthetic example](media/guide.png)](media/screens/native/table-guide.png)
+[![Guide table — synthetic current native example](media/learning-0.12.23/sticks3/table-guide.png)](media/learning-0.12.23/sticks3/native/table-guide.png)
 
 ### Requested decision hint
 
@@ -246,7 +246,7 @@ Mode and strategy are separate choices. Fresh installations select Hi-Lo, but tr
 
 The selected policy supplies an action and short explanation. Viewing it marks that decision assisted, even if the aid is later hidden.
 
-**Buttons:** Blue returns to Training; hold Grey opens the unified menu.
+**Buttons:** Blue returns to Training; hold Grey returns directly to the game.
 
 **Use:** Ask for help explicitly rather than displaying continuous advice.
 
@@ -254,21 +254,23 @@ The selected policy supplies an action and short explanation. Viewing it marks t
 
 **Open:** Coach mode after an incorrect first choice.
 
-[![Coach mistake pause — synthetic native screen](media/screens/coach-check.png)](media/screens/native/coach-check.png)
+[![Coach mistake pause — synthetic current native screen](media/learning-0.12.23/sticks3/coach-check.png)](media/learning-0.12.23/sticks3/native/coach-check.png)
 
-Your original choice, recommended action and explanation appear before the move is carried out. The first answer has already been recorded and cannot be repaired by choosing the recommendation.
+The current screen puts the recommended move in large text above your original choice and a short dealer-card rule, with compact choice buttons. Counted rules include the saved RC and TC. The first answer has already been recorded and cannot be repaired by choosing the recommendation. The picture above shows the current layout.
 
 **Buttons:** Grey switches between Play my choice and Use best action; Blue continues.
 
 **Use:** Understand the policy disagreement while preserving first-answer evidence.
 
-### Automatic Test round review
+### After-round review
 
-**Open:** A settled round played in Test mode.
+**Open:** Automatically after a settled Test round with recorded decisions, or Blue from a settled Coach result with decisions to review.
 
 [![Automatic Test round review — synthetic native screen](media/screens/round-review.png)](media/screens/native/round-review.png)
 
-The summary separates correct, error and assisted decisions and shows the round net. Further pages review the original decisions. This screen is untimed.
+The Test summary separates correct, error and assisted decisions and shows the round net. Further pages review the original decisions. Coach leaves the result visible until Blue opens its decision review. Coach rules use the original hand, legal actions, rules and RC/TC snapshot; threshold text names the dealer card it applies to. Reviews are untimed.
+
+[![Coach decision review — synthetic current native screen](media/learning-0.12.23/sticks3/coach-review.png)](media/learning-0.12.23/sticks3/native/coach-review.png)
 
 **Buttons:** Grey advances the summary/decision pages; Blue returns to the table.
 
@@ -369,7 +371,7 @@ Running count, deck estimate and true-count conversion are separate exercises. C
 
 RC uses a signed entry, the deck estimate uses half-deck steps beside a reference stack, and TC conversion states its divisor. References are gated until grading; the current two-button editor has no dedicated Help row.
 
-**Buttons:** Grey decreases; Blue increases; both together submit once. Hold Grey cancels to the menu.
+**Buttons:** Grey decreases; Blue increases; both together submit once. Hold Grey cancels and returns to the game.
 
 **Use:** Commit one original answer at a stable visible-card checkpoint.
 
@@ -1079,7 +1081,7 @@ Display, Sound, Speed, deposit, independent count-display preference, optional r
 
 Brightness and Flip screen are separate options. Flip affects device/browser presentation; these gallery images retain logical native orientation.
 
-**Buttons:** Grey advances; Blue opens Brightness, toggles Flip or returns. Hold Grey returns to Settings.
+**Buttons:** Grey advances; Blue opens Brightness, toggles Flip or selects Back. Back returns to Settings; hold Grey returns directly to the game.
 
 **Use:** Adapt the display while retaining the same two-button navigation.
 
@@ -1091,7 +1093,7 @@ Brightness and Flip screen are separate options. Flip affects device/browser pre
 
 The editor displays a percentage and clamps the readable range at about 8–100%. It changes display level, not the native art or game logic.
 
-**Buttons:** Grey lowers; Blue raises in five-point steps. Hold Grey returns to Display.
+**Buttons:** Grey lowers; Blue raises in five-point steps. Hold Grey returns directly to the game.
 
 **Use:** Adjust the display without cycling training mode or navigating amount rows.
 
@@ -1103,7 +1105,7 @@ The editor displays a percentage and clamps the readable range at about 8–100%
 
 Master, 20% default volume, independent Menus/Cards/Results categories and named deal/win/menu tests are shown. Master mute preserves category and volume settings and silences auditions too.
 
-**Buttons:** Grey advances; Blue toggles/opens/auditions the row. Hold Grey returns to Settings.
+**Buttons:** Grey advances; Blue toggles/opens/auditions the row or selects Back. Back returns to Settings; hold Grey returns directly to the game.
 
 **Use:** Control feedback sources without marking a training answer assisted.
 
@@ -1122,7 +1124,7 @@ Master, 20% default volume, independent Menus/Cards/Results categories and named
 
 The editor provides one-point steps through 0–10%, then five-point steps up to 100%. Zero volume silences playback; auditions respect master mute and the selected level.
 
-**Buttons:** Grey lowers; Blue raises; hold Blue auditions a deal. Hold Grey returns to Sound.
+**Buttons:** Grey lowers; Blue raises; hold Blue auditions a deal. Hold Grey returns directly to the game.
 
 **Use:** Set a usable quiet level with immediate, advice-free feedback.
 
@@ -1132,9 +1134,9 @@ The editor provides one-point steps through 0–10%, then five-point steps up to
 
 [![Built-in control reference — synthetic native screen](media/screens/controls-00.png)](media/screens/native/controls-00.png)
 
-Six pages cover table taps, menu navigation, mode changes, count quizzes, opening shortcuts and chart navigation. Nested brightness/volume editors retain their own stated hold behavior.
+Six pages cover table taps, menu navigation, mode changes, count quizzes, opening shortcuts and chart navigation. Holding Grey from an editor, report or menu returns directly to the game; Back rows return one level.
 
-**Buttons:** Tap Grey for the next page. Tap Blue or hold Grey to return to Charts & guide.
+**Buttons:** Tap Grey for the next page. Tap Blue to return to Charts & guide, or hold Grey to return directly to the game.
 
 **Use:** Recover app-specific navigation quickly without a separate manual.
 
@@ -1179,15 +1181,15 @@ UNSAVED remains visible during the fresh independent session. Resume cannot be r
 
 ## Reproducing and auditing this gallery
 
-Run from the project root with a native Rust toolchain and Python/Pillow installed:
+For fresh Guide and Coach fixtures, run from the project root with a native Rust toolchain:
 
 ```sh
-python3 tools/publication_screens.py
+cargo run --offline --locked --release --features validation --example guide_chart_screens -- /tmp/blackjack-guide-captures
 ```
 
-The helper runs `cargo run --offline --locked --release --features validation --example publication_screens`, stores intermediate PPM frames under `work/`, and writes this guide plus `docs/media`. It uses only public App controls/state and existing fixed public validation cases. Recovery examples use the existing draw-only helpers. It never opens USB, loads a save or imports private recovery data.
+The example writes native PPM frames for both displays from synthetic hands using the real App and renderers. It checks expected actions and that rendering preserves game finances and RNG. Convert selected frames to PNG for publication; it never opens USB, loads a save or imports private recovery data.
 
-The generator checks all 65 current `View` variants against the actual captured public view names and this caption catalogue. It verifies 240×135 originals, exact 3× PNG replication, GIF frames derived from the real captures and unchanged runtime/source assets during rendering.
+The older `tools/publication_screens.py` generated the broad gallery and its capture-time 65-screen inventory. It also rewrites this document from its historical caption catalogue, so use selective image conversion when refreshing individual examples. Retain exact native pixels; enlarged Stick previews use 3× nearest-neighbor scaling.
 
 - [Complete screen inventory](media/screen-inventory.json)
 - [Frame provenance, synthetic seeds and image hashes](media/screen-manifest.json)

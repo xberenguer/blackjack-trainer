@@ -778,7 +778,7 @@ impl Engine {
                 .all(|h| h.bet >= 0 && h.count() <= 22)
     }
     /// Deterministic diagnostics hash; contains no card identity accessor for UI/advice.
-    #[cfg(feature = "validation")]
+    #[cfg(any(test, feature = "validation"))]
     pub fn diagnostic_shoe_hash(&self) -> u64 {
         self.shoe[..self.total_cards()]
             .iter()

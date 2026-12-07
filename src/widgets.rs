@@ -136,6 +136,15 @@ impl Widgets<'_> {
         self.row_at((8, y, 224), text, selected, enabled);
     }
 
+    pub(crate) fn coach_choice(&mut self, x: i32, text: &str, selected: bool) {
+        let size=menu_text_size(&["Use best action","Play my choice"],14,96,11);
+        let label=menu_label(text);
+        self.frame.round_rect((x,105,108,14),if selected {SELECT}else{PANEL},
+            if selected {GOLD}else{LINE},if selected {2}else{1});
+        self.label((x+54,105+(14-text_height(label.as_str(),size,true))/2),label.as_str(),
+            TextStyle {size,bold:true,color:if selected {GOLD}else{WHITE},align:Align::Center});
+    }
+
     pub fn row_at(
         &mut self,
         (x, y, width): (i32, i32, i32),

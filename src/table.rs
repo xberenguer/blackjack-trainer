@@ -4,7 +4,7 @@ use crate::{
     canvas::{Canvas, rgb},
     cards::Outcome,
     counting::Tracker,
-    deviations::{self, Count, Threshold},
+    deviations::{self, Count},
     engine::{Action, Engine, Phase},
     guide,
     render::{Align, Renderer, TextStyle, text_height, text_width},
@@ -14,6 +14,7 @@ use crate::{
 use core::fmt::Write;
 const GOLD: u16 = rgb(255, 255, 0);
 const WHITE: u16 = rgb(255, 255, 255);
+const SECONDARY: u16 = rgb(164, 164, 164);
 const MUTED: u16 = rgb(168, 155, 193);
 const DARK: u16 = rgb(11, 8, 36);
 const LINE: u16 = rgb(61, 49, 98);
@@ -25,18 +26,27 @@ pub struct Reveal {
     pub progress: u8,
     pub bankroll: i64,
 }
+/// A publicly shown split draw, while the Engine may already be on the next hand.
+/// Presentation only: never used to draw, decide or settle a hand.
 #[derive(Clone, Copy)]
-pub struct Options {
+pub struct PlayerReveal<'a> {
+    pub hand_index: usize,
+    pub hand: &'a crate::cards::Hand,
+}
+#[derive(Clone, Copy)]
+pub struct Options<'a> {
     pub mode: Mode,
     pub policy: Policy,
     pub normal_counter: u8,
     pub guide_counter: u8,
     pub reveal: Option<Reveal>,
+    pub player_reveal: Option<PlayerReveal<'a>>,
     pub result_hand: usize,
+    pub coach_review: bool,
     pub insurance_yes: bool,
     pub toast: Option<Mode>,
 }
-impl Default for Options {
+impl Default for Options<'_> {
     fn default() -> Self {
         Self {
             mode: Mode::Off,
@@ -44,7 +54,9 @@ impl Default for Options {
             normal_counter: 0,
             guide_counter: 2,
             reveal: None,
+            player_reveal: None,
             result_hand: 0,
+            coach_review: false,
             insurance_yes: false,
             toast: None,
         }
@@ -76,6 +88,8 @@ impl Painter<'_> {
             self.label((141, 103), mode.name(), 11, GOLD, true, Align::Center);
         }
     }
+    // Keep repeated label setup out of the small-display rendering paths.
+    #[inline(never)]
     fn label(&mut self, p: (i32, i32), s: &str, size: u8, color: u16, bold: bool, align: Align) {
         self.render.text(
             self.frame,
@@ -126,7 +140,7 @@ impl Painter<'_> {
             );
         }
     }
-    fn count(&mut self, g: &Engine, t: &Tracker, o: Options, exposure: &mut Exposure) {
+    fn count(&mut self, g: &Engine, t: &Tracker, o: Options, exposure: &mut Exposure, y: i32) {
         let display = if o.mode == Mode::Guide {
             o.guide_counter
         } else {
@@ -137,25 +151,26 @@ impl Painter<'_> {
         }
         exposure.count_aids |= if display == 2 { 7 } else { 1 };
         let mut text = Text::<48>::new();
+        let _ = write!(text, "RC{:+}", t.running_count());
         if display == 2 {
             if let Some(tc) = t.true_count((g.total_cards() - g.position) as u16) {
-                let _ = write!(text, "RC{:+} TC{:+.1}", t.running_count(), tc);
-            } else {
-                let _ = write!(text, "RC{:+} TC --", t.running_count());
-            }
-        } else {
-            let _ = write!(text, "RC{:+}", t.running_count());
+                if o.mode == Mode::Guide {
+                    let _ = write!(text, " TC{:+}", t.running_count() as i32 * 52 / (g.total_cards() - g.position) as i32);
+                } else {
+                    let _ = write!(text, " TC{:+.1}", tc);
+                }
+            } else { let _ = text.write_str(" TC --"); }
         }
-        let mut size = 10;
-        let minimum_size = if g.phase == Phase::Insurance { 7 } else { 8 };
-        while size > minimum_size && text_width(text.as_str(), size, true) > 77 {
-            size -= 1
-        }
-        self.label((237, 22), text.as_str(), size, MUTED, true, Align::Right);
+        let mut size = 11;
+        while size > 8 && crate::render::guide_text_width(text.as_str(), size) > 77 { size -= 1; }
+        let width = crate::render::guide_text_width(text.as_str(), size);
+        self.render.guide_text(self.frame, (237 - width, y), text.as_str(), size, MUTED);
         if o.reveal.is_none() && matches!(g.phase, Phase::Player | Phase::Insurance) {
             exposure.play_assisted = true
         }
     }
+    #[inline(never)]
+    #[cfg_attr(target_arch = "xtensa", optimize(size))]
     fn guide(
         &mut self,
         g: &Engine,
@@ -200,137 +215,92 @@ impl Painter<'_> {
         } else {
             None
         };
-        let counted = if insurance {
-            side.is_some()
-        } else {
-            advice.integer_true_count.is_some()
-        };
-        let (left, head, action, reason) = if insurance {
-            // Separate advice from the unchanged right-column insurance UI.
-            // Dealer upcard/hole finish at x75; all text ends before x154.
-            (82, 1, 13, 29)
-        } else {
-            (164, 76, 87, 105)
-        };
-        self.label(
-            (left, head),
-            if g.rules.decks == 1 && o.policy == Policy::HiLo {
-                "1D BASIC MOVE"
-            } else if insurance {
-                if counted {
-                    "HI-LO ADVICE"
-                } else {
-                    "BASIC ADVICE"
-                }
-            } else if counted {
-                "HI-LO MOVE"
-            } else {
-                "BASIC MOVE"
-            },
-            9,
-            MUTED,
-            true,
-            Align::Left,
-        );
-        let best = if insurance {
-            if side == Some(true) {
-                "INSURE"
-            } else {
-                "DECLINE"
+        if !insurance {
+            let row=if o.policy==Policy::HiLo {
+                let Some((counted,aids))=guide::counted_chart_row(h,up,g.legal_mask(),g.rules,count) else{return;};
+                exposure.count_aids|=aids;counted
+            }else{
+                let Some(basic_row)=guide::chart_row(h,up,g.legal_mask(),g.rules) else{return;};
+                basic_row
+            };
+            let mut text = Text::<64>::new();
+            // The recommendation owns the right column. Teach the chart in
+            // the unused strip beside the dealer, away from the large action.
+            if g.hand_count > 1 {
+                let _ = write!(text, "HAND {}/{}", g.active + 1, g.hand_count);
+                self.label((82, if o.guide_counter != 0 { 25 } else { 1 }), text.as_str(), 9, SECONDARY, false, Align::Left);
             }
-        } else {
-            action_name(advice.play.unwrap().best)
-        };
-        let mut size = 14;
-        while size > 10 && text_width(best, size, true) > if insurance { 71 } else { 75 } {
-            size -= 1
+            let mut hand_context=Text::<32>::new();
+            if o.policy==Policy::HiLo && o.guide_counter==2 {
+                match row.kind {
+                    guide::RowKind::Hard(n)=>{let _=write!(hand_context,"HARD {n}");}
+                    guide::RowKind::Soft(n)=>{let _=write!(hand_context,"SOFT {n}");}
+                    guide::RowKind::Pair(11)=>{let _=hand_context.write_str("PAIR As");}
+                    guide::RowKind::Pair(n)=>{let _=write!(hand_context,"PAIR {n}s");}
+                }
+                if let Some(tc)=count.integer_true_count(g.rules) {let _=write!(hand_context," TC{:+}",tc);}
+                if crate::render::guide_text_width(hand_context.as_str(),9)>75 {hand_context.clear();let _=hand_context.write_str(row.context().as_str());}
+            } else {let _=hand_context.write_str(row.context().as_str());}
+            self.render.guide_text(self.frame,(164,56),hand_context.as_str(),9,SECONDARY);
+            let best = action_name(advice.play.unwrap().best);
+            // Surrender is available only on the original two-card hand.
+            // Its longer word can use the otherwise empty space beside that pair.
+            let wide = advice.play.unwrap().best == Action::Surrender && h.count() == 2;
+            let left = if wide { 120 } else { 164 };
+            let width = if wide { 119 } else { 75 };
+            let mut px = 24;
+            while px > 10 && text_width(best, px, true) > width { px -= 1; }
+            self.label((left, 70), best, px, GOLD, true, Align::Left);
+            let width=if h.count()==2 {119} else {75};
+            let (mut tips,active_mask)=row.learning_lines(advice.play.unwrap().best,width);
+            let note=row.availability_note(h,g.rules);
+            let n=tips.iter().filter(|t|!t.as_str().is_empty()).count();
+            if n<4 {
+                if let Some(note)=note {let _=tips[n].write_str(note);}
+                else if g.rules.decks==1 && o.policy==Policy::HiLo {let _=tips[n].write_str("1D: BASIC ONLY");}
+            }
+            let rows=tips.iter().filter(|t|!t.as_str().is_empty()).count();
+            let mut px=if rows>=5 {9}else{10};
+            while px>9 && tips.iter().any(|s|crate::render::guide_text_width(s.as_str(),px)>width) {px-=1;}
+            let widest=tips.iter().map(|t|crate::render::guide_text_width(t.as_str(),px)).max().unwrap_or(0);
+            let x=164.min(239-widest);
+            let (top,pitch)=if rows>=5 {(90,9)}else if rows==4 {(96,10)}else{(99,12)};
+            for(i,t)in tips.iter().enumerate(){
+                if !t.as_str().is_empty(){self.render.guide_text(self.frame,(x,top+i as i32*pitch),t.as_str(),px,if active_mask & (1<<i)!=0 {GOLD}else{SECONDARY});}
+            }
+            if h.count()>6 {
+                text.clear();let _=write!(text,"TOTAL {}",h.total());
+                self.label((82,if o.guide_counter != 0 { if g.hand_count > 1 { 38 } else { 25 } } else if g.hand_count>1 {14}else{1}),text.as_str(),10,WHITE,false,Align::Left);
+            }
+            return;
         }
-        self.label((left, action), best, size, GOLD, true, Align::Left);
+        // Insurance keeps its full-size choices and its separate advice strip.
+        let counted = side.is_some();
+        // Keep the original prompt, money and count HUD independent of advice.
+        // Dealer cards finish at x75; this strip ends before the right column.
+        self.label((82, 1), if g.rules.decks == 1 && o.policy == Policy::HiLo {
+            "1D BASIC MOVE"
+        } else if counted { "HI-LO ADVICE" } else { "BASIC ADVICE" },
+            9, MUTED, true, Align::Left);
+        self.label((82, 13), if side == Some(true) { "INSURE" } else { "DECLINE" },
+            14, GOLD, true, Align::Left);
         let mut text = Text::<128>::new();
-        let why = if counted && insurance {
+        let why = if counted {
             exposure.count_aids |= 4;
             let tc = count.integer_true_count(g.rules).unwrap();
             if tc >= 3 && !affordable {
                 let _ = write!(text, "Not funded\nNeed {}", Cash(g.hands[0].bet / 2, false));
             } else {
-                let _ = write!(
-                    text,
-                    "TC{:+} {} +3\n{}",
-                    tc,
+                let _ = write!(text, "TC{:+} {} +3\n{}", tc,
                     if side == Some(true) { ">=" } else { "<" },
-                    if side == Some(true) {
-                        "Index reached"
-                    } else {
-                        "Index not met"
-                    }
-                );
+                    if side == Some(true) { "Index reached" } else { "Index not met" });
             }
             text.as_str()
-        } else if let Some(change) = advice.change {
-            match change.threshold {
-                Threshold::PositiveRunning | Threshold::NegativeRunning => {
-                    exposure.count_aids |= 1;
-                    let _ = write!(
-                        text,
-                        "RC{:+}\nRC {} 0\n{}",
-                        t.running_count(),
-                        if change.threshold == Threshold::PositiveRunning {
-                            ">"
-                        } else {
-                            "<"
-                        },
-                        if change.reached {
-                            "Index reached"
-                        } else {
-                            "Index not met"
-                        }
-                    );
-                }
-                Threshold::AtLeast(n) | Threshold::AtMost(n) => {
-                    exposure.count_aids |= 4;
-                    let _ = write!(
-                        text,
-                        "TC{:+} trunc\nTC {} {:+}\n{}",
-                        advice.integer_true_count.unwrap(),
-                        if matches!(change.threshold, Threshold::AtLeast(_)) {
-                            ">="
-                        } else {
-                            "<="
-                        },
-                        n,
-                        if change.reached {
-                            "Index reached"
-                        } else {
-                            "Index not met"
-                        }
-                    );
-                }
-            }
-            text.as_str()
-        } else if insurance {
-            "Basic policy:\nno side bet"
-        } else {
-            guide::short_reason(h, up, advice.play.unwrap())
-        };
-        for (i, line) in why
-            .split('\n')
-            .take(if insurance { 2 } else { 3 })
-            .enumerate()
-        {
-            let mut size = if insurance { 9 } else { 10 };
-            if insurance {
-                while size > 7 && text_width(line, size, false) > 71 {
-                    size -= 1;
-                }
-            }
-            self.label(
-                (left, reason + i as i32 * 10),
-                line,
-                size,
-                WHITE,
-                false,
-                Align::Left,
-            );
+        } else { "Basic policy:\nno side bet" };
+        for (i, line) in why.split('\n').take(2).enumerate() {
+            let mut size = 9;
+            while size > 7 && text_width(line, size, false) > 71 { size -= 1; }
+            self.label((82, 29 + i as i32 * 10), line, size, WHITE, false, Align::Left);
         }
     }
 }
@@ -368,8 +338,10 @@ pub fn draw(
         o.normal_counter = 0;
         o.guide_counter = 0;
     }
-    tracker.ensure_shoe(g.rules.decks, g.shoe_number);
-    if g.uses_extended_shoe() && o.reveal.is_none() {
+    let player_draw = o.player_reveal.is_some();
+    let chart_guide = o.mode == Mode::Guide && g.phase == Phase::Player && !player_draw && o.reveal.is_none() && o.toast.is_none();
+    if !player_draw { tracker.ensure_shoe(g.rules.decks, g.shoe_number); }
+    if g.uses_extended_shoe() && o.reveal.is_none() && !player_draw {
         g.observe_exposed(tracker);
     }
     let mut exposure = Exposure::default();
@@ -379,7 +351,10 @@ pub fn draw(
     let _ = write!(
         text,
         "{}",
-        Cash(o.reveal.map_or(g.bankroll, |r| r.bankroll), false)
+        Cash(o.reveal.map_or_else(
+            || if player_draw && g.phase == Phase::Result { g.bankroll - g.round_return } else { g.bankroll },
+            |r| r.bankroll,
+        ), false)
     );
     let mut size = 24;
     let minimum_size = if g.phase == Phase::Insurance { 7 } else { 10 };
@@ -387,13 +362,14 @@ pub fn draw(
         size -= 1
     }
     p.label((237, 1), text.as_str(), size, GOLD, true, Align::Right);
-    let show = if g.phase == Phase::Player {
-        g.active
-    } else {
-        o.result_hand
-    }
+    let show = o.player_reveal.map_or_else(
+        || if g.phase == Phase::Player { g.active } else { o.result_hand },
+        |r| r.hand_index,
+    )
     .min(g.hand_count.saturating_sub(1));
-    let bet = if g.phase == Phase::Result && g.hand_count > 0 {
+    let bet = if let Some(r) = o.player_reveal {
+        r.hand.bet
+    } else if g.phase == Phase::Result && g.hand_count > 0 {
         g.hands[show].bet
     } else if g.between_rounds() {
         g.selected_bet
@@ -408,21 +384,17 @@ pub fn draw(
     while size > 10 && text_width(text.as_str(), size, true) > 77 {
         size -= 1
     }
-    let counter = if o.mode == Mode::Guide {
-        o.guide_counter
-    } else {
-        o.normal_counter
-    };
     p.label(
-        (237, if counter != 0 { 35 } else { 31 }),
+        (237, 24),
         text.as_str(),
         size,
         WHITE,
         true,
         Align::Right,
     );
+    let count_y=(24+text_height(text.as_str(),size,true)+2).min(43);
     if g.hand_count == 0 {
-        p.count(g, tracker, o, &mut exposure);
+        p.count(g, tracker, o, &mut exposure, count_y);
         p.label(
             (80, 55),
             if g.bankroll < g.rules.minimum {
@@ -460,7 +432,7 @@ pub fn draw(
         p.toast(o.toast);
         return exposure;
     }
-    let show_hole = g.hole_visible && o.reveal.is_none();
+    let show_hole = g.hole_visible && o.reveal.is_none() && !player_draw;
     let dealer_visible = if let Some(r) = o.reveal {
         if r.progress >= 4 {
             2
@@ -476,12 +448,7 @@ pub fn draw(
     };
     let ds = dealer_visible.saturating_sub(6);
     let dc = dealer_visible - ds;
-    let step = match dc {
-        0..=3 => 37,
-        4 => 30,
-        5 => 26,
-        _ => 23,
-    };
+    let step = match dc { 0..=3 => 37, 4 => 30, 5 => 26, _ => 23 };
     for i in ds..dealer_visible {
         let hidden = i == 1 && !show_hole;
         p.render.card(
@@ -494,11 +461,11 @@ pub fn draw(
             },
             true,
         );
-        if !hidden && !g.uses_extended_shoe() {
+        if !hidden && !g.uses_extended_shoe() && !player_draw {
             tracker.observe(g.dealer.positions()[i], g.dealer.cards()[i]);
         }
     }
-    let h = &g.hands[show];
+    let h = o.player_reveal.map_or(&g.hands[show], |r| r.hand);
     let visible = if let Some(r) = o.reveal {
         if r.progress >= 3 {
             2
@@ -526,25 +493,26 @@ pub fn draw(
             Some(h.cards()[i]),
             false,
         );
-        if !g.uses_extended_shoe() {
+        if !g.uses_extended_shoe() && !player_draw {
             tracker.observe(h.positions()[i], h.cards()[i]);
         }
     }
-    p.count(g, tracker, o, &mut exposure);
-    if g.hand_count > 1 {
+    if !player_draw { p.count(g, tracker, o, &mut exposure, count_y); }
+
+    if g.hand_count > 1 && !chart_guide {
         text.clear();
         let _ = write!(text, "HAND {}/{}", show + 1, g.hand_count);
         p.label(
-            (164, if g.phase == Phase::Result { 55 } else { 58 }),
-            text.as_str(), if g.phase == Phase::Result { 11 } else { 13 },
+            (164, if g.phase == Phase::Result && !player_draw { 55 } else { 58 }),
+            text.as_str(), if g.phase == Phase::Result && !player_draw { 11 } else { 13 },
             GOLD, true, Align::Left,
         );
-    } else if start > 0 {
+    } else if start > 0 && !chart_guide {
         text.clear();
         let _ = write!(text, "+{} CARDS", start);
         p.label((164, 58), text.as_str(), 13, MUTED, false, Align::Left);
     }
-    if o.reveal.is_none() && g.phase == Phase::Result {
+    if o.reveal.is_none() && !player_draw && g.phase == Phase::Result {
         let outcome = if h.outcome == Outcome::Blackjack {
             if g.rules.blackjack_numerator == 6 {
                 "BJ 6:5"
@@ -558,7 +526,7 @@ pub fn draw(
         };
         p.label(
             (237, 70),
-            if g.hand_count > 1 { "GREY:HAND BLUE:DEAL" } else { "GREY:BET BLUE:DEAL" },
+            if o.coach_review { "BLUE:REVIEW" } else if g.hand_count > 1 { "GREY:HAND BLUE:DEAL" } else { "GREY:BET BLUE:DEAL" },
             7, MUTED, false, Align::Right,
         );
         let hand_net = h.returned - h.bet;
@@ -606,7 +574,13 @@ pub fn draw(
             p.label((237, if split { 115 } else { 111 }), text.as_str(), px, MUTED, false, Align::Right);
         }
     }
-    if o.reveal.is_some() {
+    if player_draw {
+        let status = if h.total() > 21 { "BUST" } else if h.doubled { "DOUBLE" } else if h.total() == 21 { "21" } else { "DRAW" };
+        p.label((202, 82), status, 16, if h.total() > 21 { RED } else { GOLD }, true, Align::Center);
+        text.clear();
+        let _ = write!(text, "TOTAL {}", h.total());
+        p.label((202, 107), text.as_str(), 12, WHITE, true, Align::Center);
+    } else if o.reveal.is_some() {
         p.label((202, 100), "DEALING", 14, GOLD, true, Align::Center);
     } else {
         match g.phase {

@@ -7,9 +7,18 @@ use stardust_blackjack::{
 #[path = "support/navigation.rs"]
 mod navigation;
 
-const BACK: Event = Event::Hold(Key::Grey);
+const RETURN_GAME: Event = Event::Hold(Key::Grey);
 const PREVIOUS_PAGE: Event = Event::Tap(Key::Grey);
 const NEXT_PAGE: Event = Event::Tap(Key::Blue);
+
+fn return_to_burn_without_changing_the_game(app: &mut App) {
+    let before = (app.game.rules, app.game.rng, app.game.position, app.game.bankroll,
+        app.game.rounds, app.game.phase, app.training.mode);
+    app.event(RETURN_GAME);
+    assert_eq!(app.view_name(), "Burn");
+    assert_eq!((app.game.rules, app.game.rng, app.game.position, app.game.bankroll,
+        app.game.rounds, app.game.phase, app.training.mode), before);
+}
 
 #[test]
 fn controls_pages_wrap_and_return_to_help_on_both_displays() {
@@ -55,11 +64,7 @@ fn controls_pages_wrap_and_return_to_help_on_both_displays() {
                     ("Reference", "Controls")
                 );
                 app.event(NEXT_PAGE);
-                app.event(BACK);
-                assert_eq!(
-                    (app.view_name(), app.menu_item()),
-                    ("Reference", "Controls")
-                );
+                return_to_burn_without_changing_the_game(&mut app);
                 assert_eq!(
                     before,
                     (
@@ -125,11 +130,7 @@ fn whole_chart_starts_at_current_rules_and_browses_fifteen_read_only_charts() {
                 app.event(Event::Hold(Key::Blue));
                 assert_eq!(app.view_name(), "FullStrategyChart");
                 assert_eq!(app.training.mode, mode);
-                app.event(BACK);
-                assert_eq!(
-                    (app.view_name(), app.menu_item()),
-                    ("Reference", "Strategy charts")
-                );
+                return_to_burn_without_changing_the_game(&mut app);
                 assert_eq!(
                     original,
                     (
@@ -175,7 +176,7 @@ fn opening_blue_hold_selects_decks_without_consuming_the_cut() {
                 assert_eq!(app.view_name(), "OpeningDecks");
                 assert_eq!(app.game.position, 0);
                 app.event(PREVIOUS_PAGE);
-                app.event(BACK);
+                app.event(RETURN_GAME);
                 assert_eq!(app.view_name(), "Cut");
                 assert_eq!(app.game.rules, rules);
                 assert_eq!(app.game.shoe_number, opening_shoe);
@@ -234,14 +235,17 @@ fn reference_shortcuts_page_in_both_directions_without_advancing_the_shoe() {
                     app.event(NEXT_PAGE);
                     app.render();
                     assert_eq!(app.frame.pixels, first);
-                    app.event(BACK);
+                    return_to_burn_without_changing_the_game(&mut app);
+                    navigation::path(&mut app, &["Charts & guide"]);
+                    navigation::focus(&mut app, topic);
                     assert_eq!((app.view_name(), app.menu_item()), ("Reference", topic));
                 }
-                app.event(BACK);
+                navigation::choose(&mut app, "Back");
                 assert_eq!(
                     (app.view_name(), app.menu_item()),
                     ("Menu", "Charts & guide")
                 );
+                return_to_burn_without_changing_the_game(&mut app);
                 assert_eq!(
                     origin,
                     (app.game.position, app.game.rounds, app.game.bankroll)
@@ -314,8 +318,8 @@ fn dual_boot_menu_requires_device_capability_and_waits_for_verified_save() {
     assert_eq!(app.take_dual_boot_request(), Some(0));
     assert_eq!(app.take_dual_boot_request(), None);
     app.finish_dual_boot_request(false);
-    app.event(BACK);
-    navigation::choose(&mut app, "Dual boot");
+    return_to_burn_without_changing_the_game(&mut app);
+    navigation::path(&mut app, &["Settings", "Dual boot"]);
     assert_eq!(app.menu_item(), "Start Phoenix Link");
     app.event(PREVIOUS_PAGE);
     app.event(PREVIOUS_PAGE);
@@ -324,8 +328,8 @@ fn dual_boot_menu_requires_device_capability_and_waits_for_verified_save() {
     app.event(NEXT_PAGE);
     assert_eq!(app.take_dual_boot_request(), Some(1));
     app.finish_dual_boot_request(true);
-    app.event(BACK);
-    navigation::choose(&mut app, "Dual boot");
+    return_to_burn_without_changing_the_game(&mut app);
+    navigation::path(&mut app, &["Settings", "Dual boot"]);
     assert_eq!(app.menu_item(), "Start Blackjack");
     assert_eq!(app.save(), settings_before);
     app.set_dual_boot_preference(None);
@@ -409,15 +413,18 @@ fn simulation_inputs_preserve_live_play_and_keep_graph_actions_separate() {
         app.simulation_draft().rules.profile,
         original_draft.rules.profile
     );
-    app.event(BACK);
-    app.event(BACK);
-    app.event(BACK);
+    navigation::choose(&mut app, "Back");
+    navigation::choose(&mut app, "Back");
+    navigation::choose(&mut app, "Back to graph");
+    assert_eq!(app.view_name(), "LongRunEv");
+    app.event(Event::Hold(Key::Blue));
     assert_eq!(app.view_name(), "LongRunEvSetup");
-    assert_eq!(app.menu_item(), "Understand results");
-    app.event(BACK);
+    assert_eq!(app.menu_item(), "Back to graph", "Graph reopens the Compare menu at its retained selection");
+    navigation::choose(&mut app, "Back to graph");
     assert_eq!(app.view_name(), "LongRunEv");
     app.render();
     assert_eq!(app.frame.pixels, original);
+    return_to_burn_without_changing_the_game(&mut app);
     assert_eq!(
         live,
         (
@@ -501,11 +508,7 @@ fn zoom_windows_keep_the_selected_rules_shoe_and_training_mode() {
                     );
                     app.event(NEXT_PAGE);
                 }
-                app.event(BACK);
-                assert_eq!(
-                    (app.view_name(), app.menu_item()),
-                    ("Reference", "Strategy charts")
-                );
+                return_to_burn_without_changing_the_game(&mut app);
             }
         })
         .unwrap()
@@ -548,7 +551,9 @@ fn guide_topics_wrap_locally_and_return_to_the_opened_topic() {
             } else {
                 assert!(frames.len() > 1);
             }
-            app.event(BACK);
+            return_to_burn_without_changing_the_game(&mut app);
+            navigation::path(&mut app, &["Charts & guide"]);
+            navigation::focus(&mut app, label);
             assert_eq!((app.view_name(), app.menu_item()), ("Reference", label));
         }
     }
@@ -627,11 +632,7 @@ fn chart_lessons_are_read_only_and_open_the_matching_overview() {
                         app.training.mode
                     )
                 );
-                app.event(BACK);
-                assert_eq!(
-                    (app.view_name(), app.menu_item()),
-                    ("Reference", "Strategy charts")
-                );
+                return_to_burn_without_changing_the_game(&mut app);
             }
         })
         .unwrap()
@@ -682,11 +683,12 @@ fn simulation_guide_pages_wrap_and_preserve_the_selected_report() {
                     (app.view_name(), app.menu_item()),
                     ("LongRunEvSetup", "Bankroll & risk")
                 );
-                app.event(BACK);
-                app.event(BACK);
+                navigation::choose(&mut app, "Back to graph");
                 app.render();
                 assert_eq!(app.frame.pixels, report);
-                app.event(BACK);
+                return_to_burn_without_changing_the_game(&mut app);
+                navigation::path(&mut app, &["Charts & guide"]);
+                navigation::focus(&mut app, "Expected results");
                 assert_eq!(
                     (app.view_name(), app.menu_item()),
                     ("Reference", "Expected results")

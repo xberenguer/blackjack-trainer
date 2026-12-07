@@ -108,6 +108,11 @@ impl Flow {
         let observed = self.app.tracker.observed_count();
         for (at, &index) in indices.iter().enumerate() {
             assert!(self.app.is_busy());
+            assert_eq!(self.renderer.info.seat_cards, 0,
+                "your split draw remains on the normal table, not a duplicate tablemate strip");
+            assert!(!self.renderer.info.count_visible);
+            assert!(!self.renderer.info.guide,
+                "advice for an already-advanced future hand must wait for its turn");
             assert_eq!(
                 self.renderer.info.player_cards as usize,
                 self.app.game.hands[index].count(),
@@ -221,11 +226,51 @@ fn split_and_both_doubles_show_each_new_face_before_the_next_turn_or_dealer() {
                 }
                 f.quiet();
                 assert_eq!(engine_key(&f.app.game), engine_key(&expected));
+                assert_eq!(f.app.result_hand, 1,
+                    "the last played hand remains visible through dealer and settlement");
                 assert_eq!(f.app.session_analysis.summary().rounds, 1);
                 assert_eq!(
                     f.app.session_analysis.summary().net,
                     i128::from(f.app.game.round_net)
                 );
+            }
+        }
+    });
+}
+
+#[test]
+fn hit_and_stand_handoffs_keep_the_last_hand_and_never_flash_the_old_first_hand() {
+    run(|| {
+        for round in [false, true] {
+            for fast in [false, true] {
+                for hit in [false, true] {
+                    let mut f = Flow::new(10, round, fast);
+                    f.start();
+                    f.action("SPLIT");
+                    f.reveal(&[0]);
+                    let before = f.positions();
+                    f.tap(if hit { 2 } else { 1 });
+                    let faces = f.new_faces(&before);
+                    assert_eq!(faces, if hit { vec![0, 1] } else { vec![1] });
+                    f.reveal(&faces);
+                    assert_eq!(f.app.game.active, 1);
+                    let before = f.positions();
+                    f.tap(if hit { 2 } else { 1 });
+                    let faces = f.new_faces(&before);
+                    if hit { f.reveal(&faces); }
+                    assert_eq!(f.app.result_hand, 1);
+                    while f.app.is_busy() {
+                        f.tick(25);
+                        assert_eq!(f.app.result_hand, 1);
+                    }
+                    assert_eq!(f.app.game.phase, Phase::Result);
+                    assert_eq!(f.app.result_hand, 1);
+                    let state = engine_key(&f.app.game);
+                    f.tap(2);
+                    assert_eq!(f.app.result_hand, 0, "GREY still reviews the other hand");
+                    assert_eq!(engine_key(&f.app.game), state);
+                    assert_eq!(f.app.session_analysis.summary().rounds, 1);
+                }
             }
         }
     });

@@ -256,6 +256,7 @@ pub(crate) fn draw(a: &mut App) -> bool {
     if a.view == View::Table
         && a.other_reveal_len != 0
         && let Some(reveal) = a.other_reveals[a.other_reveal_at as usize]
+        && reveal.seat != a.game.player_seat
     {
         let mut w = Widgets {
             frame: &mut a.frame,

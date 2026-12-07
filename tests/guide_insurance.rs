@@ -125,13 +125,14 @@ fn insurance_advice_never_changes_header_count_or_hidden_hole_pixels() {
         let (mut g, t) = insurance_fixture::fixture(true, true);
         g.bankroll = money;
         let off_options = Options {
+            mode: Mode::Guide,
             normal_counter: 2,
-            policy: Policy::HiLo,
+            policy: Policy::Basic,
             ..Options::default()
         };
         let (off, _, _) = frame(&g, &t, off_options);
         let options = Options {
-            mode: Mode::Guide,
+            policy: Policy::HiLo,
             ..off_options
         };
         let (original, counted, _) = frame(&g, &t, options);
@@ -166,8 +167,9 @@ fn extreme_count_text_and_large_money_stay_outside_the_advice_panel() {
         tracker.observe(position, Card::from_id((position % 5) as u8).unwrap());
     }
     let off = Options {
+        mode: Mode::Guide,
         normal_counter: 2,
-        policy: Policy::HiLo,
+        policy: Policy::Basic,
         ..Options::default()
     };
     let (a, _, _) = frame(&g, &tracker, off);
@@ -175,7 +177,7 @@ fn extreme_count_text_and_large_money_stay_outside_the_advice_panel() {
         &g,
         &tracker,
         Options {
-            mode: Mode::Guide,
+            policy: Policy::HiLo,
             ..off
         },
     );

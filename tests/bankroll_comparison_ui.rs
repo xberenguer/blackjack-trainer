@@ -8,6 +8,8 @@ use stardust_blackjack::{
     simulation_runtime::{Command, Origin, Runtime},
     simulation_ui::{ChartReport, Field, Menu},
 };
+#[path = "support/navigation.rs"]
+mod navigation;
 
 const NEXT: Event = Event::Tap(Key::Grey);
 const SELECT: Event = Event::Tap(Key::Blue);
@@ -27,8 +29,21 @@ fn choose(app: &mut App, wanted: &str) {
 
 fn actions(app: &mut App) {
     app.event(ACTIONS);
-    while app.view_name() == "LongRunEvSetup" && app.simulation.menu != Menu::Actions {
+    if app.view_name() != "LongRunEvSetup" || app.simulation.menu != Menu::Actions {
+        let metadata_key = |m: stardust_blackjack::simulation_ui::Metadata|
+            (m.config, m.origin, m.completed_sessions, m.actual_rounds, m.stopped_sessions,
+                m.point_count, m.selected, m.endpoint, m.window);
+        let before = (app.simulation.metadata.map(metadata_key), app.simulation.draft, app.simulation.viewport,
+            app.simulation.command, app.simulation.recorded,
+            app.game.rng, app.game.position, app.game.bankroll, app.game.rounds);
         app.event(BACK);
+        assert_eq!(app.view_name(), "Burn");
+        navigation::path(app, &["Charts & guide", "Expected results"]);
+        app.event(ACTIONS);
+        assert_eq!((app.view_name(), app.simulation.menu), ("LongRunEvSetup", Menu::Actions));
+        assert_eq!((app.simulation.metadata.map(metadata_key), app.simulation.draft, app.simulation.viewport,
+            app.simulation.command, app.simulation.recorded,
+            app.game.rng, app.game.position, app.game.bankroll, app.game.rounds), before);
     }
 }
 
@@ -146,7 +161,8 @@ fn underlying_graph_starts_at_one_hundred_rounds_but_reopening_preserves_selecti
             let selected = runtime.origin();
             let report = *runtime.report();
             app.event(BACK);
-            choose(app, "Expected results");
+            assert_eq!(app.view_name(), "Burn");
+            navigation::path(app, &["Charts & guide", "Expected results"]);
             service(app, runtime);
             assert_eq!(runtime.origin(), selected);
             assert_eq!(*runtime.report(), report);
@@ -273,7 +289,7 @@ fn paired_graphs_cycle_both_bankrolls_and_lengths_on_both_devices_without_touchi
                         (app.simulation.menu, app.menu_item()),
                         (Menu::Compare, "Bankroll $1k vs $10k")
                     );
-                    app.event(BACK);
+                    actions(app);
                     choose(app, "Explore graph");
                     choose(app, "Inspect graph");
                     for _ in 0..runtime.report().point_count {
@@ -310,7 +326,7 @@ fn paired_graphs_cycle_both_bankrolls_and_lengths_on_both_devices_without_touchi
                     );
                     app.event(ACTIONS);
                     assert_eq!(app.simulation.menu, Menu::Explore);
-                    app.event(BACK);
+                    actions(app);
                     choose(app, "Compare & simulate");
                     choose(app, "Table & length");
                     choose(app, "Show this plan");
@@ -455,8 +471,8 @@ fn locks_survive_same_axis_domain_and_reset_on_pair_normal_or_empty_custom_trans
         service(app, runtime);
         let change = chart::YScale::Locked(chart::Bounds::new(-200_000, 400_000));
         assert_eq!(app.simulation.viewport.y_scale, change);
-        actions(app);
-        choose(app, "Explore graph");
+        app.event(ACTIONS);
+        assert_eq!(app.simulation.menu, Menu::Explore);
         choose(app, "Browse graphs");
         service(app, runtime);
         app.event(NEXT);

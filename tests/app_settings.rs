@@ -81,8 +81,9 @@ fn phoenix_volume_fine_range_clamps_and_audition_keeps_mode_mute_and_mask() {
     assert_eq!(a.audio_volume, 55);
     assert!(!a.sound_enabled);
     a.event(Event::Hold(Key::Grey));
-    assert_eq!(a.view_name(), "Sound");
-    assert_eq!(a.focus(), 1);
+    assert_eq!(a.view_name(), "Cut");
+    assert_eq!((a.training.mode, a.game.position, a.game.rounds, a.training.stats()), before);
+    sound(&mut a);
     nav::choose(&mut a, "Test sounds");
     nav::choose(&mut a, "Win");
     assert_eq!(a.pop_sound(), None);
@@ -141,12 +142,14 @@ fn settings_parent_order_display_steps_speed_toggle_and_add_chips_are_retained()
     }
     assert_eq!(a.brightness, 255);
     a.event(Event::Hold(Key::Grey));
-    assert_eq!(a.view_name(), "Display");
+    assert_eq!(a.view_name(), "Cut");
+    nav::path(&mut a, &["Settings", "Display"]);
     focus(&mut a, 1);
     a.event(BLUE);
     assert!(a.flipped);
-    a.event(Event::Hold(Key::Grey));
+    nav::choose(&mut a, "Back");
     assert_eq!(a.view_name(), "Settings");
+    assert_eq!(a.menu_item(), "Display");
     focus(&mut a, 2);
     assert_eq!(a.audio_volume, 20);
     assert!(a.fast_mode);
@@ -181,17 +184,26 @@ fn grouped_menu_feedback_obeys_master_volume_categories_without_doubling_auditio
     assert_eq!(a.view_name(), "PracticeMenu");
     assert_eq!(a.pop_sound(), Some(Cue::MenuMove));
     assert_eq!(a.pop_sound(), None);
-    a.event(Event::Hold(Key::Grey));
+    nav::focus(&mut a, "Back");
+    drain(&mut a);
+    a.event(BLUE);
     assert_eq!(a.view_name(), "Training");
+    assert_eq!(a.menu_item(), "Practice");
+    assert_eq!(a.pop_sound(), Some(Cue::MenuMove));
+    assert_eq!(a.pop_sound(), None);
+    a.event(Event::Hold(Key::Grey));
+    assert_eq!(a.view_name(), "Cut");
     assert_eq!(a.pop_sound(), Some(Cue::MenuSelect));
     assert_eq!(a.pop_sound(), None);
     for (master, volume, mask) in [(false, 20, 7), (true, 0, 7), (true, 20, 6)] {
         a.sound_enabled = master;
         a.audio_volume = volume;
         a.audio_mask = mask;
-        a.event(GREY);
-        a.event(BLUE);
+        nav::path(&mut a, &["Training"]);
+        nav::choose(&mut a, "Practice");
+        assert_eq!(a.view_name(), "PracticeMenu");
         a.event(Event::Hold(Key::Grey));
+        assert_eq!(a.view_name(), "Cut");
         assert_eq!(a.pop_sound(), None);
     }
     a.sound_enabled = true;

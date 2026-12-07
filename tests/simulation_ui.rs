@@ -6,6 +6,8 @@ use stardust_blackjack::{
     simulation_runtime::{Origin, Runtime},
     simulation_ui::{Detail, Menu, Model},
 };
+#[path = "support/navigation.rs"]
+mod navigation;
 const NEXT: Event = Event::Tap(Key::Grey);
 const SELECT: Event = Event::Tap(Key::Blue);
 const BACK: Event = Event::Hold(Key::Grey);
@@ -26,10 +28,21 @@ fn choose(app: &mut App, label: &str) {
 }
 fn main_actions(app: &mut App) {
     app.event(ACTIONS);
-    while app.view_name() == "LongRunEvSetup"
-        && app.simulation.menu != stardust_blackjack::simulation_ui::Menu::Actions
-    {
+    if app.view_name() != "LongRunEvSetup" || app.simulation.menu != Menu::Actions {
+        let metadata_key = |m: stardust_blackjack::simulation_ui::Metadata|
+            (m.config, m.origin, m.completed_sessions, m.actual_rounds, m.stopped_sessions,
+                m.point_count, m.selected, m.endpoint, m.window);
+        let before = (app.simulation.metadata.map(metadata_key), app.simulation.draft, app.simulation.viewport,
+            app.simulation.command, app.simulation.recorded,
+            app.game.rng, app.game.position, app.game.bankroll, app.game.rounds);
         app.event(BACK);
+        assert_eq!(app.view_name(), "Burn");
+        navigation::path(app, &["Charts & guide", "Expected results"]);
+        app.event(ACTIONS);
+        assert_eq!((app.view_name(), app.simulation.menu), ("LongRunEvSetup", Menu::Actions));
+        assert_eq!((app.simulation.metadata.map(metadata_key), app.simulation.draft, app.simulation.viewport,
+            app.simulation.command, app.simulation.recorded,
+            app.game.rng, app.game.position, app.game.bankroll, app.game.rounds), before);
     }
 }
 fn open(app: &mut App) {
@@ -43,10 +56,8 @@ fn open(app: &mut App) {
     choose(app, "Round limit");
     choose(app, "Round limit");
     choose(app, "Show this plan");
-    // Preserve the original Actions landing for tests of the legacy catalog.
-    app.event(ACTIONS);
-    app.event(BACK);
-    choose(app, "Back to graph");
+    // Service this selected study before reopening the top-level task menu.
+    // Reentering with no metadata would correctly request the opening study.
 }
 fn service(app: &mut App, runtime: &mut Runtime<'_>, budget: u32) {
     let update = runtime
@@ -154,11 +165,11 @@ fn arbitrary_inputs_preserve_recorded_results_until_run_and_do_not_touch_game() 
         assert_eq!(app.simulation.draft.rounds, 3500);
         assert_eq!(app.simulation.draft.starting_bankroll, 75_000);
         assert_eq!(app.simulation.metadata.unwrap().config, results.config);
-        app.event(BACK);
+        choose(app, "Back");
         choose(app, "Sampling");
         choose(app, "Sessions");
         number(app, 3);
-        app.event(BACK);
+        choose(app, "Back");
         choose(app, "Run simulation");
         service(app, runtime, 1);
         assert!(app.simulation.metadata.is_none());
@@ -195,11 +206,11 @@ fn numeric_cancel_and_invalid_chip_steps_are_explicit() {
         number(app, 7);
         assert_eq!(app.simulation.detail, Detail::Number);
         assert_eq!(app.simulation.error, Some("Wagers must use $5 increments"));
-        app.event(BACK);
+        choose(app, "Cancel");
         assert_eq!(app.simulation.draft.base_unit, 500);
         choose(app, "Bet increment");
         number(app, 10);
-        app.event(BACK);
+        choose(app, "Back");
         choose(app, "Run simulation");
         assert!(app.simulation.error.is_some());
         assert_eq!(app.simulation.menu, Menu::Inputs);
@@ -336,7 +347,7 @@ fn beginner_tasks_are_four_plain_choices_and_comparisons_are_instant() {
     with_host(|app, runtime| {
         open(app);
         service(app, runtime, 1);
-        app.event(ACTIONS);
+        main_actions(app);
         let mut labels = Vec::new();
         for _ in 0..4 {
             labels.push(app.menu_item().to_owned());
@@ -387,7 +398,7 @@ fn repeated_zoom_reopens_its_command_and_leaving_clears_the_shortcut() {
     with_host(|app, runtime| {
         open(app);
         service(app, runtime, 1);
-        app.event(ACTIONS);
+        main_actions(app);
         choose(app, "Explore graph");
         choose(app, "Zoom in");
         let first = app.simulation.viewport.window;
@@ -402,8 +413,9 @@ fn repeated_zoom_reopens_its_command_and_leaving_clears_the_shortcut() {
                 < first.last - first.first
         );
         app.event(BACK);
+        assert_eq!(app.view_name(), "Burn");
+        navigation::path(app, &["Charts & guide", "Expected results"]);
         assert_eq!(app.simulation.graph_menu, Menu::Actions);
-        choose(app, "Expected results");
         app.event(ACTIONS);
         assert_eq!(app.simulation.menu, Menu::Actions);
         assert_eq!(app.menu_item(), "Understand results");

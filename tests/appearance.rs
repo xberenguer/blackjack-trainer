@@ -185,10 +185,10 @@ fn compact_colors_screen_repaints_the_table_background_on_each_blue_tap() {
             assert_eq!(a.frame.pixels[0], background_color(color));
             assert_eq!(a.card_back, 0);
         }
-        a.event(Event::Hold(Key::Grey));
+        choose(&mut a, "Back");
         a.render();
         assert_eq!((a.view_name(), a.menu_item()), ("Display", "Colors"));
-        a.event(Event::Hold(Key::Grey));
+        choose(&mut a, "Back");
         a.render();
         assert_eq!(a.view_name(), "Settings");
         assert_eq!(a.frame.pixels[0], settings_backdrop);

@@ -3,8 +3,10 @@ use stardust_blackjack::{
     controls::{Event, Key},
     engine::{Action, Phase},
     guide,
+    render::{guide_text_height, text_height, text_width},
     round::{RoundCanvas, RoundRenderer},
     strategy,
+    text::Cash,
     training::{Mode, Policy},
 };
 
@@ -35,12 +37,49 @@ fn pixels(app: &mut App) -> Vec<u16> {
 }
 
 fn same_nondecision_presentation(app: &mut App) {
+    app.count_display = 0;
+    app.guide_count_display = 0;
+    app.training.mode = Mode::Off;
+    let ordinary_plain = pixels(app);
+    app.training.mode = Mode::Guide;
+    let guide_plain = pixels(app);
+    assert!(guide_plain == ordinary_plain, "Guide adds no automatic betting HUD with counts hidden");
+
     app.count_display = 2;
     app.guide_count_display = 2;
     app.training.mode = Mode::Off;
     let ordinary = pixels(app);
     app.training.mode = Mode::Guide;
-    assert_eq!(pixels(app), ordinary, "Guide adds no automatic betting HUD");
+    let guide = pixels(app);
+    let count_line = if !app.round_display && app.view_name() == "Table" {
+        // This helper's only table fixture is a settled, single-hand result.
+        assert_eq!(app.game.phase, Phase::Result);
+        assert_eq!(app.game.hand_count, 1);
+        let bet = format!("BET {}", Cash(app.game.hands[0].bet, false));
+        let mut size = 20;
+        while size > 10 && text_width(&bet, size, true) > 77 { size -= 1; }
+        let y = (24 + text_height(&bet, size, true) + 2).min(43) as usize;
+        let height = guide_text_height("RC-99 TC-99.9", 11) as usize;
+        assert!(ordinary != ordinary_plain && guide != guide_plain,
+            "Both count preferences still show the result count line");
+        Some((y, height))
+    } else { None };
+    for i in 0..ordinary.len() {
+        // Only actual count ink can differ: Stick Guide shows integer TC,
+        // ordinary play decimal TC. No money, card or new wager HUD is exempt.
+        let count_ink = ordinary[i] != ordinary_plain[i] || guide[i] != guide_plain[i];
+        if count_ink {
+            let (x, y) = (i % 240, i / 240);
+            if let Some((top, height)) = count_line {
+                assert!((160..237).contains(&x) && (top..top + height).contains(&y),
+                    "Count toggle changed a protected pixel at ({x},{y})");
+            } else {
+                assert_eq!(guide[i], ordinary[i], "Non-Stick count pixel {i} changed between modes");
+            }
+        } else {
+            assert_eq!(guide[i], ordinary[i], "Protected non-count pixel {i} changed");
+        }
+    }
 }
 
 fn player(create: fn(u64) -> App) -> Box<App> {

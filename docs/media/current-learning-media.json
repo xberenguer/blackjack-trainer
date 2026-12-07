@@ -1,0 +1,180 @@
+{
+  "version": "0.12.23",
+  "scope": "Six selected current learning screens in a versioned namespace only. Every historical gallery image, guide alias and catalog retains its original bytes and provenance.",
+  "synthetic_fixture_notice": "Hand-constructed examples rendered by the actual App and native RoundRenderer. Not naturally dealt gameplay, game frequencies or physical-device photographs.",
+  "generator": {
+    "source": "examples/guide_chart_screens.rs",
+    "sha256": "8162a87d05c4bb0b707f55ff168957215abeb328a7b020d471cd3e9d88f7f5df",
+    "command": "cargo +1.93.0 run --release --locked --offline --features validation --example guide_chart_screens -- OUTPUT"
+  },
+  "runtime_inputs": {
+    "roots": [
+      "src",
+      "assets"
+    ],
+    "files": 64,
+    "sha256_map_digest": "0671965a06f6383238ab19c2743921e6c82433f72b94709f8011e3009ba73fc1",
+    "digest_recipe": "SHA256 of canonical UTF-8 JSON mapping every regular file path relative to repository root to its SHA256, sorted keys, separators comma and colon; roots src and assets."
+  },
+  "relevant_source_sha256": {
+    "Cargo.toml": "ade73eb2dcf7d98f494c198195a7a9a03ef60060604182b26a7435c99eed2e10",
+    "Cargo.lock": "a50dc36d1d4ff21740ca9457bab906ff2fe43cd5fb7de666ef2e62e84bdf620c",
+    "src/app.rs": "274c1a305e701f173daaf13e7c7702fbc4c84fd343e4964ef04c850d5dbeb17e",
+    "src/guide.rs": "b4076536e5239d5e21a7dbd1fc084780b20a138ed5ee46a7dc388b5e07b312ce",
+    "src/table.rs": "4270300dd2514bf4ce598f414aee9c6bccb600d958542500597b844ff3efd170",
+    "src/screens.rs": "3c297e0d5fb396b6ad50ecc026bc1bb31df85b28e2c55f2ee9f209d03a762107",
+    "src/round.rs": "377d68022eb4c9bca5c14cf29315eeb423e091d0205c665194ae57dbf4d5b592",
+    "src/render.rs": "32599885d86dae9358f70dad6e00dbe182c1aa590b17715f556f3b3973ca42a3",
+    "examples/guide_chart_screens.rs": "8162a87d05c4bb0b707f55ff168957215abeb328a7b020d471cd3e9d88f7f5df"
+  },
+  "conversion": "Exact RGB pixels; lossless PNG. Stick native240x135 and3x nearest-neighbour720x405; native Round466x466. No artwork, text, palette or geometry edits.",
+  "records": [
+    {
+      "role": "table-guide",
+      "device": "sticks3",
+      "fixture": "sticks3-user-2-2-5-vs2.ppm",
+      "synthetic": true,
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "native_RGB_sha256": "25b45090af1d00628b6f4108150d08ddbe6f8c946494ebfd020aeea8f50d5e5d",
+      "raw_ppm_sha256": "8deb09d8a2c821b94866ed8ca7d1d51fb0c4bf8678d9eb19fe060e820aeef3bb",
+      "public_files": {
+        "docs/media/learning-0.12.23/sticks3/native/table-guide.png": {
+          "sha256": "5df657d5b27612a4f25a883eb4c9edfa7d56dc7230523e92a4ed2838a7703d58",
+          "bytes": 8276
+        },
+        "docs/media/learning-0.12.23/sticks3/table-guide.png": {
+          "sha256": "d903f13e759a5a835ad2874a4202038697086d1debbe9cfca3f0612723e55df4",
+          "bytes": 14214
+        }
+      },
+      "palette": {
+        "felt": "blue",
+        "card_back": "blue"
+      }
+    },
+    {
+      "role": "table-guide",
+      "device": "waveshare",
+      "fixture": "waveshare-user-2-2-5-vs2.ppm",
+      "synthetic": true,
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "native_RGB_sha256": "902af50cb9487a2dc3a51a3b0e464fd3b16abe5282b1cbc8ef2f3c2f2f7fafd1",
+      "raw_ppm_sha256": "c2223c65c2377fb0d48fb858866760b510d3aeacd53aecf227ad300a633675aa",
+      "public_files": {
+        "docs/media/learning-0.12.23/waveshare/table-guide.png": {
+          "sha256": "be60bb0e598d86db79bb28070876eab9079b710df5b8e17d1c40b6e41482a6ff",
+          "bytes": 16923
+        }
+      },
+      "palette": {
+        "felt": "black",
+        "card_back": "red"
+      }
+    },
+    {
+      "role": "coach-check",
+      "device": "sticks3",
+      "fixture": "sticks3-coach-targeted-three-card9-vs2.ppm",
+      "synthetic": true,
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "native_RGB_sha256": "f42c144f3e5a72bd0ddbe897515fe339a8d69bea2ef1614d4a227a8389d613c6",
+      "raw_ppm_sha256": "ca74dd6f3ed32f1123c2a45473012c11a3ca2ca66be2a5e916167175506e59de",
+      "public_files": {
+        "docs/media/learning-0.12.23/sticks3/native/coach-check.png": {
+          "sha256": "7ba88a8ce5d6c0b7d09ad2b1a06f16d01b45349d788cd9ff4694b26acba779c6",
+          "bytes": 4949
+        },
+        "docs/media/learning-0.12.23/sticks3/coach-check.png": {
+          "sha256": "bce253583d32bc7f163e914d6f7759b5e594e63c24d4417ea33b8bcb24d633c0",
+          "bytes": 8297
+        }
+      },
+      "palette": {
+        "felt": "blue",
+        "card_back": "blue"
+      }
+    },
+    {
+      "role": "coach-check",
+      "device": "waveshare",
+      "fixture": "waveshare-coach-targeted-three-card9-vs2.ppm",
+      "synthetic": true,
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "native_RGB_sha256": "9edf299dceb812abdf9567c7910d73adefab45e552290c9217fb28df0bdd32d1",
+      "raw_ppm_sha256": "f29d523d2d0a8596517b7e8bcb3d97335b0e932c5d3c77a2b5048095ed68ec0d",
+      "public_files": {
+        "docs/media/learning-0.12.23/waveshare/coach-check.png": {
+          "sha256": "7af4580d6d1b95e359486939fd4175e2b04f0684a13036fcef9f5bbf9c2ec535",
+          "bytes": 7370
+        }
+      },
+      "palette": {
+        "felt": "black",
+        "card_back": "red"
+      }
+    },
+    {
+      "role": "coach-review",
+      "device": "sticks3",
+      "fixture": "sticks3-coach-review-hilo-hard12-vs3-tc-plus2.ppm",
+      "synthetic": true,
+      "native_dimensions": [
+        240,
+        135
+      ],
+      "native_RGB_sha256": "f0121633d8b3308a90e80a86a7e438c0f4bbcaaa350eb5ee24b8dd8c58b90027",
+      "raw_ppm_sha256": "eb2e6c8f6df71990c473118d54b820a98b2f3d60ad171710a6d1d1f5cbac4671",
+      "public_files": {
+        "docs/media/learning-0.12.23/sticks3/native/coach-review.png": {
+          "sha256": "d260aa782ca5dc5a284bf6f9420d74a18776f0b2b003ea8057acd7d1ade810f2",
+          "bytes": 5349
+        },
+        "docs/media/learning-0.12.23/sticks3/coach-review.png": {
+          "sha256": "1b8f4ab128605871bc088a66d919824ed4eb1f14e02992da1a04cf7463df50fd",
+          "bytes": 9495
+        }
+      },
+      "palette": {
+        "felt": "blue",
+        "card_back": "blue"
+      }
+    },
+    {
+      "role": "coach-review",
+      "device": "waveshare",
+      "fixture": "waveshare-coach-review-hilo-hard12-vs3-tc-plus2.ppm",
+      "synthetic": true,
+      "native_dimensions": [
+        466,
+        466
+      ],
+      "native_RGB_sha256": "f58a600be29a45ed435e4ed298f0f6476690669014e0e0dc8b36abc5700bfcce",
+      "raw_ppm_sha256": "33db8b45a993c855f83a249acffed54a91a69ade0636b1f233eedfaa02ce8f08",
+      "public_files": {
+        "docs/media/learning-0.12.23/waveshare/coach-review.png": {
+          "sha256": "28a0f869dffbe5c616f08b95f7453e10eb2add91f787b5c8361121bde852015f",
+          "bytes": 8276
+        }
+      },
+      "palette": {
+        "felt": "black",
+        "card_back": "red"
+      }
+    }
+  ],
+  "source_assets_example_unchanged_during_capture_and_conversion": true,
+  "device_access": false,
+  "historical_media_unchanged": true
+}

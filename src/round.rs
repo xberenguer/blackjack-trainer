@@ -617,7 +617,10 @@ impl RoundRenderer {
             self.player_cache_valid.fill(false);
         }
         let mut s = Text::<160>::new();
-        let bank = a.reveal.map_or(g.bankroll, |r| r.bankroll);
+        let bank = a.reveal.map_or_else(
+            || if queued.is_some() && g.phase == Phase::Result { g.bankroll - g.round_return } else { g.bankroll },
+            |r| r.bankroll,
+        );
         let _ = write!(s, "{}", Cash(bank, false));
         let px = self.text(f, 233, 388, s.as_str(), 36, GOLD, true, 270);
         self.info.bankroll_rect = rendered_rect(233, 388, s.as_str(), px, true);
@@ -634,8 +637,8 @@ impl RoundRenderer {
         };
         s.clear();
         let _ = write!(s, "BET {}", Cash(bet, false));
-        let bet_y = if g.phase == Phase::Result { 421 } else { 428 };
-        let bet_size = if g.phase == Phase::Result { 20 } else { 24 };
+        let bet_y = if g.phase == Phase::Result && queued.is_none() { 421 } else { 428 };
+        let bet_size = if g.phase == Phase::Result && queued.is_none() { 20 } else { 24 };
         let px = self.text(f, 233, bet_y, s.as_str(), bet_size, WHITE, true, 240);
         self.info.wager_rect = rendered_rect(233, bet_y, s.as_str(), px, true);
         let count_setting = a.active_count_display();
@@ -798,11 +801,11 @@ impl RoundRenderer {
             };
             Some((seat as u8, 0u8, g.others[index].hands[0], true))
         });
-        let seat_view = queued
+        let seat_view = queued.filter(|r| r.seat != g.player_seat)
             .map(|r| (r.seat, r.hand_index, r.hand, false))
             .or(initial_seat)
             .or_else(|| {
-                if g.phase != Phase::OtherPlayers || a.reveal.is_some() {
+                if queued.is_some() || g.phase != Phase::OtherPlayers || a.reveal.is_some() {
                     return None;
                 }
                 let seat = g.active_seat;
@@ -837,7 +840,7 @@ impl RoundRenderer {
             self.text(f, 150, 333, s.as_str(), 15, GOLD, true, 170);
         }
         let insurance = g.phase == Phase::Insurance && a.reveal.is_none() && queued.is_none();
-        if seat_view.is_none() && g.hand_count > 1 && g.phase == Phase::Player && !self.info.guide {
+        if queued.is_none() && seat_view.is_none() && g.hand_count > 1 && g.phase == Phase::Player && !self.info.guide {
             s.clear();
             let _ = write!(s, "HAND {}/{}", hand_index + 1, g.hand_count);
             self.text(f, 233, 323, s.as_str(), 18, GOLD, true, 330);
@@ -848,10 +851,16 @@ impl RoundRenderer {
             }
             return;
         }
-        if queued.is_some() {
+        if let Some(reveal) = queued {
+            if reveal.seat == g.player_seat {
+                s.clear();
+                let status = if h.total() > 21 { "BUST" } else if h.doubled { "DOUBLE" } else if h.total() == 21 { "21" } else { "DRAW" };
+                let _ = write!(s, "HAND {}/{}  {}  TOTAL {}", hand_index + 1, g.hand_count, status, h.total());
+                self.text(f, 233, 323, s.as_str(), 18, if h.total() > 21 { RED } else { GOLD }, true, 350);
+            }
             return;
         }
-        if (skipped > 0 || dealer_skipped > 0) && g.phase != Phase::Result {
+        if (skipped > 0 || dealer_skipped > 0) && g.phase != Phase::Result && !self.info.guide {
             s.clear();
             if skipped > 0 {
                 let _ = write!(s, "+{} EARLIER PLAYER CARDS", skipped);
@@ -936,67 +945,35 @@ impl RoundRenderer {
                         change: None,
                     }
                 };
+                let Some(row) = crate::guide::chart_row(h, g.dealer.cards()[0], g.legal_mask(), g.rules) else { return; };
                 let mut action = Text::<64>::new();
                 if g.hand_count > 1 {
                     let _ = write!(action, "{}/{}  ", hand_index + 1, g.hand_count);
                 }
-                let _ = write!(action, "{}", crate::table::action_name(best));
-                if g.rules.decks == 1 && a.policy == Policy::HiLo {
-                    let _ = write!(action, " / 1D BASIC");
-                }
-                self.info.guide_action_px =
-                    self.text(f, 233, 323, action.as_str(), 24, GOLD, true, 360);
+                let _ = write!(action, "{} | {}", crate::table::action_name(best), row.context().as_str());
+                self.info.guide_action_px = self.text(f, 233, 316, action.as_str(), 24, GOLD, true, 360);
                 s.clear();
+                let _ = write!(s, "{}: ", if g.rules.decks == 1 { "1D BASIC" } else { "BASIC" });
+                let _ = write!(s, "{}", row.summary().as_str());
+                if let Some(note) = row.availability_note(h, g.rules) { let _ = write!(s, " / {note}"); }
+                if skipped > 0 { let _ = write!(s, " / +{skipped} earlier cards"); }
+                self.text(f, 233, if advice.change.is_some() { 341 } else { 344 }, s.as_str(),
+                    if advice.change.is_some() { 14 } else { 15 }, WHITE, false, 350);
                 if let Some(change) = advice.change {
                     use crate::deviations::Threshold;
+                    s.clear();
                     match change.threshold {
-                        Threshold::PositiveRunning => {
-                            let _ = write!(
-                                s,
-                                "RC {:+} {} 0",
-                                a.tracker.running_count(),
-                                if change.reached { ">" } else { "<=" }
-                            );
+                        Threshold::PositiveRunning | Threshold::NegativeRunning => {
+                            let _ = write!(s, "RC {:+} / index: RC {} 0", a.tracker.running_count(),
+                                if change.threshold == Threshold::PositiveRunning { ">" } else { "<" });
                         }
-                        Threshold::NegativeRunning => {
-                            let _ = write!(
-                                s,
-                                "RC {:+} {} 0",
-                                a.tracker.running_count(),
-                                if change.reached { "<" } else { ">=" }
-                            );
-                        }
-                        Threshold::AtLeast(n) => {
-                            let _ = write!(
-                                s,
-                                "TC {:+} {} {:+}",
-                                advice.integer_true_count.unwrap_or(0),
-                                if change.reached { ">=" } else { "<" },
-                                n
-                            );
-                        }
-                        Threshold::AtMost(n) => {
-                            let _ = write!(
-                                s,
-                                "TC {:+} {} {:+}",
-                                advice.integer_true_count.unwrap_or(0),
-                                if change.reached { "<=" } else { ">" },
-                                n
-                            );
+                        Threshold::AtLeast(n) | Threshold::AtMost(n) => {
+                            let _ = write!(s, "TC {:+} (trunc) / index: TC {} {:+}", advice.integer_true_count.unwrap_or(0),
+                                if matches!(change.threshold, Threshold::AtLeast(_)) { ">=" } else { "<=" }, n);
                         }
                     }
-                } else if let Some(play) = advice.play {
-                    for word in
-                        crate::guide::short_reason(h, g.dealer.cards()[0], play).split_whitespace()
-                    {
-                        if !s.as_str().is_empty() {
-                            let _ = write!(s, " ");
-                        }
-                        let _ = write!(s, "{word}");
-                    }
-                }
-                if skipped == 0 && dealer_skipped == 0 {
-                    self.wrap(f, 233, s.as_str(), 347, 15, 1, 350, MUTED);
+                    let _ = write!(s, " / {}", if change.reached { "reached" } else { "not met" });
+                    self.text(f, 233, 356, s.as_str(), 12, MUTED, false, 350);
                 }
             }
         } else if g.phase == Phase::Result {
@@ -1041,7 +1018,7 @@ impl RoundRenderer {
                     if !split { MUTED } else if g.round_net >= 0 { GREEN } else { RED }, true, 350);
             }
             self.text(f, 233, 450,
-                if g.hand_count > 1 { "RIGHT: HAND   LEFT: DEAL" } else { "RIGHT: BET   LEFT: DEAL" },
+                if a.coach_review_available() { "LEFT: REVIEW" } else if g.hand_count > 1 { "RIGHT: HAND   LEFT: DEAL" } else { "RIGHT: BET   LEFT: DEAL" },
                 9, MUTED, false, 166);
         } else if g.phase == Phase::Dealer {
             self.text(f, 233, 323, "DEALER PLAYS", 18, GOLD, true, 330);
@@ -1306,7 +1283,7 @@ impl RoundRenderer {
         if volume {
             self.text(f, 233, 367, "HOLD LEFT: TEST", 18, MUTED, false, 320);
         }
-        self.footer(f, "HOLD RIGHT: BACK");
+        self.footer(f, "HOLD RIGHT: GAME");
     }
     fn controls(&self, a: &App, f: &mut RoundCanvas) {
         let page = a.page.min(CONTROLS_HELP_PAGES - 1);
@@ -1326,19 +1303,19 @@ impl RoundRenderer {
                 "RIGHT: hit. LEFT: stand/deal. At results, RIGHT changes bet for one hand or reviews split hands."
             }
             1 => {
-                "At the table, hold RIGHT for the menu. In menus, hold RIGHT to go back. RIGHT moves, LEFT selects. Double, split and surrender come first."
+                "Hold RIGHT: menu at table; game in menus. Back: one level up. RIGHT moves; LEFT selects. Double/split/surrender come first."
             }
             2 => {
                 "At the table, hold LEFT to cycle Off, Test, Coach and Guide. Releasing a held button leaves the cards alone."
             }
             3 => {
-                "Count quiz: RIGHT minus, LEFT plus; BOTH submit once. Hold RIGHT to cancel. Hold LEFT cycles training modes."
+                "Count quiz: RIGHT minus, LEFT plus; BOTH submit once. Hold RIGHT cancels to the game. Hold LEFT cycles training modes."
             }
             4 => {
                 "At Cut the Shoe, hold LEFT for deck count. Hold RIGHT for 100% or 10% sound. Release before continuing."
             }
             _ => {
-                "Charts: RIGHT goes back a page; LEFT goes forward. Hold LEFT for larger sections and the key, or the full overview. Hold RIGHT to exit."
+                "Charts: RIGHT goes back a page; LEFT goes forward. Hold LEFT for larger sections and the key, or the full overview. Hold RIGHT for the game."
             }
         };
         self.wrap(f, 233, s, 150, 23, 7, 360, WHITE);
@@ -1394,7 +1371,7 @@ impl RoundRenderer {
             View::CountAnswer => "RIGHT: -   LEFT: +   BOTH: SUBMIT",
             View::CountResult => "RIGHT: RETRY   LEFT: BACK",
             View::CoachCheck => "RIGHT: NEXT   LEFT: PLAY",
-            View::Refill => "LEFT: REFILL   HOLD RIGHT: MENU",
+            View::Refill => "LEFT: REFILL   HOLD RIGHT: GAME",
             View::Notice => "LEFT: RETURN",
             View::Cards => "RIGHT: CARDS   LEFT: MENU",
             View::Rules => "RIGHT: PAGE   LEFT: MENU",

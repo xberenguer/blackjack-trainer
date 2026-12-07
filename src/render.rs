@@ -65,6 +65,35 @@ pub fn text_height(text: &str, size: u8, bold: bool) -> i32 {
         b.max_y - b.min_y
     })
 }
+// Guide-only 5x7 digits. A6 has a fully open upper-right side; an8 has
+// two enclosed counters. Money, counts, card artwork and other fonts are untouched.
+const TIP_DIGITS: [[u8;7];10] = [
+ [14,17,17,17,17,17,14], [4,12,4,4,4,4,14],
+ [14,17,1,2,4,8,31], [30,1,1,14,1,1,30],
+ [2,6,10,18,31,2,2], [31,16,16,30,1,1,30],
+ [14,16,16,30,17,17,14], [31,1,2,4,8,8,8],
+ [14,17,17,14,17,17,14], [14,17,17,15,1,1,14],
+];
+#[inline(never)]
+fn tip_metrics(font: Font, ch:u8)->(i32,i32,i32,i32,i32) {
+ if ch.is_ascii_digit() {(0,-7,5,7,6*64)} else {
+  let g=font.glyph(ch);(g.bx,g.by,g.width as i32,g.height as i32,g.advance)
+ }
+}
+fn tip_bounds(text:&str,size:u8)->Bounds {
+ let font=Font::get(size,false).unwrap();
+ let mut b=Bounds{min_x:0,min_y:0,max_x:1,max_y:1};let mut cursor=0;let mut previous=0u8;
+ for ch in text.bytes().map(printable) {
+  if !ch.is_ascii_digit() && !previous.is_ascii_digit() {cursor+=font.kern(previous,ch);}
+  let(bx,by,w,h,advance)=tip_metrics(font,ch);let x=nearest_even(cursor+bx*64);
+  b.min_x=b.min_x.min(x);b.min_y=b.min_y.min(by);b.max_x=b.max_x.max(x+w);b.max_y=b.max_y.max(by+h);
+  cursor+=advance;previous=ch;
+ }
+ b
+}
+pub fn guide_text_width(text:&str,size:u8)->i32 {let b=tip_bounds(text,size);b.max_x-b.min_x}
+pub fn guide_text_height(text:&str,size:u8)->i32 {let b=tip_bounds(text,size);b.max_y-b.min_y}
+
 pub const MAGENTA_CARD_BACK: u8 = 4;
 pub const CARD_BACK_NAMES: [&str; 4] = ["Gold", "Red", "Blue", "Charcoal"];
 
@@ -226,6 +255,26 @@ impl Renderer {
             }
         }
         true
+    }
+    /// Same text bank with purpose-drawn sharp tabular digits for tiny strategy tips.
+    #[cfg_attr(target_arch = "xtensa", optimize(size))]
+    pub fn guide_text(&mut self,canvas:&mut Canvas,point:(i32,i32),text:&str,size:u8,color:u16) {
+        let font=Font::get(size,false).unwrap();let b=tip_bounds(text,size);
+        let mut cursor=0;let mut previous=0u8;
+        for ch in text.bytes().map(printable) {
+            if !ch.is_ascii_digit() && !previous.is_ascii_digit() {cursor+=font.kern(previous,ch);}
+            let(bx,by,w,h,advance)=tip_metrics(font,ch);
+            let x=point.0+nearest_even(cursor+bx*64)-b.min_x;let y=point.1+by-b.min_y;
+            if ch.is_ascii_digit() {
+                for (row,&bits) in TIP_DIGITS[(ch-b'0')as usize].iter().enumerate() {
+                    for col in 0..5 {if bits & (1<<(4-col))!=0 {canvas.pixel(x+col,y+row as i32,color);}}
+                }
+            } else {
+                let g=font.glyph(ch);
+                for row in 0..h {for col in 0..w {canvas.blend(x+col,y+row,color,font.alpha(g.offset+row as usize*g.width+col as usize));}}
+            }
+            cursor+=advance;previous=ch;
+        }
     }
     pub fn sprite(
         &mut self,

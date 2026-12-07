@@ -932,15 +932,17 @@ fn grouped_menus_share_readable_rows_and_restore_the_parent_focus() {
         menu(&mut a, "Settings");
         select(&mut a, "Sound");
         select(&mut a, "Categories");
-        a.event(Event::Hold(Key::Grey));
+        select(&mut a, "Back");
         a.render();
         assert_eq!((a.view_name(), a.menu_item()), ("Sound", "Categories"));
-        a.event(Event::Hold(Key::Grey));
+        select(&mut a, "Back");
         a.render();
         assert_eq!((a.view_name(), a.menu_item()), ("Settings", "Sound"));
-        a.event(Event::Hold(Key::Grey));
+        select(&mut a, "Back");
         a.render();
         assert_eq!((a.view_name(), a.menu_item()), ("Menu", "Settings"));
+        a.event(Event::Hold(Key::Grey));
+        assert_eq!(a.view_name(), "Cut");
     });
 }
 #[test]

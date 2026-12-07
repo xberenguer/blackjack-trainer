@@ -2,13 +2,13 @@
 
 After accepting the cut, hold **Grey** on StickS3 or **Right** on Waveshare to open the menu. Legal Double, Split and Surrender actions come first during a hand.
 
-**Next:** tap Grey/right. **Select:** tap Blue/large left. **Back one level:** hold Grey/right. The parent selection is remembered. Hold the same button from the main menu to return to play. Hold Blue/left at the table to change teaching modes without opening a menu.
+**Next:** tap Grey/right. **Select:** tap Blue/large left. **Back one level:** select the visible Back row; the parent selection is remembered. **Return to the game:** hold Grey/right from any menu level. Hold Blue/left at the table to change teaching modes without opening a menu.
 
 A `>` opens another screen. A row showing a value, such as **Speed: Fast**, changes that value. Full menu labels are left-aligned, with one text size across each list. StickS3 shows up to five complete rows and Waveshare up to seven. A dim, partly clipped preview below them hints at the next hidden choice; the selected row stays whole. Tap through the list to reach later rows.
 
 ![Actual menu walkthrough](media/menus/menu-walk-round.gif)
 
-*Open Settings → Sound → Categories, then hold Right to step back through the menus.*
+*Earlier menu walkthrough. Use Back rows to retrace Settings → Sound → Categories; holding Right now returns directly to the game.*
 
 ## Main menu
 
@@ -33,7 +33,7 @@ A `>` opens another screen. A row showing a value, such as **Speed: Fast**, chan
 | Count deviations | The index key and the Hi-Lo plays it explains. |
 | Expected results | First opens a 100-round / $1,000 example. Grey/Right shows the next graph; Blue/Left opens Suggested setups, useful info and custom inputs. Hold Blue/Left for deeper chart tasks. Explicit Inspect and Your run graphs retain next/previous round controls. |
 | Controls | Six pages of table buttons, menu controls, opening shortcuts and chart navigation. |
-| Training modes | Off, Test, Coach and Guide; Guide shows the move, reason and counts. |
+| Training modes | Off, Test, Coach and Guide; Guide shows the legal move, hand/dealer context, short dealer-card rules and optional counts. |
 
 [Strategy charts](full-strategy-charts.md) · [Hi-Lo guide](counting.md) · [Read a bankroll graph](long-run-ev-guide.md)
 
@@ -52,6 +52,8 @@ In **Expected results**, tap Blue/Left for **Suggested setups**: 100, 1,000 or 1
 | Progress → Hand play / Counting / Bet sizing / Deviations | Accuracy and history for that learning activity. Scores are reached here rather than repeated throughout practice menus. |
 | Progress → Reset training stats | Separate confirmation before clearing saved learning scores and histories. |
 | Advice & EV | Hint, action EV and EV review. These retain their assistance rules and stated model limits. |
+
+Guide lists specific dealer cases before **all others**; **Always** applies to the hand and legal actions shown. StickS3 places RC and TC together directly below BET. Coach keeps your first choice scored, shows a compact correction screen, and waits at the settled result for Blue/Left to open review. Its review uses each decision's saved rules and count.
 
 ## Table, session and settings
 
@@ -206,7 +208,7 @@ Earlier native menu captures on both display sizes, retained with their [capture
 
 ### Card-back preview
 
-Open **Settings → Display → Colors**. Tap Grey/Right to highlight **Card back**. Tap Blue/Left to cycle Gold, Red, Blue and Charcoal while looking at the card. Hold Grey/Right to return to Display. [See all colors on both devices](../README.md#display).
+Open **Settings → Display → Colors**. Tap Grey/Right to highlight **Card back**. Tap Blue/Left to cycle Gold, Red, Blue and Charcoal while looking at the card. Select **Back** to return to Display, or hold Grey/Right to return directly to the game. [See all colors on both devices](../README.md#display).
 
 | StickS3 | Waveshare 1.75C |
 | :---: | :---: |

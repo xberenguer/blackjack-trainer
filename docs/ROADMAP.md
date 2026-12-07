@@ -25,6 +25,7 @@ The accepted 0.1.3 appearance and controls remain the design contract. The game 
 | 0.11.3 | Guide insurance choices remain visible; illustrated main guide, hosted web game and signed flasher release contract. |
 | 0.12.0 | Rust Waveshare 1.75C port: native round layout, top physical buttons, touch disabled, centered card fans, fixed card size/height, OLED backgrounds and Stardust back colors, six-row menus with a next-row preview. |
 
+| 0.12.23 | Clearer Guide/Coach rules and digits, decision-time Coach review, direct game return from every menu level, Settings return fix, StickS3 counts below BET and stable split-hand reveals. |
 | 0.12.1 | Grouped menus, consistent Back, clear mode help, explicit session/stat confirmations, safe learning reset and fresh-shoe count reset. |
 | 0.12.4 | Unified Colors menu with live table-background and card-back previews on both devices. |
 | 0.12.5 | Fresh color defaults for each device, with paired feature screenshots and updated color galleries. |

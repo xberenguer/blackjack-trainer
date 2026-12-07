@@ -362,9 +362,9 @@ fn editor(w: &mut Widgets<'_>, title: &str, value: u8, volume: bool) {
     w.label(
         (120, 101),
         if volume {
-            "HOLD BLUE: TEST   HOLD GREY: BACK"
+            "HOLD BLUE: TEST   HOLD GREY: GAME"
         } else {
-            "HOLD GREY: BACK"
+            "HOLD GREY: GAME"
         },
         TextStyle {
             size: 9,

@@ -128,6 +128,8 @@ fn main() {
             result_hand,
             insurance_yes,
             toast,
+            player_reveal: None,
+            coach_review: false,
             reveal: if revealing {
                 Some(Reveal { progress, bankroll })
             } else {

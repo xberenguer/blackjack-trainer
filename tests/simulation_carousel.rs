@@ -7,6 +7,8 @@ use stardust_blackjack::{
     simulation_runtime::{Origin, Runtime},
     simulation_ui::{Detail, Menu},
 };
+#[path = "support/navigation.rs"]
+mod navigation;
 
 const NEXT: Event = Event::Tap(Key::Grey);
 const PREVIOUS: Event = Event::Tap(Key::Blue);
@@ -29,13 +31,22 @@ fn choose(app: &mut App, label: &str) {
 }
 fn main_actions(app: &mut App) {
     app.event(ACTIONS);
-    for _ in 0..8 {
-        if app.simulation.menu == Menu::Actions {
-            return;
-        }
+    if app.view_name() != "LongRunEvSetup" || app.simulation.menu != Menu::Actions {
+        let metadata_key = |m: stardust_blackjack::simulation_ui::Metadata|
+            (m.config, m.origin, m.completed_sessions, m.actual_rounds, m.stopped_sessions,
+                m.point_count, m.selected, m.endpoint, m.window);
+        let before = (app.simulation.metadata.map(metadata_key), app.simulation.draft, app.simulation.viewport,
+            app.simulation.command, app.simulation.recorded,
+            app.game.rng, app.game.position, app.game.bankroll, app.game.rounds);
         app.event(BACK);
+        assert_eq!(app.view_name(), "Burn");
+        navigation::path(app, &["Charts & guide", "Expected results"]);
+        app.event(ACTIONS);
+        assert_eq!((app.view_name(), app.simulation.menu), ("LongRunEvSetup", Menu::Actions));
+        assert_eq!((app.simulation.metadata.map(metadata_key), app.simulation.draft, app.simulation.viewport,
+            app.simulation.command, app.simulation.recorded,
+            app.game.rng, app.game.position, app.game.bankroll, app.game.rounds), before);
     }
-    panic!("cannot return to the task menu");
 }
 fn service(app: &mut App, runtime: &mut Runtime<'_>, budget: u32) {
     let update = runtime

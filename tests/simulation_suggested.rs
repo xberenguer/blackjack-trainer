@@ -13,7 +13,6 @@ mod navigation;
 const BLUE: Event = Event::Tap(Key::Blue);
 const GREY: Event = Event::Tap(Key::Grey);
 const ACTIONS: Event = Event::Hold(Key::Blue);
-const BACK: Event = Event::Hold(Key::Grey);
 const ROWS: [&str; 8] = [
     "100 rounds / $1,000",
     "1,000 rounds / $1,000",
@@ -184,7 +183,7 @@ fn setup_and_nested_back_restore_the_exact_raw_graph_or_story_page_without_comma
                 app.event(BLUE);
                 assert_hub(&mut app);
                 navigation::choose(&mut app, row);
-                app.event(BACK);
+                navigation::choose(&mut app, "Back");
                 assert_eq!(app.simulation.menu, Menu::Suggested);
                 navigation::choose(&mut app, "Back");
                 host.service(&mut app, 10, 0);
@@ -206,7 +205,7 @@ fn setup_and_nested_back_restore_the_exact_raw_graph_or_story_page_without_comma
                 assert_hub(&mut app);
                 for row in [ROWS[4], ROWS[5], ROWS[6]] {
                     navigation::choose(&mut app, row);
-                    app.event(BACK);
+                    navigation::choose(&mut app, "Back");
                     assert_eq!(app.simulation.menu, Menu::Suggested);
                 }
                 navigation::choose(&mut app, "Back");
@@ -266,7 +265,7 @@ fn custom_points_stay_precise_and_suggested_recorded_replacement_remains_explici
                 host.service(&mut app, 33, 10_000);
                 assert_eq!(host.progress().unwrap(), progress);
                 assert_eq!(*host.report().unwrap(), published);
-                app.event(BACK);
+                navigation::choose(&mut app, "Back");
                 assert_eq!(app.simulation.menu, Menu::Suggested);
             }
             navigation::choose(&mut app, ROWS[1]);

@@ -519,9 +519,9 @@ fn paint<F: for<'a> FnMut(Paint<'a>)>(page: usize, rules: Rules, round: bool, mu
         cx,
         if round { 405 } else { 125 },
         if round {
-            "RIGHT <   HOLD RIGHT: BACK   > LEFT"
+            "RIGHT <   HOLD RIGHT: GAME   > LEFT"
         } else {
-            "GREY <   HOLD GREY: BACK   > BLUE"
+            "GREY <   HOLD GREY: GAME   > BLUE"
         },
         if round { 14 } else { 8 },
         MUTED,

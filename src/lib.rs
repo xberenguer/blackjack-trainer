@@ -1,3 +1,4 @@
+#![cfg_attr(target_arch = "xtensa", feature(optimize_attribute))]
 #![no_std]
 #![forbid(unsafe_code)]
 #[cfg(test)]

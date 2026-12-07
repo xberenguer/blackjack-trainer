@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.22.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.23.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -83,8 +83,8 @@ On StickS3, **Grey** moves and **Blue** selects. On Waveshare, **Right** is Grey
 | Shoe-ready/burn notice | Keep the notice visible | Confirm and deal |
 | Your ordinary playing turn | Hit | Stand |
 | Insurance offer | Change the highlighted choice | Submit the highlighted insurance choice |
-| Ready/single-hand result | Select wager | Deal next hand |
-| Split-hand results | Review the next hand | Deal next hand |
+| Ready/single-hand result | Select wager | Deal next hand, or open a pending Coach review |
+| Split-hand results | Review the next hand | Deal next hand, or open a pending Coach review |
 | List/menu | Move to next row, wrapping at the end | Select/toggle the row |
 | Most multi-page reports | Next page/category/history item | Return to the parent named in the footer |
 | Count answer | Decrease the number | Increase the number |
@@ -92,7 +92,7 @@ On StickS3, **Grey** moves and **Blue** selects. On Waveshare, **Right** is Grey
 
 On **Cut the Shoe** at startup, hold **Blue** on StickS3 or **Left** on Waveshare to select 1, 6 or 8 decks. Hold **Grey** on StickS3 or **Right** on Waveshare to change the volume. The first hold selects **100%** volume. Further holds alternate between **10% and 100%**. The percentage appears briefly and you hear a preview click when sound is enabled. A tap moves the cut marker.
 
-After the opening cut, **hold Grey** to open the unified menu. Holding it again while that menu is open returns to its saved context. In Sound/Display it returns to Settings; in Volume/Brightness it returns to the parent editor menu. Opening the unified menu from an unfinished exercise cancels that pending exercise; reopening does not recover a scored first answer as an unanswered question.
+After the opening cut, **hold Grey** to open the unified menu. From any menu level or auxiliary screen, hold **Grey/Right** to return directly to the game you left. Select the visible **Back** row to go up one level instead. Returning to the game cancels an unfinished exercise; reopening does not recover a scored first answer as an unanswered question.
 
 At the table, **hold Blue** or **Left** to cycle **Off → Test → Coach → Guide → Off**. In the Volume editor, the same hold auditions a deal sound. Changing mode leaves any deferred Coach choice unplayed.
 
@@ -135,7 +135,7 @@ Hold Grey. Legal **DOUBLE**, **SPLIT** and **SURRENDER** actions still appear fi
 | Session | Current results, reports, bankroll and starting a new session. |
 | Settings | Display, sound and speed. |
 
-A **>** opens another screen. Toggles show their current value. Tap Grey to advance and wrap, tap Blue to select, or hold Grey to go back with the parent row still selected. Hold Grey from the main menu to return to play. Menu labels are left-aligned and use one text size across each list. StickS3 shows up to five complete rows and Waveshare up to seven, with a dim, partly hidden preview of the next offscreen choice below them.
+A **>** opens another screen. Toggles show their current value. Tap Grey to advance and wrap, tap Blue to select, or select **Back** to return one level with the parent row still selected. Hold Grey from any menu level to return to play. Menu labels are left-aligned and use one text size across each list. StickS3 shows up to five complete rows and Waveshare up to seven, with a dim, partly hidden preview of the next offscreen choice below them.
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
@@ -181,18 +181,22 @@ Example: choose an action without opening a hint. At the end, compare your choic
 
 ### Coach: stop before a mistaken move is executed
 
-Coach records your first choice. A policy mistake opens **COACH CHECK before acting**. It shows your choice, the recommended choice and a short explanation. **Use best action** is first and selected, so Blue applies it immediately. Grey selects **Play my choice** instead. Correct choices continue normally.
+Coach records your first choice. A policy mistake opens **COACH CHECK before acting**. The recommended move appears in large text above your choice and a short dealer-card rule. **Use best action** is selected, so Blue applies it immediately. Grey selects **Play my choice** instead. Correct choices continue normally.
 
 Using the correction does not replace the original grade. This lets you learn without turning a first-attempt mistake into a correct score. A mode change can leave the check without playing its deferred move; it does not silently accept that move.
 
+When a Coach round has decisions to review, the result stays visible until you press **Blue/Left** for review. The review uses the hand, rules, legal actions and count saved when you made each decision. Counted rules name both RC and TC; a threshold also names the dealer card it applies to.
+
 | Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | --- | :---: | :---: |
-| 1. Original choice recorded before action | <a href="docs/media/screens/coach-check.png"><img src="docs/media/screens/coach-check.png" alt="StickS3 — 1. Original choice recorded before action" width="240" /></a> | <a href="docs/media/screens/waveshare/coach-check.png"><img src="docs/media/screens/waveshare/coach-check.png" alt="Waveshare — 1. Original choice recorded before action" width="240" /></a> |
-| 2. Continue after choosing how to play | <a href="docs/media/screens/table-coach-continued.png"><img src="docs/media/screens/table-coach-continued.png" alt="StickS3 — 2. Continue after choosing how to play" width="240" /></a> | <a href="docs/media/screens/waveshare/table-coach-continued.png"><img src="docs/media/screens/waveshare/table-coach-continued.png" alt="Waveshare — 2. Continue after choosing how to play" width="240" /></a> |
+| 1. Original choice recorded before action | <a href="docs/media/learning-0.12.23/sticks3/coach-check.png"><img src="docs/media/learning-0.12.23/sticks3/coach-check.png" alt="StickS3 — 1. Original choice recorded before action" width="240" /></a> | <a href="docs/media/learning-0.12.23/waveshare/coach-check.png"><img src="docs/media/learning-0.12.23/waveshare/coach-check.png" alt="Waveshare — 1. Original choice recorded before action" width="240" /></a> |
+| 2. Review the saved decision after the round | <a href="docs/media/learning-0.12.23/sticks3/coach-review.png"><img src="docs/media/learning-0.12.23/sticks3/coach-review.png" alt="StickS3 — Coach review using the decision’s saved rules and count" width="240" /></a> | <a href="docs/media/learning-0.12.23/waveshare/coach-review.png"><img src="docs/media/learning-0.12.23/waveshare/coach-review.png" alt="Waveshare — Coach review using the decision’s saved rules and count" width="240" /></a> |
 
 ### Guide: learn with advice visible
 
-Guide shows the recommended legal move and a short explanation on the table. Its default count aid is RC+TC. It records decisions as assisted when advice is visible, so it is a teaching mode rather than a way to raise unassisted accuracy.
+Guide shows the recommended legal move, your hand and dealer context, and dealer-card rules on the table. On StickS3, specific cases come first, followed by **all others**. **Always** means every dealer upcard for the hand and legal actions currently shown. Hi-Lo rules use the current exposed-card count. Guide's default count aid is RC+TC; on StickS3 those counts sit together directly below **BET**.
+
+Guide records decisions as assisted when advice is visible, so it is a teaching mode rather than a way to raise unassisted accuracy.
 
 For wager practice, open **Training → Practice → Bet sizing**. Its example ramp and questions remain separate from Guide's action-and-count display.
 
@@ -200,9 +204,9 @@ Example: use Guide to learn how the current policy treats a soft hand, then swit
 
 | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | :---: | :---: |
-| <a href="docs/media/screens/table-guide.png"><img src="docs/media/screens/table-guide.png" alt="StickS3 — Guide places the Hi-Lo recommendation and reason beside the cards, with RC and TC above" width="240" /></a> | <a href="docs/media/screens/waveshare/table-guide.png"><img src="docs/media/screens/waveshare/table-guide.png" alt="Waveshare — Guide shows the Hi-Lo recommendation, reason, RC and TC below the cards" width="240" /></a> |
+| <a href="docs/media/learning-0.12.23/sticks3/table-guide.png"><img src="docs/media/learning-0.12.23/sticks3/table-guide.png" alt="StickS3 — Current Guide showing a recommendation, explanation and counts" width="240" /></a> | <a href="docs/media/learning-0.12.23/waveshare/table-guide.png"><img src="docs/media/learning-0.12.23/waveshare/table-guide.png" alt="Waveshare — Current Guide showing a recommendation, explanation and counts" width="240" /></a> |
 
-*Guide shows the Hi-Lo recommendation, its reason and the running and true counts alongside the hand.*
+*Current game-rendered examples. StickS3 uses short dealer-card rules and counts directly below BET; Waveshare retains its round table layout.*
 
 ### Basic and Hi-Lo strategies
 
@@ -218,7 +222,7 @@ Hi-Lo card tags are:
 | 7, 8, 9 | 0 |
 | 10, J, Q, K, A | −1 |
 
-**RC** is the sum of these tags for exposed faces. **TC** divides RC by physical undealt decks. The policy drops the fractional part **toward zero**: +5/2 = +2.5 uses +2; −1/2 = −0.5 uses 0. Some chart zero exceptions instead use strictly positive/negative RC. The decimal HUD and integer policy index can therefore differ. The unseen burn consumes physical cards without adding its hidden face to RC. See [count conventions and sources](docs/count-reference.md).
+**RC** is the sum of these tags for exposed faces. **TC** divides RC by physical undealt decks. The policy drops the fractional part **toward zero**: +5/2 = +2.5 uses +2; −1/2 = −0.5 uses 0. Some chart zero exceptions instead use strictly positive/negative RC. StickS3 Guide shows the integer TC; other count HUDs show a decimal, which can differ from the policy index. The unseen burn consumes physical cards without adding its hidden face to RC. See [count conventions and sources](docs/count-reference.md).
 
 | Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | --- | :---: | :---: |
@@ -265,7 +269,7 @@ Open **Training → Practice → Counting** after the visible deal/draw sequence
 
 On an answer screen, Grey decreases, Blue increases, and **both buttons submit once**. The result shows your answer and the reference; deck results show actual decks and tolerance, TC results show the conversion. Grey on the result starts another question of the same kind; Blue returns to Count practice.
 
-The current two-button count question has no dedicated Help row. **Show count info** is available from the practice menu before starting/reopening a quiz, and its relevant assistance remains attached to that checkpoint. Holding Grey cancels to the menu. A new question token after cancellation does not erase checkpoint assistance or an already recorded answer.
+The current two-button count question has no dedicated Help row. **Show count info** is available from the practice menu before starting/reopening a quiz, and its relevant assistance remains attached to that checkpoint. Holding Grey cancels to the game. A new question token after cancellation does not erase checkpoint assistance or an already recorded answer.
 
 Example: if the question gives 2.5 decks and you have kept RC +6, enter +2 because 6/2.5 = 2.4 and the fractional part is dropped. The count HUD can show a slightly different decimal when it uses the exact physical remainder.
 
@@ -535,7 +539,7 @@ Settings contains **Display, Sound, Speed and Back** on both devices. Funding is
 
 **Sound** has **Master sound, Volume, Categories, Test sounds and Back**. Categories contains Menus/Cards/Results switches; Test sounds contains Deal/Win/Menu auditions. Master mute retains volume/category choices and also silences tests. Volume 0 is silent even with master on. Category toggles independently enable navigation/manual-chip sounds, deal/flip/shuffle sounds, and result/award sounds.
 
-In **Volume**, Grey lowers and Blue raises. Steps are one percentage point through 0–10%, then multiples of 5 up to 100%. Both ends clamp. Hold Blue auditions a deal at that level; hold Grey returns to Sound. Named tests and the editor audition intentionally bypass category toggles so you can hear a category you disabled, but respect master mute and zero volume. They never turn sound on automatically and do not reveal a training answer. New installs default 20%.
+In **Volume**, Grey lowers and Blue raises. Steps are one percentage point through 0–10%, then multiples of 5 up to 100%. Both ends clamp. Hold Blue auditions a deal at that level; hold Grey returns to the game. Named tests and the editor audition intentionally bypass category toggles so you can hear a category you disabled, but respect master mute and zero volume. They never turn sound on automatically and do not reveal a training answer. New installs default 20%.
 
 | Screen | M5Stack StickS3 | Waveshare AMOLED 1.75C |
 | --- | :---: | :---: |
@@ -566,7 +570,7 @@ Open **Settings → Display → Colors** to preview the table background and car
 | StickS3 | <a href="docs/media/colors/stick-card-back-gold.png"><img src="docs/media/colors/stick-card-back-gold.png" alt="StickS3 Gold card back preview" width="132" /></a> | <a href="docs/media/colors/stick-card-back-red.png"><img src="docs/media/colors/stick-card-back-red.png" alt="StickS3 Red card back preview" width="132" /></a> | <a href="docs/media/colors/stick-card-back-blue.png"><img src="docs/media/colors/stick-card-back-blue.png" alt="StickS3 Blue card back preview" width="132" /></a> | <a href="docs/media/colors/stick-card-back-charcoal.png"><img src="docs/media/colors/stick-card-back-charcoal.png" alt="StickS3 Charcoal card back preview" width="132" /></a> |
 | Waveshare | <a href="docs/media/colors/waveshare-card-back-gold.png"><img src="docs/media/colors/waveshare-card-back-gold.png" alt="Waveshare Gold card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-red.png"><img src="docs/media/colors/waveshare-card-back-red.png" alt="Waveshare Red card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-blue.png"><img src="docs/media/colors/waveshare-card-back-blue.png" alt="Waveshare Blue card back preview" width="132" /></a> | <a href="docs/media/colors/waveshare-card-back-charcoal.png"><img src="docs/media/colors/waveshare-card-back-charcoal.png" alt="Waveshare Charcoal card back preview" width="132" /></a> |
 
-In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 percentage points. The range runs from about 8% to 100%. Hold Grey/Right to return. **Screen** rotates the display 180°.
+In **Brightness**, Grey/Right lowers and Blue/Left raises the level by about 5 percentage points. The range runs from about 8% to 100%. Hold Grey/Right to return to the game. **Screen** rotates the display 180°.
 
 ### StickS3 startup colors
 
@@ -648,7 +652,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.22.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.23.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

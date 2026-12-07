@@ -929,7 +929,7 @@ impl App {
         let config = m.draft;
         let mut out = MenuSpec::new(menu_title(m.menu));
         if m.menu != Menu::Actions {
-            out.footer = "GREY NEXT  BLUE SELECT  HOLD GREY BACK";
+            out.footer = "GREY NEXT  BLUE SELECT  HOLD GREY GAME";
         }
         out.subtitle = m
             .error

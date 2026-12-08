@@ -1364,7 +1364,9 @@ impl App {
             if self.other_reveal_len != 0 {
                 let split_draw = self.game.hand_count > 1 && self.round_face_reveal()
                     .is_some_and(|r| r.seat == self.game.player_seat);
-                let delay = if split_draw {
+                let delay = if split_draw && self.training.mode == Mode::Guide {
+                    2000
+                } else if split_draw {
                     self.paced_delay(1200, 900)
                 } else {
                     self.paced_delay(750, 400)

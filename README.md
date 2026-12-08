@@ -9,7 +9,7 @@ To install, open the flasher in desktop Chrome or Edge and connect your device o
 
 Stardust Blackjack is a two-button blackjack simulator and trainer for the **M5Stack StickS3** and **Waveshare 1.75C round display**, with a browser version using the same Rust game and the Stick’s 240×135 interface. This illustrated guide assumes you already know regular blackjack and explains every app feature. Both hardware targets share this repository and release version.
 
-**Current version 0.12.23.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
+**Current version 0.12.24.** Both devices start each boot with a fresh shoe, **$1,000**, the table minimum, and training **Off**. The defaults are **Hi-Lo · Fast · 20% volume**. Settings and training progress last until restart.
 
 The [player wiki](docs/wiki.md) covers [basic strategy](docs/basic-strategy.md), [Hi-Lo counting](docs/counting.md), and [what long sessions can look like](docs/long-run-ev-guide.md). Open **Charts & guide** for [strategy charts](docs/full-strategy-charts.md), a counting guide and [Expected results](docs/long-run-ev-guide.md).
 
@@ -195,6 +195,8 @@ When a Coach round has decisions to review, the result stays visible until you p
 ### Guide: learn with advice visible
 
 Guide shows the recommended legal move, your hand and dealer context, and dealer-card rules on the table. On StickS3, specific cases come first, followed by **all others**. **Always** means every dealer upcard for the hand and legal actions currently shown. Hi-Lo rules use the current exposed-card count. Guide's default count aid is RC+TC; on StickS3 those counts sit together directly below **BET**.
+
+In Guide, each new split-hand card stays visible for **two seconds**, including at Fast speed. **DEALING** identifies this temporary card-reveal step; the normal action advice returns afterward. BUST, DOUBLE and 21 still identify those specific cases.
 
 Guide records decisions as assisted when advice is visible, so it is a teaching mode rather than a way to raise unassisted accuracy.
 
@@ -652,7 +654,7 @@ The shared game, renderer and hardware application are Rust. See [Build and vali
 
 ## Releases and verification
 
-See the [current release](docs/RELEASE-0.12.23.md) and [release history](docs/ROADMAP.md).
+See the [current release](docs/RELEASE-0.12.24.md) and [release history](docs/ROADMAP.md).
 
 Automated native, mathematical, browser and firmware checks are recorded separately from actual-device checks. The most common StickS3 startup colors are blue felt and blue backs. Fresh Waveshare installs use a black table with red card backs. [Device color defaults](docs/RELEASE-0.12.5.md). Earlier sound validation included user-confirmed audible deal and win cues on StickS3.
 

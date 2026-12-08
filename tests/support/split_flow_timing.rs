@@ -103,11 +103,12 @@ impl Flow {
             .collect()
     }
     fn reveal(&mut self, indices: &[usize]) {
-        let delay = if self.app.fast_mode { 900 } else { 1200 };
+        let delay = if self.app.training.mode == Mode::Guide { 2000 } else if self.app.fast_mode { 900 } else { 1200 };
         let state = engine_key(&self.app.game);
         let observed = self.app.tracker.observed_count();
         for (at, &index) in indices.iter().enumerate() {
             assert!(self.app.is_busy());
+            assert_eq!(self.app.round_face_reveal().unwrap().hand_index as usize, index);
             assert_eq!(self.renderer.info.seat_cards, 0,
                 "your split draw remains on the normal table, not a duplicate tablemate strip");
             assert!(!self.renderer.info.count_visible);
@@ -123,6 +124,9 @@ impl Flow {
                 "dealer hole waits for all player reveals"
             );
             self.tick(delay - 1);
+            assert!(self.app.is_busy());
+            assert_eq!(self.app.round_face_reveal().unwrap().hand_index as usize, index,
+                "the same hand must remain visible for the complete reveal delay");
             assert_eq!(
                 self.renderer.info.player_cards as usize,
                 self.app.game.hands[index].count()
@@ -426,6 +430,60 @@ fn hold_menu_can_pause_a_split_reveal_and_unsplit_dealer_pace_is_unchanged() {
                 assert!(!f.app.game.legal(Action::Split));
                 assert_eq!(f.app.game.rounds, 1);
                 assert_eq!(f.renderer.info.seat_cards, 0);
+            }
+        }
+    });
+}
+
+#[test]
+fn guide_split_reveals_are_readable_without_altering_turns_counts_or_input_tails() {
+    run(|| {
+        for round in [false, true] {
+            for fast in [false, true] {
+                for seed in [10, 591, 37, 461] {
+                    let mut f = Flow::new(seed, round, fast);
+                    f.app.training.mode = Mode::Guide;
+                    f.start();
+                    let faces = f.action("SPLIT");
+                    f.reveal(&faces);
+                    if seed == 10 {
+                        let faces = f.action("DOUBLE");
+                        assert_eq!(faces, vec![0, 1]);
+                        f.reveal(&faces);
+                        assert!(f.renderer.info.guide);
+                    } else if seed == 461 {
+                        for count in 3..=4 {
+                            let faces = f.action("SPLIT");
+                            assert_eq!(f.app.game.hand_count, count);
+                            f.reveal(&faces);
+                        }
+                    }
+                    assert_eq!(f.app.training.mode, Mode::Guide);
+                }
+                let mut f = Flow::new(10, round, fast);
+                f.app.training.mode = Mode::Guide;
+                f.start();
+                f.action("SPLIT");
+                f.reveal(&[0]);
+                let before = f.positions();
+                f.tap(2);
+                let faces = f.new_faces(&before);
+                assert_eq!(faces, vec![0, 1]);
+                f.reveal(&faces);
+                assert!(f.renderer.info.guide);
+
+                let mut f = Flow::new(10, round, fast);
+                f.app.training.mode = Mode::Guide;
+                f.start();
+                f.action("SPLIT");
+                let state = engine_key(&f.app.game);
+                f.buttons(1, 1900);
+                assert!(f.app.is_busy());
+                f.buttons(0, 150);
+                assert!(!f.app.is_busy());
+                assert_eq!(engine_key(&f.app.game), state,
+                    "the release crossing the two-second reveal must not Stand");
+                assert_eq!(f.app.training.mode, Mode::Guide);
             }
         }
     });

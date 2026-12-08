@@ -575,7 +575,7 @@ pub fn draw(
         }
     }
     if player_draw {
-        let status = if h.total() > 21 { "BUST" } else if h.doubled { "DOUBLE" } else if h.total() == 21 { "21" } else { "DRAW" };
+        let status = if h.total() > 21 { "BUST" } else if h.doubled { "DOUBLE" } else if h.total() == 21 { "21" } else if o.mode == Mode::Guide { "DEALING" } else { "DRAW" };
         p.label((202, 82), status, 16, if h.total() > 21 { RED } else { GOLD }, true, Align::Center);
         text.clear();
         let _ = write!(text, "TOTAL {}", h.total());

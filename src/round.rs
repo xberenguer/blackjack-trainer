@@ -854,7 +854,7 @@ impl RoundRenderer {
         if let Some(reveal) = queued {
             if reveal.seat == g.player_seat {
                 s.clear();
-                let status = if h.total() > 21 { "BUST" } else if h.doubled { "DOUBLE" } else if h.total() == 21 { "21" } else { "DRAW" };
+                let status = if h.total() > 21 { "BUST" } else if h.doubled { "DOUBLE" } else if h.total() == 21 { "21" } else if a.training.mode == Mode::Guide { "DEALING" } else { "DRAW" };
                 let _ = write!(s, "HAND {}/{}  {}  TOTAL {}", hand_index + 1, g.hand_count, status, h.total());
                 self.text(f, 233, 323, s.as_str(), 18, if h.total() > 21 { RED } else { GOLD }, true, 350);
             }

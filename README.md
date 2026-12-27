@@ -1,9 +1,11 @@
-# Blackjack Trainer
+# Blackjack Trainer · Rust on StickS3, Waveshare and the web
 
 <p>
-  <a href="https://xn--sg8hhb.ws/flasher/?project=blackjack"><img src="docs/media/links/install.png" alt="Click here to install" width="218" height="48"></a>
+  <a href="https://xn--sg8hhb.ws/flasher/?project=blackjack"><img src="docs/media/links/install.png" alt="Install Blackjack Trainer on M5Stack StickS3 or Waveshare 1.75C" width="218" height="48"></a>
   <a href="https://xberenguer.github.io/blackjack-trainer/"><img src="docs/media/links/play.png" alt="Play in your browser" width="220" height="48"></a>
 </p>
+
+For the implementation, start with the [Rust build guide](docs/BUILD.md) and [browser port](browser/README.md). Compare the same two-button interface in the [Blood edition](https://github.com/xberenguer/blackjack-trainer-blood).
 
 To install, open the flasher in desktop Chrome or Edge and connect your device over USB. Choose **StickS3** or **Waveshare 1.75C**, then click **Install** on Blackjack Trainer.
 
